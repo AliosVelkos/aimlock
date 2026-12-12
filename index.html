@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="AIMLOCK"><meta name="theme-color" content="#08090e"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" as="image" href="media/story_bg.jpg" fetchpriority="high"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style id="sbgBase">
 #sbgMain{position:fixed;inset:0;z-index:29;background:#020306;overflow:hidden;pointer-events:none;visibility:hidden}#sbgMain.show{visibility:visible}
@@ -5438,7 +5438,7 @@ const FinalShader={
     gl_FragColor=vec4(col,1.);}`
 };
 let composer=null,bloomPass=null,finalPass=null;
-const Q={high:{pr:Math.min(devicePixelRatio||1,isTouch?1.75:2),msaa:true,bloom:true,shadow:2048},medium:{pr:Math.min(devicePixelRatio||1,1.25),msaa:false,bloom:true,shadow:1024},low:{pr:1,msaa:false,bloom:false,shadow:0}};
+const Q={high:{pr:Math.min(devicePixelRatio||1,isTouch?1.5:2),msaa:!isTouch,bloom:true,shadow:2048},medium:{pr:Math.min(devicePixelRatio||1,1.25),msaa:false,bloom:true,shadow:1024},low:{pr:1,msaa:false,bloom:false,shadow:0}};
 let prScale=1,perfSlow=0;
 /* ---- 14. pick a starting quality from the device: GPU, cores, memory ---- */
 function autoQuality(){try{const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info'),gpu=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'').toLowerCase();
@@ -5471,7 +5471,7 @@ function applyQuality(){
 }
 const _bs=new THREE.Vector2();
 function resize(){
-  const w=innerWidth,h=innerHeight,q=Q[save.quality]||Q.high,pr=Math.max(.75,q.pr*prScale);
+  const w=innerWidth,h=innerHeight,q=Q[save.quality]||Q.high;let pr=Math.max(.75,q.pr*prScale);/* phones: never render more than ~0.75 MP (a full-screen phone has many more pixels than the small in-app view) */if(isTouch)pr=Math.max(.75,Math.min(pr,Math.sqrt(750000/Math.max(1,w*h))));
   renderer.setPixelRatio(pr);renderer.setSize(w,h);
   camera.aspect=gunCam.aspect=w/h;FOV.base=baseFov();
   gunCam.fov=clamp(FOV.base,50,70);gunCam.updateProjectionMatrix();camera.updateProjectionMatrix();
@@ -13292,6 +13292,34 @@ setInterval(()=>{try{ts8Apply()}catch(_){}},1000);ts8Apply();
 /* ================= v288: the big centre titles fit short screens (they never cover the HUD) ================= */
 {const st=document.createElement('style');st.textContent=`#banner{top:36%!important}#banner b{font-size:clamp(14px,min(3.8vw,7.5vh),40px)!important;letter-spacing:.1em!important;line-height:1.1;max-width:92%;margin:0 auto}
 #banner span{font-size:clamp(9px,min(2.2vw,4.6vh),18px)!important;letter-spacing:.16em!important}`;document.head.appendChild(st)}
+
+/* ================= v289: lighter rendering on phones (full-screen phones push many more pixels) ================= */
+try{if(isTouch){Q.high.pr=Math.min(devicePixelRatio||1,1.5);Q.high.shadow=1024;Q.medium.pr=Math.min(devicePixelRatio||1,1.15)}}catch(_){}
+{const _rs9=resize;resize=function(){const r=_rs9.apply(this,arguments);try{if(isTouch){const q=save.quality,bud=q==='low'?.55e6:q==='medium'?.8e6:1.05e6,px=innerWidth*innerHeight,pr=renderer.getPixelRatio();
+    if(px*pr*pr>bud){const p2=Math.max(.75,Math.sqrt(bud/px));renderer.setPixelRatio(p2);renderer.setSize(innerWidth,innerHeight);if(composer){composer.setPixelRatio(p2);composer.setSize(innerWidth,innerHeight)}}}}catch(_){}return r}}
+setTimeout(()=>{try{resize()}catch(_){}},300);
+
+/* ================= v289: real full screen on Android / tablets – the first tap hides the browser bars and locks landscape ================= */
+function fs9(){try{if(window.top!==window)return;const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return;
+  const rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq)return;const p=rq.call(d,{navigationUI:'hide'});const lock=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}};if(p&&p.then)p.then(lock).catch(()=>{});else lock()}catch(_){}}
+addEventListener('pointerup',fs9,true);addEventListener('touchend',fs9,true);
+
+/* ================= v289: iPhone (Safari cannot hide its bar for websites): one small, one-time hint to open it as a full-screen app ================= */
+{const T9={en:['FULL SCREEN','Tap','then “Add to Home Screen” – AIMLOCK opens without any browser bar.'],el:['ΠΛΗΡΗΣ ΟΘΟΝΗ','Πάτα','και μετά «Προσθήκη στην οθόνη Αφετηρίας» – το AIMLOCK ανοίγει χωρίς μπάρα.'],de:['VOLLBILD','Tippe auf','dann „Zum Home-Bildschirm“ – AIMLOCK öffnet ohne Browserleiste.'],fr:['PLEIN ÉCRAN','Touchez','puis « Sur l’écran d’accueil » – AIMLOCK s’ouvre sans barre.'],es:['PANTALLA COMPLETA','Toca','y luego «Añadir a pantalla de inicio»: AIMLOCK se abre sin barra.'],zh:['全屏','点按','然后“添加到主屏幕”——AIMLOCK 将无浏览器栏打开。']};
+ const ios=/iphone|ipod/i.test(navigator.userAgent)&&!window.MSStream,standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+ let seen=false;try{seen=localStorage.getItem('aimlock_a2hs')==='1'}catch(_){}
+ if(ios&&!standalone&&window.top===window&&!seen){const st=document.createElement('style');st.textContent=`#a2hs9{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;max-width:min(560px,92vw);padding:9px 12px 9px 14px;border-radius:14px;background:rgba(10,14,20,.92);border:1px solid rgba(255,181,71,.6);box-shadow:0 6px 24px rgba(0,0,0,.6);color:#e8eef6;font:600 12px/1.3 system-ui,sans-serif}
+#a2hs9 b{color:#ffb547;font-weight:800;letter-spacing:.12em;font-size:11px;white-space:nowrap}#a2hs9 svg{width:18px;height:18px;vertical-align:-4px;margin:0 2px}#a2hs9 button{margin-left:4px;width:28px;height:28px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:15px}`;document.head.appendChild(st);
+   const t=T9[(save&&save.lang)||'en']||T9.en;const d=document.createElement('div');d.id='a2hs9';d.innerHTML=`<b>${t[0]}</b><span>${t[1]} <svg viewBox="0 0 24 24" fill="none" stroke="#4da3ff" stroke-width="2"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> ${t[2]}</span><button type="button" aria-label="close">✕</button>`;
+   const close=()=>{d.remove();try{localStorage.setItem('aimlock_a2hs','1')}catch(_){}};d.querySelector('button').addEventListener('click',close);document.body.appendChild(d);setTimeout(close,14000)}}
+
+/* ================= v289: full screen with the first tap (Android, iPad, desktop) – no browser bars; landscape locked where allowed ================= */
+{const fs=()=>{try{const d=document,el=d.documentElement;if(window.top!==window.self)return;if(d.fullscreenElement||d.webkitFullscreenElement)return;
+    if(window.matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)return;
+    const p=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen?el.webkitRequestFullscreen():null;
+    const lock=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}};if(p&&p.then)p.then(lock).catch(()=>{});else lock()}catch(_){}};
+  addEventListener('pointerdown',fs,true);addEventListener('touchend',fs,true);addEventListener('click',fs,true);
+  document.addEventListener('fullscreenchange',()=>setTimeout(()=>{try{resize();xlLayout&&xlLayout(true);hud8Layout&&hud8Layout()}catch(_){}},120))}
 
 frame();
 })();
