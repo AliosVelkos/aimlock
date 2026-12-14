@@ -13200,8 +13200,8 @@ const SPR8={b:{en:'SPRINT',el:'ΤΡΕΞΙΜΟ',de:'SPRINT',fr:'SPRINT',es:'CORRE
     if(!quiet){try{callout(L(P.sprint8?SPR8.on:SPR8.off),P.sprint8?'warn':'')}catch(_){}vibrate(P.sprint8?20:10);
       try{const c=AU.ctx;if(c){const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(P.sprint8?220:520,t);o.frequency.exponentialRampToValueAtTime(P.sprint8?620:200,t+.16);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(AU.sfx||AU.master);o.start(t);o.stop(t+.22)}}catch(_){}}};
   SPR8.set=set;
-  addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.closest('#tSprint')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(G.state==='play')set(!P.sprint8)}},true);
-  addEventListener('keydown',e=>{if((e.key==='v'||e.key==='V')&&!e.repeat&&G.state==='play')set(!P.sprint8)});
+  addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.closest('#tSprint')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(G.state==='play'){if(spr9Blocked()){spr9Deny();return}set(!P.sprint8)}}},true);
+  addEventListener('keydown',e=>{if((e.key==='v'||e.key==='V')&&!e.repeat&&G.state==='play'){if(spr9Blocked()){spr9Deny();return}set(!P.sprint8)}});
   // crouching ends the sprint
   addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.closest('#tCrouch')&&P.sprint8)setTimeout(()=>{if(P.crouchWant)set(false,true)},0)},true);
   setInterval(()=>{const l=$('#tSprintL');if(l&&l.dataset.l!==save.lang){l.dataset.l=save.lang;l.textContent=L(SPR8.b)}const cr=$('#tCrouch');b.hidden=!cr||cr.hidden;
@@ -13541,6 +13541,22 @@ GSOL.idle=true;
 // 3) portrait pause only when the phone really stays upright (not for the short in-between sizes of a rotation)
 // 4) the title / loading pictures are fetched first
 try{for(const h of ['media/trailer_first_v2.jpg','media/story_bg.jpg']){const l=document.createElement('link');l.rel='preload';l.as='image';l.href=h;document.head.appendChild(l)}}catch(_){}
+
+/* ================= v296: no running while aiming through the scope – SPRINT is locked (greyed, with a crossed-out sign) and says why; aiming ends a sprint ================= */
+const SPR9={no:{en:'You can\'t sprint while aiming through the scope',el:'Δεν μπορείς να τρέξεις όσο σημαδεύεις με το σκόπευτρο',de:'Kein Sprinten, während du durchs Visier zielst',fr:'Impossible de sprinter en visant à la lunette',es:'No puedes correr mientras apuntas con la mira',zh:'瞄准时无法冲刺'},
+ off:{en:'Scope: sprint off',el:'Σκόπευτρο: το τρέξιμο σταμάτησε',de:'Visier: Sprint aus',fr:'Lunette : sprint désactivé',es:'Mira: carrera desactivada',zh:'瞄准：冲刺关闭'},
+ lk:{en:'NO SPRINT',el:'ΟΧΙ ΤΡΕΞΙΜΟ',de:'KEIN SPRINT',fr:'PAS DE SPRINT',es:'SIN CARRERA',zh:'不可冲刺'}};
+function spr9Blocked(){return !!(P.adsWant||(P.ads||0)>.25)}
+function spr9Deny(){try{callout(L(SPR9.no),'warn')}catch(_){}try{vibrate(25)}catch(_){}try{const c=AU.ctx;if(c){const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(180,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(AU.sfx||AU.master);o.start(t);o.stop(t+.16)}}catch(_){}
+  const b=$('#tSprint');if(b){b.classList.remove('dn9');void b.offsetWidth;b.classList.add('dn9')}}
+{const st=document.createElement('style');st.textContent=`#tSprint.lk9{animation:none!important;background:radial-gradient(circle at 50% 55%,rgba(70,20,20,.75),rgba(20,8,8,.8))!important;box-shadow:0 3px 8px rgba(0,0,0,.6),0 0 0 2px rgba(255,80,70,.8)!important}
+#tSprint.lk9 svg{opacity:.35}
+#tSprint.lk9::after{content:''!important;display:block!important;position:absolute!important;inset:16%!important;border-radius:50%!important;border:3px solid #ff5a4a!important;background:linear-gradient(45deg,transparent 45%,#ff5a4a 45%,#ff5a4a 55%,transparent 55%)!important;pointer-events:none;opacity:1!important;z-index:2}
+#tSprint.lk9 .tl{font-size:7px!important;letter-spacing:.04em!important;color:#ff7a6a!important;text-shadow:0 0 6px rgba(255,60,40,.8),0 1px 2px #000!important}
+#tSprint.dn9{animation:spr9Sh .35s ease!important}@keyframes spr9Sh{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}`;document.head.appendChild(st)}
+{let was=false;setInterval(()=>{try{const b=$('#tSprint');if(!b)return;const bl=G.state==='play'&&spr9Blocked();
+   if(bl&&P.sprint8){SPR8.set(false,true);try{callout(L(SPR9.off),'')}catch(_){}}
+   if(bl!==was){was=bl;b.classList.toggle('lk9',bl)}const l=$('#tSprintL');if(l){const want=L(bl?SPR9.lk:SPR8.b);if(l.textContent!==want){l.textContent=want;l.dataset.l=save.lang}}}catch(_){}},100)}
 
 frame();
 })();
