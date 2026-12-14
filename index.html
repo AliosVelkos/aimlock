@@ -13512,6 +13512,13 @@ function row8Layout(){const on=document.body.classList.contains('touch')&&G.stat
 {const _s=ab9Sync;ab9Sync=function(){_s.apply(this,arguments);try{row8Layout()}catch(e){if(!row8Layout.w){row8Layout.w=1;console.warn('row8',e)}}}}
 addEventListener('resize',()=>setTimeout(()=>{try{row8Layout()}catch(_){}},120));
 
+/* ================= v294: phones are always landscape-only – also when a link opens a sector directly (#play-…): portrait shows "ROTATE YOUR PHONE" and the game waits ================= */
+{const land=()=>{try{if(isTouch)document.body.classList.add('landOnly')}catch(_){}};land();setTimeout(land,500);
+ let autoP=false;const chk=()=>{try{if(!isTouch)return;land();const por=innerHeight>innerWidth;
+   if(por&&G.state==='play'){try{pauseGame()}catch(_){}autoP=true}
+   else if(!por&&autoP&&G.state==='paused'){autoP=false;try{resumeGame()}catch(_){}}}catch(_){}};
+ addEventListener('resize',()=>setTimeout(chk,150));addEventListener('orientationchange',()=>setTimeout(chk,300));setInterval(chk,700)}
+
 frame();
 })();
 
