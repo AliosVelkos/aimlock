@@ -13689,7 +13689,7 @@ function gc10Close(){const el=$('#gc10');if(!el)return;GC10S.open=false;el.class
    no dotted smoke "tentacles" behind them; the blast itself gets a fuller grey smoke cloud ================= */
 {const DK=new THREE.MeshStandardMaterial({color:0x141210,metalness:.3,roughness:.9});
  const _bm=boom;boom=function(c,type,big){const i0=dbI;const r=_bm.apply(this,arguments);
-   try{for(let i=i0;i<dbI;i++){const d=debris[i%debris.length];d.scale.multiplyScalar(.32);d.material=DK;const u=d.userData;u.smoke=rand(0,.18);u.t=Math.min(u.t,rand(.9,1.4));u.v.multiplyScalar(.85)}
+   try{for(let i=i0;i<dbI;i++){const d=debris[i%debris.length];d.visible=false;d.userData.t=0;d.userData.smoke=0}
      const k=type==='sentinel'?1.6:type==='swarm'?1.15:1;
      for(let i=0;i<Math.round(6*k);i++)SMK.spawn(c.x+rand(-.35,.35)*k,c.y+rand(0,.4),c.z+rand(-.35,.35)*k,rand(-.4,.4),rand(.4,1.1),rand(-.4,.4),.14,.135,.13,rand(.3,.5)*k,rand(1.8,2.8),-.25,1.1,2.6)}catch(_){}
    return r};
@@ -13875,34 +13875,43 @@ function cr14Frags(p,big){if(!CR14.geo){CR14.geo=[];for(let v=0;v<3;v++){const g
             in a natural arc (momentum, nose-down, autorotating, smoking) and explode where they hit, opening a crater
    robots – they blow apart where they stand: flash, fireball, their own parts thrown out, crater and cracks in the floor ===== */
 const MD14={parts:[],fall:[],stag:[]};
-function cr14Scrap(mat,n,c,size){const out=[];for(let i=0;i<n;i++){const g=new THREE.IcosahedronGeometry(1,0),a=g.attributes.position;for(let k=0;k<a.count;k++)a.setXYZ(k,a.getX(k)*rand(.6,1.3),a.getY(k)*rand(.25,.6),a.getZ(k)*rand(.6,1.3));g.computeVertexNormals();
-    const m=new THREE.Mesh(g,mat);m.scale.setScalar(size*rand(.5,1.2));m.position.set(c.x+rand(-.3,.3),c.y+rand(0,.6),c.z+rand(-.3,.3));m.castShadow=true;scene.add(m);out.push(m)}return out}
+function cr14Scrap(mat,n,c,size){const out=[];const dark=new THREE.MeshStandardMaterial({color:0x1a1a1c,metalness:.7,roughness:.55});for(let i=0;i<n;i++){const sh=new THREE.Shape(),k=5+((Math.random()*4)|0);for(let j=0;j<k;j++){const a=j/k*6.283+rand(-.3,.3),r=rand(.45,1);j?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r*rand(.5,1)):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}const g=new THREE.ExtrudeGeometry(sh,{depth:rand(.08,.25),bevelEnabled:false});g.center();g.computeVertexNormals();mat=i%3===2?dark:mat;
+    const m=new THREE.Mesh(g,(mat&&!mat.transparent&&mat.isMeshStandardMaterial)?mat:dark);m.scale.setScalar(size*rand(.55,1.25));m.rotation.set(rand(0,6),rand(0,6),rand(0,6));m.position.set(c.x+rand(-.3,.3),c.y+rand(0,.6),c.z+rand(-.3,.3));m.castShadow=true;scene.add(m);out.push(m)}return out}
 function cr14Break(e,c,power,maxN){const g=e.group;const ms=[];g.updateMatrixWorld(true);
-  g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.visible&&o.geometry&&!(o.material&&o.material.blending===THREE.AdditiveBlending)&&!(o.material&&o.material.transparent&&o.material.opacity<.9))ms.push(o)});
+  g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.visible&&o.geometry&&!(o.material&&(o.material.isMeshBasicMaterial||(o.material.emissive&&o.material.emissiveIntensity*Math.max(o.material.emissive.r,o.material.emissive.g,o.material.emissive.b)>.4)))&&!(o.material&&o.material.blending===THREE.AdditiveBlending)&&!(o.material&&o.material.transparent&&o.material.opacity<.9))ms.push(o)});
   // biggest parts first
   const sz=o=>{if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const s=new THREE.Vector3();o.getWorldScale(s);return o.geometry.boundingSphere.radius*Math.max(s.x,s.y,s.z)};
   const gs=new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()).length()*.5||1;ms.sort((a,b)=>sz(b)-sz(a));let pieces=ms.filter(o=>sz(o)<gs*.45).slice(0,maxN);
   pieces.forEach(o=>scene.attach(o));
-  if(pieces.length<maxN*.6){let mat=null;g.traverse(o=>{if(!mat&&o.isMesh&&o.material&&!Array.isArray(o.material))mat=o.material});mat=mat||new THREE.MeshStandardMaterial({color:0x2a2b2e,metalness:.6,roughness:.5});
-    pieces=pieces.concat(cr14Scrap(mat,Math.round(maxN*.8)-pieces.length,c,.07*power*Math.max(.6,gs)))}
+  {let mat=null;g.traverse(o=>{if(!mat&&o.isMesh&&o.material&&!Array.isArray(o.material))mat=o.material});mat=mat||new THREE.MeshStandardMaterial({color:0x2a2b2e,metalness:.6,roughness:.5});
+    pieces=pieces.concat(cr14Scrap(mat,Math.max(6,Math.round(maxN*.9)-pieces.length),c,Math.min(.22,Math.max(.07,gs*.16))*power))}
   for(const o of pieces){const p=new THREE.Vector3();o.getWorldPosition(p);const d=p.clone().sub(c);d.y=Math.max(d.y,.1);if(d.lengthSq()<1e-4)d.set(rand(-1,1),1,rand(-1,1));d.normalize();
-    const sp=rand(2.5,6.5)*power;MD14.parts.push({m:o,v:d.multiplyScalar(sp).add(new THREE.Vector3(0,rand(1.5,4)*power,0)),w:new THREE.Vector3(rand(-9,9),rand(-9,9),rand(-9,9)),t:0,burn:rand(.6,1.6),r:Math.max(.05,sz(o)*.5),rest:false})}
+    const sp=rand(3,8)*power;MD14.parts.push({m:o,v:d.multiplyScalar(sp).add(new THREE.Vector3(0,rand(.8,2.5)*power,0)),w:new THREE.Vector3(rand(-9,9),rand(-9,9),rand(-9,9)),t:0,burn:rand(.6,1.6),r:Math.max(.05,sz(o)*.5),rest:false,i:MD14.parts.length})}
   g.visible=false;scene.remove(g);try{if(e.blob)scene.remove(e.blob)}catch(_){}}
-function cr14AirBurst(e,big){const c=e.group.position.clone();CR12.skip=false;boom(c,e.type,big);try{boomLight.position.copy(c);boomLight.intensity=big?14:9}catch(_){}addShake(big?.4:.22);cr14Break(e,c,big?1.4:1,big?14:9)}
+function md14Fire(c,k){
+  // a short hot flash, an orange fireball that turns into dark smoke, flames licking out, embers
+  fireball(c.clone(),.3*k,2.2*k,.5,[1.5,.55,.12]);fireball(c.clone().setY(c.y+.2*k),.25*k,1.5*k,.3,[1.8,1,.35]);
+  flashSprite(c.clone(),3.2*k,[1.6,1.2,.8],.12);
+  for(let i=0;i<4;i++){const q=c.clone().add(new THREE.Vector3(rand(-.4,.4)*k,rand(-.15,.45)*k,rand(-.4,.4)*k));fireSprite(q,(1.1+i*.25)*k,[1.3,.5-i*.06,.1],.5+i*.12)}
+  burst(c,Math.round(34*k),[2.6,1.2,.35],13*k,.045,.9,8);burst(c,Math.round(14*k),[2,1.6,1.1],18*k,.03,.35,4);
+  try{boomLight.position.copy(c);boomLight.intensity=9*k}catch(_){}
+  {const cc=c.clone();for(let i=0;i<Math.round(9*k);i++)SMK.spawn(cc.x+rand(-.35,.35)*k,cc.y+rand(-.1,.4)*k,cc.z+rand(-.35,.35)*k,rand(-.6,.6),rand(.4,1.2),rand(-.6,.6),.05,.045,.04,rand(.45,.7)*k,rand(2.4,3.4),-.25,1.3,1.8);
+   setTimeout(()=>{for(let i=0;i<Math.round(8*k);i++)SMK.spawn(cc.x+rand(-.5,.5)*k,cc.y+rand(0,.7)*k,cc.z+rand(-.5,.5)*k,rand(-.5,.5),rand(.6,1.4),rand(-.5,.5),.07,.066,.062,rand(.6,.9)*k,rand(2.6,3.8),-.25,1.2,1.7)},200)}}
+function cr14AirBurst(e,big){const c=e.group.position.clone();CR12.skip=false;boom(c,e.type,big);md14Fire(c,big?1.5:1.05);try{boomLight.position.copy(c);boomLight.intensity=big?14:9}catch(_){}addShake(big?.4:.22);cr14Break(e,c,big?1.4:1.1,big?18:14)}
 function cr14Descend(e,big){const g=e.group;const v=new THREE.Vector3();if(e.vel)v.copy(e.vel);
   // keep flying the way it was going; if it was hovering, it drifts away from the player
   const away=g.position.clone().sub(camera.getWorldPosition(new THREE.Vector3()));away.y=0;away.normalize();v.y=0;const tw=v.dot(away);if(tw<0)v.addScaledVector(away,-tw);if(v.length()>4)v.setLength(4);if(v.lengthSq()<1.5)v.addScaledVector(away,rand(1.5,3));v.y=Math.min(v.y,.5)+rand(.4,1.2);
   MD14.fall.push({e,g,v,t:0,big,spin:rand(.5,1)*(Math.random()<.5?-1:1),tx:rand(.35,.6)*(Math.random()<.5?-1:1),tz:rand(.25,.5),rx0:g.rotation.x,rz0:g.rotation.z})}
-function cr14Ground(e,big){const c=e.group.position.clone();const st=e.hum?.22:.12;MD14.stag.push({e,c,t:0,st,big})}
+function cr14Ground(e,big){const c=e.group.position.clone();const st=.05;MD14.stag.push({e,c,t:0,st,big})}
 function cr14GroundBlow(k){const e=k.e,g=e.group,big=k.big;const p=g.position.clone();const c=new THREE.Vector3(p.x,Math.max(.6,p.y+.8),p.z);
-  CR12.skip=false;boom(c,big?'sentinel':'drone',big);try{boomLight.position.copy(c);boomLight.intensity=big?16:11}catch(_){}addShake(big?.5:.32);
+  CR12.skip=false;boom(c,big?'sentinel':'drone',big);md14Fire(c,big?1.7:1.25);try{boomLight.position.copy(c);boomLight.intensity=big?16:11}catch(_){}addShake(big?.5:.32);
   try{const i=corpses.findIndex(q=>q.e===e);if(i>=0){corpses.splice(i,1)}}catch(_){}
-  cr14Break(e,c,big?1.5:1.15,big?16:12);cr12Crater(new THREE.Vector3(p.x,0,p.z),big?5:3.8)}
+  cr14Break(e,c,big?1.6:1.3,big?20:16);cr12Crater(new THREE.Vector3(p.x,0,p.z),big?5:3.8)}
 {const _ke=killEnemy;killEnemy=function(e,crit){
   let ok=false;try{ok=!!(e&&!e.dummy&&e.group&&!(CINE&&CINE.on)&&G.state==='play'&&!(e.hum&&(e.hum.over||e.hum.kind==='z')))}catch(_){}
   if(!ok)return _ke.apply(this,arguments);
   const air=!e.ground&&!e.hum&&e.group.position.y>.9;const big=['sentinel','mech','dropship','tank','warden','colossus'].includes(e.type)||!!(e.hum&&e.hum.boss);
-  const burst=air&&(crit||big||Math.random()<.45);
+  const burst=air;
   window.__cr14=1;e.keepCorpse=true;CR12.skip=true;let r;try{r=_ke.apply(this,arguments)}finally{window.__cr14=0;CR12.skip=false}
   try{if(e.laser)e.laser.visible=false;if(e.mark){e.mark.visible=false;if(e.markS)e.markS.visible=false}
     if(air){burst?cr14AirBurst(e,big):cr14Descend(e,big)}else cr14Ground(e,big)}catch(err){console.warn('cr14',err)}
@@ -13921,10 +13930,10 @@ function cr14Update(dt){
       CR12.skip=false;boom(c,k.e.type,k.big);addShake(.35);try{boomLight.position.copy(c);boomLight.intensity=12}catch(_){}
       cr14Break(k.e,c,k.big?1.3:.9,k.big?12:8);cr12Crater(new THREE.Vector3(p.x,0,p.z),k.big?4.6:3.4)}}
   for(let i=MD14.parts.length-1;i>=0;i--){const k=MD14.parts[i],m=k.m;k.t+=dt;
-    if(!k.rest){k.v.y-=9.8*dt;k.v.multiplyScalar(1-dt*.15);m.position.addScaledVector(k.v,dt);m.rotation.x+=k.w.x*dt;m.rotation.y+=k.w.y*dt;m.rotation.z+=k.w.z*dt;
-      if(k.t<k.burn&&Math.random()<dt*30)SMK.spawn(m.position.x,m.position.y,m.position.z,0,rand(.1,.3),0,.1,.095,.09,rand(.1,.18),rand(.8,1.3),-.2,1,2);
+    if(!k.rest){k.v.y-=9.8*dt;k.v.multiplyScalar(1-dt*.6);k.w.multiplyScalar(1-dt*.3);m.position.addScaledVector(k.v,dt);m.rotation.x+=k.w.x*dt;m.rotation.y+=k.w.y*dt;m.rotation.z+=k.w.z*dt;
+      if(k.i%3===0&&k.t<k.burn&&Math.random()<dt*18)SMK.spawn(m.position.x,m.position.y,m.position.z,0,rand(.1,.3),0,.06,.058,.055,rand(.06,.1),rand(.5,.8),-.2,1,1.6);
       if(k.t<k.burn*.6&&Math.random()<dt*25)FX.spawn(m.position.x,m.position.y,m.position.z,0,0,0,3,1.4,.4,.07,.15,0,0,-.4);
-      if(m.position.y<=k.r*.5){m.position.y=k.r*.5;if(Math.abs(k.v.y)>1.5){k.v.y*=-.25;k.v.x*=.5;k.v.z*=.5;k.w.multiplyScalar(.4);SMK.spawn(m.position.x,.05,m.position.z,0,.25,0,.28,.25,.21,.12+k.r*.3,.6,-.4,1,2)}else{k.rest=true}}}
+      if(m.position.y<=k.r*.5){m.position.y=k.r*.5;if(Math.abs(k.v.y)>2.5&&!k.b){k.b=1;k.v.y*=-.18;k.v.x*=.35;k.v.z*=.35;k.w.multiplyScalar(.3);SMK.spawn(m.position.x,.05,m.position.z,0,.25,0,.28,.25,.21,.12+k.r*.3,.6,-.4,1,2)}else{k.rest=true}}}
     else if(k.t<k.burn+4&&Math.random()<dt*2.5)SMK.spawn(m.position.x,m.position.y+.05,m.position.z,0,rand(.4,.8),0,.1,.095,.09,rand(.12,.22),rand(1.5,2.4),-.15,.9,2.4);
     if(k.t>14){m.scale.multiplyScalar(Math.max(.01,1-dt*1.2));if(k.t>16){scene.remove(m);MD14.parts.splice(i,1)}}}
   while(MD14.parts.length>160){const o=MD14.parts.shift();scene.remove(o.m)}}
