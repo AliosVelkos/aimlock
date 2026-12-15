@@ -14428,7 +14428,7 @@ function rc24Mount(){const el=$('#rc22');if(!el||$('#rc24'))return;const gl=el.q
 /* ================= v326: ROLL (dodge somersault). A big glossy 3D green button above SPRINT (between the move stick and the
    bottom row, touching neither). Tap: the player tucks and rolls forward (or in the stick direction) with a full 360° camera
    somersault; during the whole roll no drone, robot or other enemy can hurt him. 1.6 s cool-down shown as a ring. ================= */
-const RL26={T:1.45,cd:2.2,t:-1,c:0,dir:{x:0,z:0},
+const RL26={T:2.3,cd:2.8,t:-1,c:0,dir:{x:0,z:0},
  L:{b:{en:'ROLL',el:'ΚΩΛΟΤΟΥΜΠΑ',de:'ROLLE',fr:'ROULADE',es:'VOLTERETA',zh:'翻滚'},ev:{en:'EVADE',el:'ΑΠΟΦΥΓΗ',de:'AUSWEICHEN',fr:'ESQUIVE',es:'ESQUIVA',zh:'闪避'}}};
 {const tc=$('#touch');if(tc&&!$('#tRoll')){const b=document.createElement('button');b.className='tb';b.id='tRoll';b.type='button';b.hidden=true;
   /* icon: a tucked figure rolling inside a forward-turning arrow, with enemy shots streaking past above it */
@@ -14453,8 +14453,8 @@ const RL26={T:1.45,cd:2.2,t:-1,c:0,dir:{x:0,z:0},
 #tRoll .cd{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;background:conic-gradient(rgba(0,0,0,.62) calc(var(--cd,0)*360deg),transparent 0)}
 #tRoll.wait .cd{opacity:1}#tRoll.wait{filter:saturate(.55) brightness(.8)}#tRoll.wait::after{animation:none}
 #tRoll:active,#tRoll.go{transform:translateY(5px) scale(.95);box-shadow:0 2px 0 #0b4d00,0 4px 8px rgba(0,0,0,.6),inset 0 3px 4px rgba(255,255,255,.8),0 0 0 3px #fff,0 0 30px #6dff3a,0 0 60px rgba(90,255,40,.8)!important}
-#tRoll.go svg{animation:rl26S 1.45s cubic-bezier(.45,.05,.35,1)}
-#tRoll{opacity:.6}#tRoll.go{opacity:.85}@keyframes rl26S{to{transform:rotate(360deg)}}
+#tRoll.go svg{animation:rl26S 2.3s cubic-bezier(.45,.05,.35,1)}
+#tRoll{opacity:.67}#tRoll.go{opacity:.88}@keyframes rl26S{to{transform:rotate(360deg)}}
 body:not(.row8) #tRoll{display:none!important}body.cine2 #tRoll{opacity:0}
 #rl26Fx{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(60,255,40,.22) 85%,rgba(20,120,10,.45) 100%)}
 #rl26Fx.on{opacity:1;transition:opacity .08s}#rl26Fx b{position:absolute;left:50%;top:30%;transform:translateX(-50%);font:900 15px var(--f-num);letter-spacing:.35em;color:#b9ff7a;text-shadow:0 0 12px rgba(90,255,40,.9),0 2px 3px #000}`;document.head.appendChild(st);
@@ -14472,12 +14472,14 @@ function rl26Place(){const b=$('#tRoll');if(!b)return;const on=document.body.cla
   b.style.setProperty('left',(cx-R/2).toFixed(1)+'px','important');b.style.setProperty('top',top.toFixed(1)+'px','important');rl26Place.k=key}
 {const _r=row8Layout;row8Layout=function(){const r=_r.apply(this,arguments);try{rl26Place()}catch(e){}return r}}
 addEventListener('resize',()=>{rl26Place.k=''});
-function rl26Sound(){try{const c=AU.ctx;if(!c)return;const t=c.currentTime,n=c.sampleRate*1.3,bf=c.createBuffer(1,n,c.sampleRate),d=bf.getChannelData(0);
-  for(let i=0;i<n;i++){const k=i/n;d[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.min(1,k*1.6))*.9}
-  const o=c.createBufferSource();o.buffer=bf;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(1300,t+.6);f.frequency.exponentialRampToValueAtTime(380,t+1.3);
-  const g=c.createGain();g.gain.value=.5;o.connect(f);f.connect(g);g.connect(AU.sfx||AU.master);o.start(t);
-  // body hits the floor
-  const th=c.createOscillator(),tg=c.createGain();th.type='sine';th.frequency.setValueAtTime(95,t+.9);th.frequency.exponentialRampToValueAtTime(42,t+1.05);tg.gain.setValueAtTime(0,t);tg.gain.setValueAtTime(.7,t+.9);tg.gain.exponentialRampToValueAtTime(.001,t+1.1);th.connect(tg);tg.connect(AU.sfx||AU.master);th.start(t);th.stop(t+1.15)}catch(_){}}
+function rl26Sound(){try{const c=AU.ctx;if(!c)return;const T=RL26.T,t=c.currentTime,n=Math.round(c.sampleRate*T*.9),bf=c.createBuffer(1,n,c.sampleRate),d=bf.getChannelData(0);
+  // clothes and body brushing the floor through the roll
+  for(let i=0;i<n;i++){const k=i/n;d[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.min(1,k*1.4))*(.6+.4*Math.sin(k*40))*.9}
+  const o=c.createBufferSource();o.buffer=bf;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(450,t);f.frequency.exponentialRampToValueAtTime(1100,t+T*.4);f.frequency.exponentialRampToValueAtTime(340,t+T*.9);
+  const g=c.createGain();g.gain.value=.45;o.connect(f);f.connect(g);g.connect(AU.sfx||AU.master);o.start(t);
+  // shoulder, then back hits the floor; feet land when he comes up
+  const thud=(at,f0,v)=>{const th=c.createOscillator(),tg=c.createGain();th.type='sine';th.frequency.setValueAtTime(f0,t+at);th.frequency.exponentialRampToValueAtTime(f0*.42,t+at+.16);tg.gain.setValueAtTime(0,t);tg.gain.setValueAtTime(v,t+at);tg.gain.exponentialRampToValueAtTime(.001,t+at+.2);th.connect(tg);tg.connect(AU.sfx||AU.master);th.start(t);th.stop(t+at+.25)};
+  thud(T*.42,85,.55);thud(T*.6,95,.75);thud(T*.88,120,.45)}catch(_){}}
 function rl26Go(){if(G.state!=='play'||G.paused||RL26.t>=0||RL26.c>0)return false;if(typeof CINE!=='undefined'&&CINE.on)return false;if(typeof LS!=='undefined'&&LS.on)return false;try{if(typeof PKV!=='undefined'&&PKV.on)return false}catch(_){}
   let mx=joy.x,mz=-joy.y;if(keys.KeyW||keys.ArrowUp)mz+=1;if(keys.KeyS||keys.ArrowDown)mz-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;
   const ln=Math.hypot(mx,mz);if(ln<.25){mx=0;mz=1}else{mx/=ln;mz/=ln}
@@ -14494,14 +14496,14 @@ function rl26Go(){if(G.state!=='play'||G.paused||RL26.t>=0||RL26.c>0)return fals
   if(RL26.t>=0){RL26.t+=dt;RL26.c=Math.max(0,RL26.c-dt);const T=RL26.T,k=Math.min(1,RL26.t/T);
     if(G.state!=='play'){RL26.t=-1;try{if(RL26.gv!=null){gun.visible=RL26.gv;RL26.gv=null}}catch(_){}}else{
       /* a human forward roll in three phases: drop and lean in (0-20 %), tuck and turn over (20-80 %), come up onto the feet (80-100 %) */
-      const v=2.6*Math.sin(Math.PI*k)+.25*(1-k);P.pos.x+=RL26.dir.x*v*dt;P.pos.z+=RL26.dir.z*v*dt;pushOut(P.pos,.42,.1);
+      const v=1.35*Math.sin(Math.PI*k)+.15*(1-k);P.pos.x+=RL26.dir.x*v*dt;P.pos.z+=RL26.dir.z*v*dt;pushOut(P.pos,.42,.1);
       P.vel.x=RL26.dir.x*v*.6;P.vel.z=RL26.dir.z*v*.6;P.invT=Math.max(P.invT||0,.15);
       const cl=(x)=>Math.max(0,Math.min(1,x)),sm=(x)=>{x=cl(x);return x*x*(3-2*x)};
       const down=sm(k/.24),up=sm((k-.74)/.26),low=down*(1-up);
       yawObj.position.set(P.pos.x,1.62-1.12*low-(P.crouch||0)*.2*(1-low),P.pos.z);
       // pitch: lean in (-0.45 rad), then the body turns over, then the head comes up level
       const r=sm((k-.16)/.66);const ang=-.45*down*(1-r)-Math.PI*2*r;camera.rotation.x+=ang;
-      const tuck=Math.sin(Math.PI*cl((k-.1)/.8));camera.rotation.z+=(RL26.side||0)*.3*tuck+Math.sin(k*Math.PI*3)*.025*tuck;camera.position.z+=.1*tuck;
+      const tuck=Math.sin(Math.PI*cl((k-.1)/.8));/* a real dive-roll goes over one shoulder: the view tips to that side while turning over, then levels out */const sh=(RL26.side||0)<-.2?1:-1;camera.rotation.z+=sh*.42*Math.sin(Math.PI*r)+(RL26.side||0)*.2*tuck+Math.sin(k*Math.PI*3)*.02*tuck;camera.position.z+=.1*tuck;/* bumps: shoulder touches (42 %), back hits (60 %), feet plant (88 %) */{const bmp=(c0,w,a)=>{const q=(k-c0)/w;return q>0&&q<1?Math.sin(Math.PI*q)*a:0};camera.position.y-=bmp(.42,.08,.03)+bmp(.6,.1,.05)+bmp(.88,.08,.035)}
       try{if(RL26.gv==null)RL26.gv=gun.visible;gun.visible=RL26.gv&&(k<.14||k>.86)}catch(_){}
       if(!RL26.land&&k>.62){RL26.land=1;addShake(.12);try{vibrate(14)}catch(_){}}
       if(k>=1){RL26.t=-1;try{if(RL26.gv!=null){gun.visible=RL26.gv;RL26.gv=null}}catch(_){}addShake(.18);const f=$('#rl26Fx');if(f)f.classList.remove('on')}}}
@@ -14619,8 +14621,9 @@ function s29Groan(at,f0,f1,dur,vow,vol){const c=AU.ctx;if(!c)return;const t=c.cu
   const n=nsrc(t,dur,.9),nf=filt('bandpass',1500,1),ng=c.createGain();env(ng,t,.02,.22,dur*.9);n.connect(nf);nf.connect(ng);ng.connect(out);
   const lp=filt('lowpass',3400);g.connect(lp);lp.connect(out);src.start(t);jit.start(t);src.stop(t+dur+.1);jit.stop(t+dur+.1)}
 {const _rs=rl26Sound;rl26Sound=function(){const r=_rs.apply(this,arguments);try{const T=RL26.T||1.45,m=rand(.94,1.06);
-   s29Groan(.04,128*m,96*m,.42,'u',.55);        // "hnngh" – pushing off into the dive
-   s29Groan(T*.6,112*m,74*m,.3,'a',.62)          // "oof" – the back hits the floor
+   s29Groan(.05,124*m,92*m,.75,'u',2.3);        // "hnnngh" – pushing off into the dive
+   s29Groan(T*.6,112*m,70*m,.5,'a',2.6);        // "oof" – the back hits the floor
+   s29Groan(T*.86,104*m,84*m,.4,'u',1.5)         // "hhh" – breath out while getting up
   }catch(_){}return r}}
 
 /* ================= v330: sector names without the old zombie theme (code and full name, all six languages) ================= */
