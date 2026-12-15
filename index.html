@@ -14633,6 +14633,63 @@ function s29Groan(at,f0,f1,dur,vow,vol){const c=AU.ctx;if(!c)return;const t=c.cu
   [/· CEMETERY$/,'BONEYARD',{en:'MACHINE BONEYARD',de:'MASCHINENFRIEDHOF',el:'ΝΕΚΡΟΤΑΦΕΙΟ ΜΗΧΑΝΩΝ',fr:'CIMETIÈRE DE MACHINES',es:'CEMENTERIO DE MÁQUINAS',zh:'机械坟场'}]];
  for(const [re,code,name] of R){const m=MISSIONS.find(q=>re.test(q.code||''));if(!m)continue;m.code=m.code.replace(re,'· '+code);m.name=name}}
 
+/* ================= v332: the roll groan is a real-sounding male voice – pre-rendered vocal recordings made with a physical voice model
+   (glottal pulses with jitter, shimmer and creak, a moving vocal tract, breath and a little room): three variations each of
+   the effort "hnnngh" on the dive, the "oof" when the back hits the floor and the tired breath out when getting up.
+   Roll button opacity 70 %. TRAINING: a ROLL step, the rocket step tells about the ROCKETS card; the HOW TO PLAY guide lists
+   crouch, sprint, roll, grenades and rockets, and the big robots with their weak points. ================= */
+const RG32={b:{},ld:0,last:{}};
+function rg32Load(){if(RG32.ld||!AU.ctx)return;RG32.ld=1;for(const k of ['effort','oof','exhale'])for(let i=1;i<=3;i++){const n=k+i;
+  fetch('media/sfx/rg_'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AU.ctx.decodeAudioData(a,ok,no))).then(buf=>{(RG32.b[k]=RG32.b[k]||[]).push(buf)}).catch(e=>console.warn('rg32',n,e))}}
+setInterval(()=>{try{if(AU.ctx&&!RG32.ld)rg32Load()}catch(_){}},1000);
+function rg32Play(kind,at,vol){const c=AU.ctx,L=RG32.b[kind];if(!c||!L||!L.length)return false;let i;do{i=Math.floor(Math.random()*L.length)}while(L.length>1&&i===RG32.last[kind]);RG32.last[kind]=i;
+  const s=c.createBufferSource();s.buffer=L[i];s.playbackRate.value=rand(.97,1.03);const g=c.createGain();g.gain.value=vol;s.connect(g);g.connect(AU.sfx||AU.master);s.start(c.currentTime+Math.max(0,at));return true}
+/* the three calls of the roll go to the recordings (the old synthetic voice is only a fallback while they load) */
+{const _g=s29Groan;s29Groan=function(at,f0,f1,dur,vow,vol){const kind=vow==='a'?'oof':at<.3?'effort':'exhale';const v=kind==='exhale'?1.0:1.25;
+   if(rg32Play(kind,at,v))return;return _g.apply(this,arguments)}}
+{const st=document.createElement('style');st.textContent=`#tRoll{opacity:.70}#tRoll.go,#tRoll:active{opacity:.9}`;document.head.appendChild(st)}
+
+/* ---------- TRAINING: ROLL step (after the rocket) ---------- */
+Object.assign(STR,{
+ tuRl:["ROLL","ROLLE","ΚΩΛΟΤΟΥΜΠΑ","ROULADE","VOLTERETA","翻滚"],
+ tuRlx:["The drone is firing at you. Tap the big green ROLL button: you dive and roll forward – during the whole roll no shot can hit you. Push the stick to roll to the side. Roll 2 times.",
+  "Die Drohne schießt auf dich. Tippe auf den großen grünen Knopf ROLLE: Du hechtest nach vorn und rollst ab – während der ganzen Rolle trifft dich kein Schuss. Drück den Stick zur Seite, um seitlich zu rollen. Rolle 2-mal.",
+  "Το drone σε πυροβολεί. Πάτα το μεγάλο πράσινο κουμπί ΚΩΛΟΤΟΥΜΠΑ: βουτάς και κυλάς μπροστά – σε όλη τη διάρκεια καμία βολή δεν σε βρίσκει. Σπρώξε τον μοχλό στο πλάι για κωλοτούμπα στο πλάι. Κάνε 2 κωλοτούμπες.",
+  "Le drone te tire dessus. Touche le gros bouton vert ROULADE : tu plonges et roules en avant – pendant toute la roulade, aucun tir ne te touche. Pousse le stick sur le côté pour rouler de côté. Fais 2 roulades.",
+  "El dron te dispara. Toca el gran botón verde VOLTERETA: te lanzas y ruedas hacia delante; durante toda la voltereta ningún disparo te alcanza. Empuja el stick a un lado para rodar de lado. Haz 2 volteretas.",
+  "无人机正在向你射击。点击绿色大按钮“翻滚”：你会向前扑倒翻滚——整个翻滚过程中任何子弹都打不中你。把摇杆推向一侧可侧滚。翻滚2次。"]});
+{const s=STR.tuRkx;if(s&&!/ROCKETS|ΡΟΥΚΕΤΕΣ/.test(s[0])){const add=[" Tap the rocket icon at the top: the ROCKETS card shows every rocket in 3D – turn it with your finger and choose which one you fire.",
+  " Tippe oben auf das Raketen-Symbol: Die Karte RAKETEN zeigt jede Rakete in 3D – dreh sie mit dem Finger und wähle, welche du abfeuerst.",
+  " Πάτα το εικονίδιο της ρουκέτας πάνω: η κάρτα ΡΟΥΚΕΤΕΣ δείχνει κάθε ρουκέτα σε 3D – γύρνα τη με το δάχτυλο και διάλεξε ποια θα ρίξεις.",
+  " Touche l’icône de roquette en haut : la carte ROQUETTES montre chaque roquette en 3D – fais-la tourner du doigt et choisis celle que tu tires.",
+  " Toca el icono del cohete arriba: la tarjeta COHETES muestra cada cohete en 3D; gíralo con el dedo y elige cuál disparas.",
+  " 点击顶部的火箭图标：“火箭”卡片以3D展示每种火箭——用手指旋转并选择要发射的那一枚。"];for(let i=0;i<6;i++)s[i]=s[i]+add[i]}}
+{const at=TUT.findIndex(s=>s.id==='rkt')+1;if(at>0&&!TUT.some(s=>s.id==='roll'))TUT.splice(at,0,{k:'tuRl',x:'tuRlx',hl:'#tRoll',id:'roll'});
+ for(const i of [...AIM_STEPS])if(i>=8)AIM_STEPS.delete(i);
+ TUT.forEach((s,i)=>{if(i>=8&&!s.info&&!['spr','cro','shd','roll'].includes(s.id))AIM_STEPS.add(i)})}
+{const _ts=tutStep;tutStep=function(n){const r=_ts.apply(this,arguments);const s=tuCur();if(s&&s.id==='roll'){const u=G.tut.tu;u.n=0;u.e=tu19Drone(11,2.2);RL26.c=0;try{const b=$('#tRoll');if(b)b.hidden=false;row8Layout()}catch(_){}}return r}}
+{let was=false;setInterval(()=>{const r=RL26.t>=0;if(was&&!r){try{const s=tuCur();if(s&&s.id==='roll'){const u=G.tut.tu;u.n=(u.n||0)+1;G.tut.prog=Math.min(1,u.n/2);
+   if(u.n>=2&&!u.adv){u.adv=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='roll')tutAdvance()},700)}}}catch(_){}}was=r},60)}
+{const _ut=updateTutorial;updateTutorial=function(dt){const s=tuCur();const r=_ut.apply(this,arguments);if(s&&s.id==='roll'){const u=G.tut.tu;G.tut.prog=Math.min(1,(u.n||0)/2);
+   // keep a drone in the air that shoots at you, so the roll has something to dodge
+   if(!u.e||u.e.dead){u.re=(u.re||0)-dt;if(u.re<=0){u.re=1.5;u.e=tu19Drone(11,2.2)}}}return r}}
+
+/* ---------- HOW TO PLAY guide ---------- */
+{const C=HOWTO.tabs[0].c,E=HOWTO.tabs.find(t=>t.n.en==='ENEMIES');const has=t=>C.some(c=>c[1].en===t);
+ const add=(ic,t,d)=>{if(!has(t.en))C.push([ic,t,d])};
+ add('⤓',{en:'CROUCH',el:'ΣΚΥΨΙΜΟ',de:'DUCKEN',fr:'S’ACCROUPIR',es:'AGACHARSE',zh:'蹲下'},
+  {en:'Tap to crouch, tap again to stand. Steadier aim and a smaller target – use it behind low cover.',el:'Πάτα για να σκύψεις, ξανά για να σηκωθείς. Πιο σταθερό σημάδι και μικρότερος στόχος – χρησιμοποίησέ το πίσω από χαμηλή κάλυψη.',de:'Tippen zum Ducken, nochmal zum Aufstehen. Ruhigeres Zielen und ein kleineres Ziel – ideal hinter niedriger Deckung.',fr:'Touche pour t’accroupir, encore pour te relever. Visée plus stable et cible plus petite – idéal derrière un abri bas.',es:'Toca para agacharte y otra vez para levantarte. Puntería más estable y blanco más pequeño: úsalo tras coberturas bajas.',zh:'点击蹲下，再点站起。瞄准更稳、目标更小——适合在低矮掩体后使用。'});
+ add('»',{en:'SPRINT',el:'ΤΡΕΞΙΜΟ',de:'SPRINT',fr:'SPRINT',es:'SPRINT',zh:'冲刺'},
+  {en:'Tap to sprint, tap again to stop. Much faster, but you cannot aim through the scope while sprinting.',el:'Πάτα για να τρέξεις, ξανά για να σταματήσεις. Πολύ πιο γρήγορα, αλλά δεν σημαδεύεις με διόπτρα όσο τρέχεις.',de:'Tippen zum Sprinten, nochmal zum Stoppen. Viel schneller, aber beim Sprinten kein Zielen durchs Visier.',fr:'Touche pour sprinter, encore pour arrêter. Bien plus rapide, mais pas de visée à la lunette en sprintant.',es:'Toca para esprintar y otra vez para parar. Mucho más rápido, pero no puedes apuntar con la mira mientras esprintas.',zh:'点击冲刺，再点停止。速度快很多，但冲刺时无法开镜瞄准。'});
+ add('⟳',{en:'ROLL',el:'ΚΩΛΟΤΟΥΜΠΑ',de:'ROLLE',fr:'ROULADE',es:'VOLTERETA',zh:'翻滚'},
+  {en:'The big green button: dive and roll forward (or to the side with the stick). No shot, rocket or bite can hit you during the roll. A ring shows when it is ready again.',el:'Το μεγάλο πράσινο κουμπί: βουτιά και κωλοτούμπα μπροστά (ή στο πλάι με τον μοχλό). Καμία βολή, ρουκέτα ή δάγκωμα δεν σε βρίσκει όσο κυλάς. Ο δακτύλιος δείχνει πότε είναι ξανά έτοιμο.',de:'Der große grüne Knopf: Hechtrolle nach vorn (oder mit dem Stick zur Seite). Während der Rolle trifft dich kein Schuss, keine Rakete, kein Biss. Ein Ring zeigt, wann sie wieder bereit ist.',fr:'Le gros bouton vert : plongeon et roulade en avant (ou de côté avec le stick). Aucun tir, roquette ou morsure ne te touche pendant la roulade. Un anneau montre quand elle est prête.',es:'El gran botón verde: te lanzas y ruedas hacia delante (o de lado con el stick). Ningún disparo, cohete ni mordisco te alcanza durante la voltereta. Un anillo muestra cuándo está lista.',zh:'绿色大按钮：向前扑倒翻滚（或用摇杆侧滚）。翻滚期间任何子弹、火箭或撕咬都伤不到你。圆环显示何时再次可用。'});
+ add('💣',{en:'GRENADE',el:'ΧΕΙΡΟΒΟΜΒΙΔΑ',de:'GRANATE',fr:'GRENADE',es:'GRANADA',zh:'手雷'},
+  {en:'Throws the selected grenade where you look. The grenade icon at the top opens the GRENADES card: every type, its data and which one you use.',el:'Ρίχνει την επιλεγμένη χειροβομβίδα εκεί που κοιτάς. Το εικονίδιο χειροβομβίδας πάνω ανοίγει την κάρτα ΧΕΙΡΟΒΟΜΒΙΔΕΣ: όλοι οι τύποι, τα στοιχεία τους και ποια χρησιμοποιείς.',de:'Wirft die gewählte Granate dorthin, wo du hinschaust. Das Granaten-Symbol oben öffnet die Karte GRANATEN: alle Typen, ihre Daten und welche du nutzt.',fr:'Lance la grenade choisie là où tu regardes. L’icône grenade en haut ouvre la carte GRENADES : tous les types, leurs données et celle que tu utilises.',es:'Lanza la granada elegida hacia donde miras. El icono de granada arriba abre la tarjeta GRANADAS: todos los tipos, sus datos y cuál usas.',zh:'将所选手雷投向你注视的方向。顶部的手雷图标打开“手雷”卡片：所有类型、数据以及当前使用的手雷。'});
+ add('🚀',{en:'ROCKET',el:'ΡΟΥΚΕΤΑ',de:'RAKETE',fr:'ROQUETTE',es:'COHETE',zh:'火箭'},
+  {en:'Your launcher comes up and fires the selected rocket: RPG-7, AT4 or CARL GUSTAF, each with its own range and blast. The rocket icon at the top opens the ROCKETS card with every rocket in 3D – turn it with your finger and choose one.',el:'Ο εκτοξευτής έρχεται στα χέρια σου και ρίχνει την επιλεγμένη ρουκέτα: RPG-7, AT4 ή CARL GUSTAF, η καθεμία με δικό της βεληνεκές και έκρηξη. Το εικονίδιο ρουκέτας πάνω ανοίγει την κάρτα ΡΟΥΚΕΤΕΣ με κάθε ρουκέτα σε 3D – γύρνα τη με το δάχτυλο και διάλεξε.',de:'Dein Werfer kommt hoch und feuert die gewählte Rakete: RPG-7, AT4 oder CARL GUSTAF, jede mit eigener Reichweite und Wirkung. Das Raketen-Symbol oben öffnet die Karte RAKETEN mit jeder Rakete in 3D – dreh sie mit dem Finger und wähle.',fr:'Ton lanceur arrive et tire la roquette choisie : RPG-7, AT4 ou CARL GUSTAF, chacune avec sa portée et son souffle. L’icône roquette en haut ouvre la carte ROQUETTES avec chaque roquette en 3D – fais-la tourner et choisis.',es:'Tu lanzador aparece y dispara el cohete elegido: RPG-7, AT4 o CARL GUSTAF, cada uno con su alcance y explosión. El icono del cohete arriba abre la tarjeta COHETES con cada cohete en 3D: gíralo con el dedo y elige.',zh:'发射器出现并发射所选火箭：RPG-7、AT4或卡尔·古斯塔夫，各有射程与爆炸威力。顶部火箭图标打开“火箭”卡片，以3D展示每种火箭——用手指旋转并选择。'});
+ if(E&&!E.c.some(c=>c[1].en==='Combat robots'))E.c.splice(1,0,['🦾',{en:'Combat robots',el:'Ρομπότ μάχης',de:'Kampfroboter',fr:'Robots de combat',es:'Robots de combate',zh:'战斗机器人'},
+  {en:'Big walking robots with heavy cannons and rockets. Three weak points: head sensor (red) – huge damage, chest (amber) – medium, knee (cyan) – small but steady. When they lock a rocket on you, roll or take cover.',el:'Μεγάλα ρομπότ που περπατούν, με βαριά κανόνια και ρουκέτες. Τρία αδύναμα σημεία: αισθητήρας κεφαλιού (κόκκινος) – τεράστια ζημιά, στήθος (πορτοκαλί) – μέτρια, γόνατο (γαλάζιο) – μικρή αλλά σταθερή. Όταν κλειδώσουν ρουκέτα πάνω σου, κάνε κωλοτούμπα ή κρύψου.',de:'Große laufende Roboter mit schweren Kanonen und Raketen. Drei Schwachstellen: Kopfsensor (rot) – riesiger Schaden, Brust (orange) – mittel, Knie (cyan) – klein, aber stetig. Wenn sie eine Rakete auf dich aufschalten: rollen oder Deckung.',fr:'Grands robots marcheurs avec canons lourds et roquettes. Trois points faibles : capteur de tête (rouge) – énormes dégâts, torse (ambre) – moyens, genou (cyan) – faibles mais réguliers. S’ils verrouillent une roquette sur toi : roulade ou abri.',es:'Grandes robots caminantes con cañones pesados y cohetes. Tres puntos débiles: sensor de la cabeza (rojo) – daño enorme, pecho (ámbar) – medio, rodilla (cian) – pequeño pero constante. Si te fijan un cohete: voltereta o cobertura.',zh:'巨型步行机器人，配备重炮和火箭。三个弱点：头部传感器（红）伤害极高，胸部（琥珀）中等，膝盖（青）较小但稳定。被火箭锁定时，翻滚或寻找掩体。'}])}
+
 frame();
 })();
 
