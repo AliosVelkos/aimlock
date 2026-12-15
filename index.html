@@ -15,7 +15,7 @@
 <link rel="preload" as="image" href="media/trailer_first_v2.jpg"><script>window.b64buf=function(s){s=s.trim();const slow=()=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};try{return fetch('data:application/octet-stream;base64,'+s).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(slow)}catch(e){return Promise.resolve(slow())}};</script><script>document.documentElement.classList.add("ldrOn");(function(){var k=setInterval(function(){var l=document.getElementById("ldr");if(document.readyState!=="loading"&&(!l||l.classList.contains("out"))&&!l){document.documentElement.classList.remove("ldrOn");clearInterval(k)}},150);setTimeout(function(){document.documentElement.classList.remove("ldrOn")},60000)})()</script><style id="v225noGhost">
 /* v225: no ghosting between screens */
 html.ldrOn .screen,html.ldrOn #menu,html.ldrOn #title{opacity:0!important;visibility:hidden!important;transition:none!important}
-#ldr.out{transition:opacity .3s ease,visibility .3s!important}
+#ldr.out{transition:none!important}
 .screen{transition:opacity .35s ease}
 #title{transition:opacity .22s ease!important}
 #title.out{filter:none!important;opacity:0!important}
@@ -79,7 +79,7 @@ el('ldrTipH').textContent=D.h;el('ldrTip').textContent=D.t[Math.floor(Math.rando
 function stage(){var A=window.__AL,s=0;if(document.readyState!=='loading')s=1;if(A){s=2;if(A.level)s=3;if(s>=3&&A.arms)s=4;if(s>=4&&A.ready)s=5}return s}
 function tick(){if(done)return;var s=stage(),el2=(Date.now()-t0)/1000;want=Math.max(want,[6,22,48,70,90,100][s]);if(s<5)want=Math.min(want+0,[18,40,66,88,97,100][s]);
   if(el2>14)want=100;var nw=Date.now(),dtl=Math.min(.25,(nw-(tick.l||nw))/1000);tick.l=nw;var tl=window.__ldrImgT?Math.min(100,(nw-window.__ldrImgT)/32):0;var tgt=Math.min(want,tl);shown+=(tgt-shown)*(1-Math.exp(-dtl*7));if(tgt>=100&&shown>98.6)shown=100;shown=Math.min(shown,want);var p=Math.floor(shown);el('ldrBar').style.width=p+'%';el('ldrPct').textContent=p+'%';el('ldr').setAttribute('aria-valuenow',p);el('ldrStep').textContent=D.s[Math.min(5,Math.max(0,s))];
-  if(p>=100&&s>=5||el2>18){done=true;el('ldrBar').style.width='100%';el('ldrPct').textContent='100%';setTimeout(function(){el('ldr').classList.add('out');setTimeout(function(){var n=el('ldr');n&&n.parentNode&&n.parentNode.removeChild(n);document.documentElement.classList.remove('ldrOn')},320)},90);return}
+  if(p>=100&&s>=5||el2>18){done=true;el('ldrBar').style.width='100%';el('ldrPct').textContent='100%';requestAnimationFrame(function(){requestAnimationFrame(function(){el('ldr').classList.add('out');var n=el('ldr');n&&n.parentNode&&n.parentNode.removeChild(n);document.documentElement.classList.remove('ldrOn')})});return}
   requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})();</script>
 <script id="alLogoFx">/* v140: the logo crosshair is a little bigger and turns slowly, everywhere (same pace as the loading page) */
