@@ -14623,6 +14623,13 @@ function s29Groan(at,f0,f1,dur,vow,vol){const c=AU.ctx;if(!c)return;const t=c.cu
    s29Groan(T*.6,112*m,74*m,.3,'a',.62)          // "oof" – the back hits the floor
   }catch(_){}return r}}
 
+/* ================= v330: sector names without the old zombie theme (code and full name, all six languages) ================= */
+{const R=[[/· QUARANTINE$/,'LOCKDOWN',{en:'LOCKDOWN ZONE',de:'SPERRZONE',el:'ΖΩΝΗ ΑΠΟΚΛΕΙΣΜΟΥ',fr:'ZONE DE CONFINEMENT',es:'ZONA DE BLOQUEO',zh:'封锁区'}],
+  [/· HOSPITAL$/,'MED BAY',{en:'MED BAY',de:'SANITÄTSSTATION',el:'ΙΑΤΡΙΚΗ ΒΑΣΗ',fr:'BASE MÉDICALE',es:'BASE MÉDICA',zh:'医疗站'}],
+  [/· THE PACK$/,'STEEL PACK',{en:'STEEL PACK',de:'STAHLRUDEL',el:'ΑΤΣΑΛΙΝΗ ΑΓΕΛΗ',fr:'MEUTE D’ACIER',es:'JAURÍA DE ACERO',zh:'钢铁兽群'}],
+  [/· CEMETERY$/,'BONEYARD',{en:'MACHINE BONEYARD',de:'MASCHINENFRIEDHOF',el:'ΝΕΚΡΟΤΑΦΕΙΟ ΜΗΧΑΝΩΝ',fr:'CIMETIÈRE DE MACHINES',es:'CEMENTERIO DE MÁQUINAS',zh:'机械坟场'}]];
+ for(const [re,code,name] of R){const m=MISSIONS.find(q=>re.test(q.code||''));if(!m)continue;m.code=m.code.replace(re,'· '+code);m.name=name}}
+
 frame();
 })();
 
