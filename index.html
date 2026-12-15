@@ -9395,7 +9395,7 @@ function supTick(){requestAnimationFrame(supTick);const now=performance.now(),dt
     if(G.state==='play'&&Math.hypot(c.x-P.pos.x,c.z-P.pos.z)<2.2&&window.__handsFree&&window.__handsFree()&&supTake(c)){scene.remove(c.g);SUP.crates.splice(i,1)}}
   for(let i=SUP.rk.length-1;i>=0;i--){const r=SUP.rk[i];const dt=dtR;r.life-=dt;const step=r.v.length()*dt;_gd.copy(r.v).normalize();let hit=null;
     rayLevel(r.m.position,_gd,step,_gr);let tt=_gr.t<step?_gr.t:step;
-    for(const o of enemies){if(o.dead||o.dummy||o.spawnT<.25)continue;const c=o.group.position,rr=eRad(o)+.25;const cx=c.x-r.m.position.x,cy=(c.y+rr*.5)-r.m.position.y,cz=c.z-r.m.position.z;const pr=cx*_gd.x+cy*_gd.y+cz*_gd.z;if(pr<-rr||pr>tt+rr)continue;const dd=Math.hypot(cx-_gd.x*pr,cy-_gd.y*pr,cz-_gd.z*pr);if(dd<rr){tt=Math.max(0,Math.min(tt,pr));hit=o}}
+    {const h2=hv17Cast(r.m.position,_gd,tt,.12);if(h2){tt=h2.t;hit=h2.o}}
     r.m.position.addScaledVector(_gd,tt);r.sm-=dt;if(r.sm<=0){r.sm=.018;burst(r.m.position.clone().addScaledVector(_gd,-.35),2,[.55,.55,.58],.6,.16,.9,-.4)}
     if(hit||_gr.t<step||r.life<=0||r.m.position.y<.05){const p=r.m.position.clone();p.y=Math.max(p.y,.2);scene.remove(r.m);SUP.rk.splice(i,1);rktBoom(p);if(CINE.on==='rkt'&&CINE.r===r){CINE.on='rktEnd';CINE.t=0;CINE.at=p.clone();const cp=camera.getWorldPosition(new THREE.Vector3());CINE.c0=cp;CINE.oa=Math.atan2(cp.x-p.x,cp.z-p.z);CINE.orR=4.2}}}}
 requestAnimationFrame(supTick);
@@ -13994,6 +13994,48 @@ function wz16Zone(e,point){if(!e||!e.rbWeak||!point)return null;let best=null,bd
     // sensors: faint breathing glow, flare when hit
     if(e.rbWeak)for(const w of e.rbWeak){const z=w.z16;if(!z)continue;z.flare=Math.max(0,(z.flare||0)-dt*3);const k=.9+.15*Math.sin(R.t*3+w.i)+z.flare*2.5;z.lensM.emissiveIntensity=w.dead?.05:k;z.gl.material.opacity=w.dead?0:.28+.1*Math.sin(R.t*3+w.i)+z.flare*.6;z.ring.rotation.z+=dt*.4}
   }catch(_){}}}
+
+
+/* ================= v317: rockets and grenades treat robots and drones as solid bodies
+   Every machine gets a hit volume from its real shape (bounding box, refreshed as it moves): robots an upright capsule
+   from the feet to the head, drones a capsule along their widest side. Rockets test their whole step against it (no
+   tunnelling) and explode on the armour; grenades test the path they moved this frame – a free grenade bounces off,
+   a locked one bursts on the body. ================= */
+const HV17={b:new THREE.Box3(),s:new THREE.Vector3(),c:new THREE.Vector3(),q0:new THREE.Vector3(),q1:new THREE.Vector3()};
+function hv17Vol(o){const now=performance.now();let v=o.__hv;if(v&&now-v.t<120&&v.px===o.group.position.x&&v.pz===o.group.position.z&&v.py===o.group.position.y)return v;
+  if(!v)v=o.__hv={a:new THREE.Vector3(),b:new THREE.Vector3(),r:.5,t:0};v.t=now;v.px=o.group.position.x;v.py=o.group.position.y;v.pz=o.group.position.z;
+  try{o.group.updateMatrixWorld(true);HV17.b.makeEmpty();o.group.traverse(m=>{if(m.isMesh&&m.visible!==false&&m.geometry&&!(m.material&&(m.material.visible===false||m.material.blending===THREE.AdditiveBlending))&&!m.isSprite){if(m.isSkinnedMesh){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);HV17.b.union(bb)}else HV17.b.expandByObject(m)}});
+    if(HV17.b.isEmpty())throw 0;HV17.b.getSize(HV17.s);HV17.b.getCenter(HV17.c);
+    if(o.rbDim){const H=Math.max(HV17.s.y,o.rbDim.H*.9);const r=Math.max(.45,Math.min(HV17.s.x,HV17.s.z)*.42,Math.max(o.rbDim.W,o.rbDim.L)*.32);
+      v.r=r;v.a.set(o.group.position.x,o.group.position.y+Math.min(r,H*.3),o.group.position.z);v.b.set(o.group.position.x,o.group.position.y+Math.max(H-r*.6,r),o.group.position.z)}
+    else{const sx=HV17.s.x,sy=HV17.s.y,sz=HV17.s.z;const r=Math.max(.28,Math.min(Math.max(sx,sz),sy)*.5,Math.min(sx,sz)*.45);const half=Math.max(0,Math.max(sx,sz)*.5-r);
+      const ax=sx>=sz?new THREE.Vector3(half,0,0):new THREE.Vector3(0,0,half);v.r=r;v.a.copy(HV17.c).sub(ax);v.b.copy(HV17.c).add(ax)}}
+  catch(_){const c=o.group.position,rr=eRad(o)+.2;v.r=rr;v.a.set(c.x,c.y+rr*.5,c.z);v.b.copy(v.a)}
+  return v}
+// closest approach between segment P0+d*t (0..len) and capsule axis A..B; returns first t where distance < radius
+function hv17SegCap(p0,d,len,A,B,R){const u=HV17.q0.copy(B).sub(A),w0=HV17.q1.copy(p0).sub(A);const a=d.dot(d),b=d.dot(u),c=u.dot(u),dd=d.dot(w0),e=u.dot(w0);
+  const D=a*c-b*b;let sc,tc;if(D<1e-8){sc=0;tc=c>1e-8?e/c:0}else{sc=(b*e-c*dd)/D;tc=(a*e-b*dd)/D}
+  sc=Math.max(0,Math.min(len,sc));tc=c>1e-8?Math.max(0,Math.min(1,(e+b*sc)/c)):0;
+  // refine sc for the clamped tc
+  const qx=A.x+u.x*tc-p0.x,qy=A.y+u.y*tc-p0.y,qz=A.z+u.z*tc-p0.z;sc=Math.max(0,Math.min(len,qx*d.x+qy*d.y+qz*d.z));
+  const px=p0.x+d.x*sc-(A.x+u.x*tc),py=p0.y+d.y*sc-(A.y+u.y*tc),pz=p0.z+d.z*sc-(A.z+u.z*tc);const dist=Math.hypot(px,py,pz);if(dist>=R)return -1;
+  // back off to the surface along the path
+  return Math.max(0,sc-Math.sqrt(Math.max(0,R*R-dist*dist)))}
+function hv17Cast(p0,d,len,pad){let best=null;for(const o of enemies){if(o.dead||o.dummy||(o.spawnT||1)<.25||!o.group||o.group.visible===false)continue;
+    const v=hv17Vol(o);const t=hv17SegCap(p0,d,len,v.a,v.b,v.r+(pad||0));if(t>=0&&(!best||t<best.t))best={t,o}}return best}
+// grenades: swept test against every machine (robots already handled by their footprint – this adds drones, other
+// machines and catches fast throws that would skip through)
+const HV17G={d:new THREE.Vector3()};
+function hv17Gren(){for(const g of GREN.list){if(!g.m||g.fuse==null||g.fuse<=0)continue;const p=g.m.position;if(!g.__hp){g.__hp=p.clone();continue}
+    const mv=HV17G.d.copy(p).sub(g.__hp),len=mv.length();if(len<1e-5){continue}mv.divideScalar(len);
+    const rad=Math.max(.04,g.rad||.05);const h=hv17Cast(g.__hp,mv,len,rad);
+    if(h){const o=h.o,v=hv17Vol(o);const hp=g.__hp.clone().addScaledVector(mv,h.t);
+      if(g.__xl||g.__wk||o.drnMesh&&g.__xl){p.copy(hp);g.__hitRb=o;g.fuse=0;g.v.set(0,0,0)}
+      else{// bounce off the armour: normal from the capsule axis
+        const u=v.b.clone().sub(v.a),l2=u.lengthSq();const tc=l2>1e-8?Math.max(0,Math.min(1,hp.clone().sub(v.a).dot(u)/l2)):0;const n=hp.clone().sub(v.a.clone().addScaledVector(u,tc));if(n.lengthSq()<1e-6)n.copy(mv).negate();n.normalize();
+        p.copy(hp).addScaledVector(n,.02);const vn=g.v.dot(n);if(vn<0){g.v.addScaledVector(n,-1.5*vn);g.v.multiplyScalar(.5);try{grenClink()}catch(_){}g.bounce=(g.bounce||0)+1;try{burst(hp,5,[2.6,2,1.2],3,.03,.15,6)}catch(_){}}}}
+    g.__hp.copy(p)}}
+(function hv17Loop(){requestAnimationFrame(hv17Loop);try{if(G.state==='play'&&GREN.list.length)hv17Gren();else for(const g of GREN.list)g.__hp=null}catch(e){if(!hv17Loop.w){hv17Loop.w=1;console.warn('hv17',e)}}})();
 
 frame();
 })();
