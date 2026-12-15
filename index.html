@@ -14126,6 +14126,34 @@ const LS20={ids:['rpg7','at4','cg'],n:0,cur:-1};
   if((G.state==='play'||G.state==='count')&&!pv){pv=true;setTimeout(()=>{try{LS20.ids.forEach(id=>{const i=WEAPONS.findIndex(w=>w.id===id);if(i>=0&&WEAPONS[i].rw&&!(WM[i]&&WM[i].ok))rwLoad(i)})}catch(_){}},4000)}
   if(G.state!=='play'&&G.state!=='count'&&G.state!=='paused')pv=false},300)}
 
+/* v321: TRAINING – the ROCKET step now shows the launcher function: three drones, three rockets, and each rocket is fired
+   from a different launcher (RPG-7 → AT4 → CARL GUSTAF). The launchers are loaded at the start of training, and if one is
+   still loading when ROCKET is pressed the training waits for it, so the player always sees the launcher in the hands. */
+STR.tuRkx=["Tap ROCKET: the launcher comes up in your hands and fires its rocket at the drone. Each shot uses another launcher – RPG-7, AT4, CARL GUSTAF. Destroy all 3 drones.",
+ "Tippe auf RAKETE: Der Werfer kommt in deine Hände und feuert seine Rakete auf die Drohne. Jeder Schuss nutzt einen anderen Werfer – RPG-7, AT4, CARL GUSTAF. Zerstöre alle 3 Drohnen.",
+ "Πάτα ΡΟΥΚΕΤΑ: ο εκτοξευτής έρχεται στα χέρια σου και ρίχνει τη ρουκέτα του στο drone. Κάθε βολή είναι με άλλον εκτοξευτή – RPG-7, AT4, CARL GUSTAF. Κατέστρεψε και τα 3 drones.",
+ "Touche ROQUETTE : le lance-roquettes arrive dans tes mains et tire sa roquette sur le drone. Chaque tir utilise un autre lanceur – RPG-7, AT4, CARL GUSTAF. Détruis les 3 drones.",
+ "Toca COHETE: el lanzador llega a tus manos y dispara su cohete al dron. Cada disparo usa otro lanzador – RPG-7, AT4, CARL GUSTAF. Destruye los 3 drones.",
+ "点击火箭：发射器出现在你手中并向无人机发射火箭。每次射击使用不同的发射器——RPG-7、AT4、卡尔·古斯塔夫。摧毁全部3架无人机。"];
+function ls21Load(){try{LS20.ids.forEach(id=>{const i=WEAPONS.findIndex(w=>w.id===id);if(i>=0&&WEAPONS[i].rw&&!(WM[i]&&WM[i].ok))rwLoad(i)})}catch(_){}}
+{const _st=startTutorial;startTutorial=function(){const r=_st.apply(this,arguments);setTimeout(ls21Load,1500);return r}}
+{const _ts=tutStep;tutStep=function(n){const r=_ts.apply(this,arguments);const s=tuCur();if(s&&s.id==='rkt'){const u=G.tut.tu;LS20.n=0;
+   try{if(u.e&&!u.e.dead)killEnemy(u.e,false)}catch(_){}try{if(u.e&&u.e.group)u.e.group.visible=false}catch(_){}
+   u.es=[tu19Drone(13,2.2,-7.5),tu19Drone(16,2.8,0),tu19Drone(13,2.2,7.5)];u.e=null;u.nb=0;P.rkt=3;SUP.rcd=0;try{rktHud()}catch(_){}ls21Load()}return r}}
+/* in training the rocket waits for the next launcher model instead of firing without it */
+{const _rf=rktFire;rktFire=function(){const s=tuCur();if(s&&s.id==='rkt'&&!LS.on&&P.rkt>0){const want=WEAPONS.findIndex(w=>w.id===LS20.ids[LS20.n%3]);
+   if(want>=0&&!(WM[want]&&WM[want].ok)){ls21Load();const ok=LS20.ids.map(id=>WEAPONS.findIndex(w=>w.id===id)).filter(i=>i>=0&&WM[i]&&WM[i].ok);
+     if(!ok.length){try{banner('…','',.6)}catch(_){}return}}}return _rf.apply(this,arguments)}}
+/* the step counts rocket hits; it ends after all three drones are down */
+{const _rb=rktBoom;rktBoom=function(){const s=tuCur();const u=s&&s.id==='rkt'?G.tut.tu:null;const r=_rb.apply(this,arguments);
+   if(u&&u.es){u.nb=(u.nb||0)+1;u.boom=0;const alive=u.es.filter(e=>!e.dead).length;
+     if(alive===0||u.nb>=3){u.boom=1}else if(P.rkt<1&&!LS.on){P.rkt=1;try{rktHud()}catch(_){}}}return r}}
+{const _ut=updateTutorial;updateTutorial=function(dt){const s=tuCur();const u=s&&s.id==='rkt'?G.tut.tu:null;
+   if(u&&u.es&&!u.boom){const k=u.es.filter(e=>e.dead).length;if(k>=3){u.boom=1}
+     // keep enough rockets for the drones still flying
+     const need=u.es.length-k;if(!LS.on&&SUP.rk.length===0&&(P.rkt||0)<1&&need>0){P.rkt=1;try{rktHud()}catch(_){}}}
+   const r=_ut.apply(this,arguments);if(u&&u.es&&!u.boom){G.tut.prog=Math.min(.99,(u.es.filter(e=>e.dead).length)/3)}return r}}
+
 frame();
 })();
 
