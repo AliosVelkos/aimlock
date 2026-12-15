@@ -14505,7 +14505,7 @@ function rl26Sound(){try{const c=AU.ctx;if(!c)return;const t=c.currentTime,n=c.s
   const g=c.createGain();g.gain.value=.5;o.connect(f);f.connect(g);g.connect(AU.sfx||AU.master);o.start(t);
   // body hits the floor
   const th=c.createOscillator(),tg=c.createGain();th.type='sine';th.frequency.setValueAtTime(95,t+.9);th.frequency.exponentialRampToValueAtTime(42,t+1.05);tg.gain.setValueAtTime(0,t);tg.gain.setValueAtTime(.7,t+.9);tg.gain.exponentialRampToValueAtTime(.001,t+1.1);th.connect(tg);tg.connect(AU.sfx||AU.master);th.start(t);th.stop(t+1.15)}catch(_){}}
-function rl26Go(){if(G.state!=='play'||G.paused||RL26.t>=0||RL26.c>0)return false;if(typeof CINE!=='undefined'&&CINE.on)return false;if(typeof LS!=='undefined'&&LS.on)return false;try{if(PK.on||(typeof PKV!=='undefined'&&PKV.on))return false}catch(_){}
+function rl26Go(){if(G.state!=='play'||G.paused||RL26.t>=0||RL26.c>0)return false;if(typeof CINE!=='undefined'&&CINE.on)return false;if(typeof LS!=='undefined'&&LS.on)return false;try{if(typeof PKV!=='undefined'&&PKV.on)return false}catch(_){}
   let mx=joy.x,mz=-joy.y;if(keys.KeyW||keys.ArrowUp)mz+=1;if(keys.KeyS||keys.ArrowDown)mz-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;
   const ln=Math.hypot(mx,mz);if(ln<.25){mx=0;mz=1}else{mx/=ln;mz/=ln}
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);RL26.dir={x:fx*mz+rx*mx,z:fz*mz+rz*mx};RL26.side=mx;
@@ -14540,6 +14540,11 @@ function rl26Go(){if(G.state!=='play'||G.paused||RL26.t>=0||RL26.c>0)return fals
 /* v327: no hand signs (pickup celebrations) while rolling – a pickup during the roll waits and plays after it */
 {const _pn=pkNext;pkNext=function(){if(RL26.t>=0){RL26.pend=1;return}return _pn.apply(this,arguments)}}
 {const _up=updatePlayer;updatePlayer=function(dt){const r=_up.apply(this,arguments);if(RL26.pend&&RL26.t<0){RL26.pend=0;setTimeout(()=>{try{if(!PK.on&&PK.q.length)pkNext()}catch(_){}},150)}return r}}
+
+/* v328: the ROLL button also works while a pick-up hand sign is playing: the sign stops at once (the item still counts; its card
+   shows right after the roll), so no V / OK / thumbs-up is ever made during the roll. */
+{const _go=rl26Go;rl26Go=function(){const was=PK.on;const ok=_go.apply(this,arguments);if(ok&&was){try{PK.on=false;if(PK.item)PK.item.visible=false;window.__cts=0;camera.position.y=0;if(PK.fov0){camera.fov=PK.fov0;camera.updateProjectionMatrix()}
+     if(typeof FA!=='undefined'&&FA.root)FA.root.visible=false;try{const st2=WA[W&&W.id];if(st2&&st2.ok)st2.o.visible=true}catch(_){}if(!PK.carded){PK.carded=true;PK.q.unshift(Object.assign({},PK.kind,{noAnim:true}))}if(PK.q.length)RL26.pend=1}catch(e){console.warn('rl28',e)}}return ok}}
 
 frame();
 })();
