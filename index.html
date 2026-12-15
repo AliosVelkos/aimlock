@@ -13741,24 +13741,35 @@ function cr12Impact(p,type,size,big){const c=new THREE.Vector3(p.x,Math.max(.25,
   return _bm.apply(this,arguments)};
  const _sh=shatter;shatter=function(){if(CR12.skip)return;return _sh.apply(this,arguments)}}
 {const _ke=killEnemy;killEnemy=function(e,crit){
-  let crash=false;try{crash=!!(e&&!e.dummy&&e.group&&!e.ground&&!(CINE&&CINE.on)&&G.state==='play'&&e.group.position.y>.9&&!(e.hum&&e.hum.over))}catch(_){}
+  let crash=false;try{crash=!!(!window.__cr14&&e&&!e.dummy&&e.group&&!e.ground&&!(CINE&&CINE.on)&&G.state==='play'&&e.group.position.y>.9&&!(e.hum&&e.hum.over))}catch(_){}
   if(!crash)return _ke.apply(this,arguments);
+  // v314: a drone that is torn apart (critical hit, explosive, or the last hits wreck it) blows up in the air; otherwise it loses power and goes down
+  let air=false;try{air=!!(crit||e.type==='swarm'||window.__lastExpl>performance.now()-120||Math.random()<.45)}catch(_){}
+  if(air){const p=e.group.position.clone();const r=_ke.apply(this,arguments);try{cr14Frags(p,['sentinel','mech','dropship','tank'].includes(e.type))}catch(_){}return r}
   e.keepCorpse=true;CR12.skip=true;let r;try{r=_ke.apply(this,arguments)}finally{CR12.skip=false}
   try{const g=e.group;if(e.laser)e.laser.visible=false;if(e.mark){e.mark.visible=false;if(e.markS)e.markS.visible=false}
     const big=['sentinel','mech','dropship','tank'].includes(e.type);
-    const v=new THREE.Vector3(rand(-1.5,1.5),rand(.5,2),rand(-1.5,1.5));if(e.vel)v.add(_v1.copy(e.vel).multiplyScalar(.4));
-    CR12.list.push({e,g,v,w:new THREE.Vector3(rand(-2.5,2.5),rand(-6,6),rand(-2.5,2.5)),t:0,big,type:e.type})}catch(err){console.warn('crash',err)}
+    // keep the flight momentum: it glides on, the nose drops, it starts to spin up around its rotor axis and sinks faster and faster
+    const h=new THREE.Vector3(e.vel?e.vel.x:0,0,e.vel?e.vel.z:0);if(h.length()<.5){const cp=camera.getWorldPosition(new THREE.Vector3());h.set(g.position.x-cp.x,0,g.position.z-cp.z);h.applyAxisAngle(new THREE.Vector3(0,1,0),rand(-1,1))}
+    h.normalize().multiplyScalar(big?rand(2,3):rand(3,5));
+    CR12.list.push({e,g,v:new THREE.Vector3(h.x,rand(.2,.6),h.z),q0:g.quaternion.clone(),spin:0,dir:Math.random()<.5?-1:1,ph:rand(0,6),t:0,big,type:e.type})}catch(err){console.warn('crash',err)}
   return r}}
 // robots: they keep collapsing as before; when the body has hit the ground the wreck goes up and cracks the floor
-{const _gd=groundDeath;groundDeath=function(e,crit,c){const r=_gd.apply(this,arguments);try{if(!e.hum||e.hum.kind==='z'||e.hum.over)return r;const p=c.clone(),boss=!!e.hum.boss;
+{const _gd=groundDeath;groundDeath=function(e,crit,c){const r=_gd.apply(this,arguments);try{if(window.__cr14||!e.hum||e.hum.kind==='z'||e.hum.over)return r;const p=c.clone(),boss=!!e.hum.boss;
    setTimeout(()=>{if(G.state!=='play'&&G.state!=='count')return;const g=e.group;const q=g?g.position:p;cr12Impact(new THREE.Vector3(q.x,.4,q.z),boss?'sentinel':'drone',boss?4.8:3.6,boss)},rand(650,900))}catch(_){}return r}}
 function cr12Update(dt){
   for(let i=CR12.list.length-1;i>=0;i--){const k=CR12.list[i],g=k.g;k.t+=dt;
-    k.v.y-=11*dt;g.position.addScaledVector(k.v,dt);g.rotation.x+=k.w.x*dt;g.rotation.y+=k.w.y*dt;g.rotation.z+=k.w.z*dt;k.w.multiplyScalar(1+dt*.6);
+    { // residual lift fades over ~1.4 s, light air drag, no tumbling: a powered-down drone, not a dropped doll
+      const lift=Math.max(0,1-k.t/1.4)*.65;k.v.y-=9.8*(1-lift)*dt;const dr=Math.exp(-.25*dt);k.v.x*=dr;k.v.z*=dr;g.position.addScaledVector(k.v,dt);
+      k.spin+=k.dir*Math.min(5.5,.4+k.t*2.6)*dt;
+      const vh=Math.hypot(k.v.x,k.v.z)||1e-3,dive=Math.min(.95,Math.max(0,Math.atan2(-k.v.y,vh)))*.75+.18;
+      const ax=_v1.set(k.v.z/vh,0,-k.v.x/vh);const wob=.06*Math.sin(k.t*9+k.ph)*Math.min(1,k.t*2);
+      const qT=new THREE.Quaternion().setFromAxisAngle(ax,dive+wob),qS=new THREE.Quaternion().setFromAxisAngle(_v2.set(0,1,0),k.spin);
+      g.quaternion.copy(qT).multiply(qS).multiply(k.q0);}
     // burning, smoking wreck on the way down
     if(Math.random()<dt*40)SMK.spawn(g.position.x+rand(-.15,.15),g.position.y,g.position.z+rand(-.15,.15),rand(-.2,.2),rand(.2,.6),rand(-.2,.2),.1,.095,.09,rand(.22,.38),rand(1.2,2),-.25,1.1,2.4);
     if(Math.random()<dt*30)FX.spawn(g.position.x,g.position.y,g.position.z,rand(-.3,.3),rand(0,.4),rand(-.3,.3),3,1.3,.4,.1,.22,0,0,-.6);
-    if(g.position.y<=.35||k.t>4){const p=g.position.clone();scene.remove(g);try{if(k.e.blob)scene.remove(k.e.blob);k.e.mats&&k.e.mats.forEach(m=>m.dispose())}catch(_){}
+    if(g.position.y<=.35||k.t>6){const p=g.position.clone();scene.remove(g);try{if(k.e.blob)scene.remove(k.e.blob);k.e.mats&&k.e.mats.forEach(m=>m.dispose())}catch(_){}
       CR12.list.splice(i,1);cr12Impact(p,k.type,k.big?4.6:3.2,k.big)}}
   for(let i=CR12.craters.length-1;i>=0;i--){const c=CR12.craters[i];c.t+=dt;
     // the wreck keeps burning for a few seconds, then only smoulders
@@ -13787,7 +13798,7 @@ function cr12StonesUpd(dt){for(let i=CR12S.list.length-1;i>=0;i--){const k=CR12S
 {const _cu=cr12Update;cr12Update=function(dt){_cu(dt);cr12StonesUpd(dt)}}
 // walking machines (robots, mechs, dog-bots, spiders, tanks…): they buckle and topple over, then the wreck blows and cracks the floor
 {const _ke=killEnemy;killEnemy=function(e,crit){
-  let fall=false;try{fall=!!(e&&!e.dummy&&e.group&&!e.ground&&!(CINE&&CINE.on)&&G.state==='play'&&e.group.position.y<=.9&&!CR12.list.some(k=>k.e===e))}catch(_){}
+  let fall=false;try{fall=!!(!window.__cr14&&e&&!e.dummy&&e.group&&!e.ground&&!(CINE&&CINE.on)&&G.state==='play'&&e.group.position.y<=.9&&!CR12.list.some(k=>k.e===e))}catch(_){}
   if(!fall)return _ke.apply(this,arguments);
   e.keepCorpse=true;CR12.skip=true;let r;try{r=_ke.apply(this,arguments)}finally{CR12.skip=false}
   try{if(e.laser)e.laser.visible=false;if(e.mark){e.mark.visible=false;if(e.markS)e.markS.visible=false}
@@ -13841,6 +13852,84 @@ function cr13Add(rec,p,size){try{cr13Init();const R=Math.random;const grp=new TH
 // v313: tell the particle shaders the GPU's real maximum point size (phones are often 256–511 px)
 try{const gl=renderer.getContext();const r=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);const mx=Math.max(32,Math.min(4096,(r&&r[1])||256));[FX,SMK].forEach(p=>{if(p&&p.mat&&p.mat.uniforms.uMaxPt)p.mat.uniforms.uMaxPt.value=mx});window.__maxPt=mx}catch(_){}
 // crater rim: earth/rubble colour variation so it reads as torn ground, not a smooth ring
+
+// v314: drones blown apart in the air – a few burning pieces of the wreck fall and smoke, the rest is gone in the blast
+const CR14={list:[],geo:null,mat:null};
+function cr14Frags(p,big){if(!CR14.geo){CR14.geo=[];for(let v=0;v<3;v++){const g=new THREE.IcosahedronGeometry(1,0),a=g.attributes.position,R=seeded(700+v);for(let i=0;i<a.count;i++)a.setXYZ(i,a.getX(i)*(.6+R()*.8),a.getY(i)*(.3+R()*.4),a.getZ(i)*(.6+R()*.8));g.computeVertexNormals();CR14.geo.push(g)}
+    CR14.mat=new THREE.MeshStandardMaterial({color:0x1a1a1c,roughness:.7,metalness:.6,envMapIntensity:.3})}
+  const n=big?7:4;for(let i=0;i<n;i++){const m=new THREE.Mesh(CR14.geo[i%3],CR14.mat);const s=(big?.12:.07)*rand(.6,1.3);m.scale.setScalar(s);m.position.copy(p);scene.add(m);
+    const a=rand(0,6.283),sp=rand(1.5,4.5);CR14.list.push({m,v:new THREE.Vector3(Math.cos(a)*sp,rand(1,4),Math.sin(a)*sp),w:new THREE.Vector3(rand(-6,6),rand(-6,6),rand(-6,6)),t:0,s,burn:Math.random()<.7})}}
+{const _cu=cr12Update;cr12Update=function(dt){_cu(dt);
+  for(let i=CR14.list.length-1;i>=0;i--){const k=CR14.list[i],m=k.m;k.t+=dt;k.v.y-=9.8*dt;m.position.addScaledVector(k.v,dt);m.rotation.x+=k.w.x*dt;m.rotation.y+=k.w.y*dt;m.rotation.z+=k.w.z*dt;
+    if(k.burn&&m.position.y>.2){if(Math.random()<dt*28)SMK.spawn(m.position.x,m.position.y,m.position.z,0,.3,0,.1,.095,.09,rand(.1,.18),rand(.8,1.3),-.2,1.1,2);if(Math.random()<dt*24)FX.spawn(m.position.x,m.position.y,m.position.z,rand(-.2,.2),rand(0,.3),rand(-.2,.2),3,1.4,.4,.06,.18,0,0,-.4)}
+    if(m.position.y<=k.s*.5){m.position.y=k.s*.5;if(k.v.y<-1.5){k.v.y*=-.25;k.v.x*=.5;k.v.z*=.5;k.w.multiplyScalar(.4);SMK.spawn(m.position.x,.05,m.position.z,0,.2,0,.3,.27,.23,.12,.6,-.4,1,2)}else{k.v.set(0,0,0);k.w.set(0,0,0)}}
+    if(k.t>12){scene.remove(m);CR14.list.splice(i,1)}}
+  // damaged drones start to smoke, badly damaged ones spark – you see the hits add up
+  try{for(const e of enemies){if(e.dead||e.dummy||e.ground||!e.group||!e.maxHp||e.maxHp>=1e5||e.group.position.y<.9)continue;const f=e.hp/e.maxHp;if(f>.55)continue;const q=e.group.position;
+    if(Math.random()<dt*(f<.3?14:6))SMK.spawn(q.x+rand(-.1,.1),q.y+.1,q.z+rand(-.1,.1),rand(-.1,.1),rand(.3,.7),rand(-.1,.1),.11,.105,.1,rand(.12,.22),rand(.9,1.5),-.2,1.1,2);
+    if(f<.3&&Math.random()<dt*5)burst(_v1.set(q.x,q.y,q.z),4,[3,1.8,.7],3,.03,.25,5)}}catch(_){}}}
+{const _sm=startMission;startMission=function(){try{CR14.list.forEach(k=>scene.remove(k.m));CR14.list.length=0}catch(_){}return _sm.apply(this,arguments)}}
+
+/* ================= v314: realistic machine deaths
+   drones – shot to pieces they blow up in the air and their own parts fly off; only damaged they lose lift and go down
+            in a natural arc (momentum, nose-down, autorotating, smoking) and explode where they hit, opening a crater
+   robots – they blow apart where they stand: flash, fireball, their own parts thrown out, crater and cracks in the floor ===== */
+const MD14={parts:[],fall:[],stag:[]};
+function cr14Scrap(mat,n,c,size){const out=[];for(let i=0;i<n;i++){const g=new THREE.IcosahedronGeometry(1,0),a=g.attributes.position;for(let k=0;k<a.count;k++)a.setXYZ(k,a.getX(k)*rand(.6,1.3),a.getY(k)*rand(.25,.6),a.getZ(k)*rand(.6,1.3));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat);m.scale.setScalar(size*rand(.5,1.2));m.position.set(c.x+rand(-.3,.3),c.y+rand(0,.6),c.z+rand(-.3,.3));m.castShadow=true;scene.add(m);out.push(m)}return out}
+function cr14Break(e,c,power,maxN){const g=e.group;const ms=[];g.updateMatrixWorld(true);
+  g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.visible&&o.geometry&&!(o.material&&o.material.blending===THREE.AdditiveBlending)&&!(o.material&&o.material.transparent&&o.material.opacity<.9))ms.push(o)});
+  // biggest parts first
+  const sz=o=>{if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const s=new THREE.Vector3();o.getWorldScale(s);return o.geometry.boundingSphere.radius*Math.max(s.x,s.y,s.z)};
+  const gs=new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()).length()*.5||1;ms.sort((a,b)=>sz(b)-sz(a));let pieces=ms.filter(o=>sz(o)<gs*.45).slice(0,maxN);
+  pieces.forEach(o=>scene.attach(o));
+  if(pieces.length<maxN*.6){let mat=null;g.traverse(o=>{if(!mat&&o.isMesh&&o.material&&!Array.isArray(o.material))mat=o.material});mat=mat||new THREE.MeshStandardMaterial({color:0x2a2b2e,metalness:.6,roughness:.5});
+    pieces=pieces.concat(cr14Scrap(mat,Math.round(maxN*.8)-pieces.length,c,.07*power*Math.max(.6,gs)))}
+  for(const o of pieces){const p=new THREE.Vector3();o.getWorldPosition(p);const d=p.clone().sub(c);d.y=Math.max(d.y,.1);if(d.lengthSq()<1e-4)d.set(rand(-1,1),1,rand(-1,1));d.normalize();
+    const sp=rand(2.5,6.5)*power;MD14.parts.push({m:o,v:d.multiplyScalar(sp).add(new THREE.Vector3(0,rand(1.5,4)*power,0)),w:new THREE.Vector3(rand(-9,9),rand(-9,9),rand(-9,9)),t:0,burn:rand(.6,1.6),r:Math.max(.05,sz(o)*.5),rest:false})}
+  g.visible=false;scene.remove(g);try{if(e.blob)scene.remove(e.blob)}catch(_){}}
+function cr14AirBurst(e,big){const c=e.group.position.clone();CR12.skip=false;boom(c,e.type,big);try{boomLight.position.copy(c);boomLight.intensity=big?14:9}catch(_){}addShake(big?.4:.22);cr14Break(e,c,big?1.4:1,big?14:9)}
+function cr14Descend(e,big){const g=e.group;const v=new THREE.Vector3();if(e.vel)v.copy(e.vel);
+  // keep flying the way it was going; if it was hovering, it drifts away from the player
+  const away=g.position.clone().sub(camera.getWorldPosition(new THREE.Vector3()));away.y=0;away.normalize();v.y=0;const tw=v.dot(away);if(tw<0)v.addScaledVector(away,-tw);if(v.length()>4)v.setLength(4);if(v.lengthSq()<1.5)v.addScaledVector(away,rand(1.5,3));v.y=Math.min(v.y,.5)+rand(.4,1.2);
+  MD14.fall.push({e,g,v,t:0,big,spin:rand(.5,1)*(Math.random()<.5?-1:1),tx:rand(.35,.6)*(Math.random()<.5?-1:1),tz:rand(.25,.5),rx0:g.rotation.x,rz0:g.rotation.z})}
+function cr14Ground(e,big){const c=e.group.position.clone();const st=e.hum?.22:.12;MD14.stag.push({e,c,t:0,st,big})}
+function cr14GroundBlow(k){const e=k.e,g=e.group,big=k.big;const p=g.position.clone();const c=new THREE.Vector3(p.x,Math.max(.6,p.y+.8),p.z);
+  CR12.skip=false;boom(c,big?'sentinel':'drone',big);try{boomLight.position.copy(c);boomLight.intensity=big?16:11}catch(_){}addShake(big?.5:.32);
+  try{const i=corpses.findIndex(q=>q.e===e);if(i>=0){corpses.splice(i,1)}}catch(_){}
+  cr14Break(e,c,big?1.5:1.15,big?16:12);cr12Crater(new THREE.Vector3(p.x,0,p.z),big?5:3.8)}
+{const _ke=killEnemy;killEnemy=function(e,crit){
+  let ok=false;try{ok=!!(e&&!e.dummy&&e.group&&!(CINE&&CINE.on)&&G.state==='play'&&!(e.hum&&(e.hum.over||e.hum.kind==='z')))}catch(_){}
+  if(!ok)return _ke.apply(this,arguments);
+  const air=!e.ground&&!e.hum&&e.group.position.y>.9;const big=['sentinel','mech','dropship','tank','warden','colossus'].includes(e.type)||!!(e.hum&&e.hum.boss);
+  const burst=air&&(crit||big||Math.random()<.45);
+  window.__cr14=1;e.keepCorpse=true;CR12.skip=true;let r;try{r=_ke.apply(this,arguments)}finally{window.__cr14=0;CR12.skip=false}
+  try{if(e.laser)e.laser.visible=false;if(e.mark){e.mark.visible=false;if(e.markS)e.markS.visible=false}
+    if(air){burst?cr14AirBurst(e,big):cr14Descend(e,big)}else cr14Ground(e,big)}catch(err){console.warn('cr14',err)}
+  return r}}
+function cr14Update(dt){
+  for(let i=MD14.stag.length-1;i>=0;i--){const k=MD14.stag[i];k.t+=dt;if(Math.random()<dt*40)burst(_v1.set(k.c.x+rand(-.3,.3),k.c.y+rand(.4,1.4),k.c.z+rand(-.3,.3)),5,[3,1.7,.6],4,.04,.25,6);
+    if(k.t>=k.st){MD14.stag.splice(i,1);cr14GroundBlow(k)}}
+  for(let i=MD14.fall.length-1;i>=0;i--){const k=MD14.fall[i],g=k.g;k.t+=dt;
+    // lift dies away: gravity builds up, air drag keeps the arc smooth
+    const gr=Math.min(9.8,2.5+k.t*9);k.v.y-=gr*dt;k.v.x*=1-dt*.25;k.v.z*=1-dt*.25;g.position.addScaledVector(k.v,dt);
+    const f=Math.min(1,k.t/.7);g.rotation.y+=k.spin*(1.5+k.t*5)*dt;g.rotation.x=k.rx0+(k.tz)*f+Math.sin(k.t*7)*.05;g.rotation.z=k.rz0+(k.tx)*f+Math.cos(k.t*6)*.05;
+    if(Math.random()<dt*45)SMK.spawn(g.position.x,g.position.y+.1,g.position.z,rand(-.15,.15),rand(.1,.4),rand(-.15,.15),.09,.085,.08,rand(.18,.3),rand(1.4,2.2),-.2,1,2.4);
+    if(Math.random()<dt*35)FX.spawn(g.position.x,g.position.y,g.position.z,rand(-.25,.25),rand(0,.3),rand(-.25,.25),3,1.4,.45,.09,.2,0,0,-.5);
+    if(Math.random()<dt*6)burst(g.position,4,[3,1.8,.7],4,.03,.25,6);
+    if(g.position.y<=.35||k.t>5){MD14.fall.splice(i,1);const p=g.position.clone();const c=new THREE.Vector3(p.x,.5,p.z);
+      CR12.skip=false;boom(c,k.e.type,k.big);addShake(.35);try{boomLight.position.copy(c);boomLight.intensity=12}catch(_){}
+      cr14Break(k.e,c,k.big?1.3:.9,k.big?12:8);cr12Crater(new THREE.Vector3(p.x,0,p.z),k.big?4.6:3.4)}}
+  for(let i=MD14.parts.length-1;i>=0;i--){const k=MD14.parts[i],m=k.m;k.t+=dt;
+    if(!k.rest){k.v.y-=9.8*dt;k.v.multiplyScalar(1-dt*.15);m.position.addScaledVector(k.v,dt);m.rotation.x+=k.w.x*dt;m.rotation.y+=k.w.y*dt;m.rotation.z+=k.w.z*dt;
+      if(k.t<k.burn&&Math.random()<dt*30)SMK.spawn(m.position.x,m.position.y,m.position.z,0,rand(.1,.3),0,.1,.095,.09,rand(.1,.18),rand(.8,1.3),-.2,1,2);
+      if(k.t<k.burn*.6&&Math.random()<dt*25)FX.spawn(m.position.x,m.position.y,m.position.z,0,0,0,3,1.4,.4,.07,.15,0,0,-.4);
+      if(m.position.y<=k.r*.5){m.position.y=k.r*.5;if(Math.abs(k.v.y)>1.5){k.v.y*=-.25;k.v.x*=.5;k.v.z*=.5;k.w.multiplyScalar(.4);SMK.spawn(m.position.x,.05,m.position.z,0,.25,0,.28,.25,.21,.12+k.r*.3,.6,-.4,1,2)}else{k.rest=true}}}
+    else if(k.t<k.burn+4&&Math.random()<dt*2.5)SMK.spawn(m.position.x,m.position.y+.05,m.position.z,0,rand(.4,.8),0,.1,.095,.09,rand(.12,.22),rand(1.5,2.4),-.15,.9,2.4);
+    if(k.t>14){m.scale.multiplyScalar(Math.max(.01,1-dt*1.2));if(k.t>16){scene.remove(m);MD14.parts.splice(i,1)}}}
+  while(MD14.parts.length>160){const o=MD14.parts.shift();scene.remove(o.m)}}
+{const _cu=cr12Update;cr12Update=function(dt){_cu(dt);try{cr14Update(dt)}catch(e){}}}
+{const _sm=startMission;startMission=function(){try{MD14.parts.forEach(k=>scene.remove(k.m));MD14.parts.length=0;MD14.fall.forEach(k=>scene.remove(k.g));MD14.fall.length=0;MD14.stag.length=0}catch(_){}return _sm.apply(this,arguments)}}
 
 frame();
 })();
