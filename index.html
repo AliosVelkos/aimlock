@@ -3922,8 +3922,8 @@ function poseHum(e,dt,spd){
 /* ================= real zombie models (Meshy) with an automatic rig =================
    The mesh is skinned onto the existing procedural rig groups, bound in the model's own pose,
    so every walk/run/attack/death animation of the game drives it directly. */
-const ZB_J={"dead":{"pel":[0,-0.05,-0.35],"hipL":[0.13,-0.1,-0.32],"hipR":[-0.13,-0.1,-0.35],"kneeL":[0.12,-0.45,0.0],"kneeR":[-0.17,-0.42,-0.3],"ankL":[0.08,-0.85,-0.1],"ankR":[-0.15,-0.82,-0.6],"neck":[-0.03,0.68,-0.15],"head":[-0.07,0.8,0.15],"shL":[0.32,0.6,-0.2],"shR":[-0.3,0.6,-0.42],"elL":[0.48,0.5,0.35],"elR":[-0.42,0.45,-0.55],"wrL":[0.58,0.3,0.65],"wrR":[-0.6,0.25,-0.53]},"ghoul":{"pel":[0,-0.05,-0.12],"hipL":[0.13,-0.1,-0.05],"hipR":[-0.13,-0.1,-0.15],"kneeL":[0.22,-0.32,0.3],"kneeR":[-0.1,-0.45,-0.45],"ankL":[0.3,-0.82,0.3],"ankR":[0.12,-0.82,-0.85],"neck":[0,0.7,0.12],"head":[-0.07,0.83,0.25],"shL":[0.3,0.62,0.1],"shR":[-0.3,0.58,0.05],"elL":[0.45,0.62,0.42],"elR":[-0.47,0.25,0.15],"wrL":[0.5,0.55,0.8],"wrR":[-0.5,-0.05,0.45]},"wraith":{"pel":[0,-0.05,-0.3],"hipL":[0.17,-0.1,-0.25],"hipR":[-0.17,-0.1,-0.3],"kneeL":[0.25,-0.22,0.12],"kneeR":[-0.32,-0.45,-0.4],"ankL":[0.28,-0.8,-0.27],"ankR":[-0.3,-0.8,-0.85],"neck":[0.02,0.45,-0.1],"head":[0.05,0.66,0.05],"shL":[0.22,0.38,-0.1],"shR":[-0.22,0.38,-0.1],"elL":[0.55,0.55,0],"elR":[-0.55,0.55,0],"wrL":[0.85,0.2,0.1],"wrR":[-0.85,0.2,0.1]},"wanderer":{"pel":[-0.03,-0.05,0.3],"hipL":[0.1,-0.1,0.35],"hipR":[-0.15,-0.1,0.25],"kneeL":[0.2,-0.38,0.5],"kneeR":[-0.25,-0.4,-0.15],"ankL":[0.0,-0.8,0.38],"ankR":[-0.5,-0.8,-0.7],"neck":[-0.08,0.62,0.38],"head":[-0.15,0.75,0.52],"shL":[0.25,0.55,0.35],"shR":[-0.32,0.55,0.25],"elL":[0.5,0.3,0.5],"elR":[-0.5,0.35,0],"wrL":[0.66,0.1,0.68],"wrR":[-0.65,0.2,-0.3]},"grasping":{"pel":[0.05,-0.05,-0.2],"hipL":[0.2,-0.1,-0.12],"hipR":[-0.1,-0.1,-0.28],"kneeL":[0.42,-0.42,0.06],"kneeR":[-0.17,-0.42,-0.35],"ankL":[0.52,-0.8,0],"ankR":[-0.38,-0.8,-0.52],"neck":[-0.12,0.65,-0.05],"head":[-0.22,0.78,0],"shL":[0.3,0.68,-0.05],"shR":[-0.3,0.55,-0.15],"elL":[0.45,0.75,0.35],"elR":[-0.5,0.25,-0.25],"wrL":[0.55,0.8,0.62],"wrR":[-0.58,-0.05,-0.3]},"reaching":{"pel":[0.05,-0.05,-0.2],"hipL":[0.2,-0.1,-0.12],"hipR":[-0.1,-0.1,-0.28],"kneeL":[0.42,-0.42,0.06],"kneeR":[-0.17,-0.42,-0.35],"ankL":[0.52,-0.8,0],"ankR":[-0.38,-0.8,-0.52],"neck":[-0.12,0.65,-0.05],"head":[-0.22,0.78,0],"shL":[0.3,0.68,-0.05],"shR":[-0.3,0.55,-0.15],"elL":[0.45,0.75,0.35],"elR":[-0.5,0.25,-0.25],"wrL":[0.55,0.8,0.62],"wrR":[-0.58,-0.05,-0.3]},"hollow":{"pel":[0.05,-0.05,0.1],"hipL":[0.18,-0.1,0.05],"hipR":[-0.08,-0.1,0.12],"kneeL":[0.33,-0.4,-0.18],"kneeR":[-0.14,-0.4,0.2],"ankL":[0.45,-0.8,-0.65],"ankR":[-0.27,-0.8,0.17],"neck":[0,0.62,0.4],"head":[-0.02,0.75,0.6],"shL":[0.28,0.58,0.25],"shR":[-0.28,0.62,0.25],"elL":[0.45,0.3,0.35],"elR":[-0.5,0.62,0.15],"wrL":[0.58,-0.08,0.4],"wrR":[-0.65,0.48,0.2]},"lurking":{"pel":[0,-0.05,0.05],"hipL":[0.12,-0.1,0],"hipR":[-0.12,-0.1,0.08],"kneeL":[0.22,-0.4,-0.25],"kneeR":[-0.06,-0.4,0.35],"ankL":[0.12,-0.82,-0.45],"ankR":[-0.2,-0.82,0.3],"neck":[0.08,0.62,0.12],"head":[0.15,0.75,0.25],"shL":[0.3,0.55,-0.05],"shR":[-0.3,0.5,0.15],"elL":[0.45,0.25,-0.25],"elR":[-0.45,0.25,0.3],"wrL":[0.53,0.02,-0.4],"wrR":[-0.52,0.02,0.48]},"tr":{"pel":[0.1,-0.05,0],"hipL":[0.22,-0.1,0.05],"hipR":[-0.02,-0.1,-0.05],"kneeL":[0.33,-0.4,0.26],"kneeR":[-0.17,-0.4,-0.38],"ankL":[0.4,-0.8,0.22],"ankR":[-0.08,-0.8,-0.72],"neck":[0.05,0.62,0.15],"head":[0,0.75,0.35],"shL":[0.3,0.55,0.1],"shR":[-0.2,0.65,0],"elL":[0.4,0.2,0.4],"elR":[-0.4,0.75,-0.1],"wrL":[0.2,-0.02,0.7],"wrR":[-0.65,0.6,-0.15]},"officer":{"pel":[-0.02,-0.05,0],"hipL":[0.12,-0.1,-0.05],"hipR":[-0.15,-0.1,0],"kneeL":[0.17,-0.4,-0.15],"kneeR":[-0.23,-0.4,0.23],"ankL":[0.25,-0.8,-0.38],"ankR":[-0.3,-0.8,0.22],"neck":[0,0.6,0.25],"head":[0.03,0.72,0.38],"shL":[0.27,0.5,0.1],"shR":[-0.27,0.5,0.15],"elL":[0.4,0.2,0.1],"elR":[-0.4,0.22,0.2],"wrL":[0.48,-0.05,-0.05],"wrR":[-0.45,0,0.3]},"reach":{"pel":[-0.08,-0.05,-0.08],"hipL":[0.05,-0.1,-0.08],"hipR":[-0.2,-0.1,-0.05],"kneeL":[0.12,-0.42,-0.28],"kneeR":[-0.27,-0.42,0.35],"ankL":[-0.05,-0.8,-0.7],"ankR":[-0.4,-0.8,0.25],"neck":[0,0.6,0.15],"head":[0.02,0.75,0.28],"shL":[0.22,0.52,0],"shR":[-0.22,0.55,0.05],"elL":[0.42,0.3,-0.05],"elR":[-0.4,0.65,0.35],"wrL":[0.55,0.1,-0.15],"wrR":[-0.55,0.75,0.65]},"enf1":{"pel":[0.05,-0.05,-0.02],"hipL":[0.17,-0.1,-0.05],"hipR":[-0.08,-0.1,0.02],"kneeL":[0.3,-0.4,-0.19],"kneeR":[-0.17,-0.4,0.2],"ankL":[0.33,-0.8,-0.36],"ankR":[-0.21,-0.8,0.12],"neck":[0.05,0.6,0.22],"head":[0.1,0.72,0.4],"shL":[0.28,0.45,0.1],"shR":[-0.3,0.45,0.1],"elL":[0.42,0.25,0.1],"elR":[-0.45,0.2,0.2],"wrL":[0.55,0.1,0.15],"wrR":[-0.55,-0.1,0.27]},"enf2":{"pel":[0.05,-0.05,-0.05],"hipL":[0.17,-0.1,-0.05],"hipR":[-0.08,-0.1,0],"kneeL":[0.3,-0.4,-0.31],"kneeR":[-0.09,-0.4,0.25],"ankL":[0.27,-0.8,-0.52],"ankR":[-0.2,-0.8,0.12],"neck":[0.12,0.6,0.2],"head":[0.2,0.72,0.38],"shL":[0.3,0.5,0.1],"shR":[-0.25,0.5,0.15],"elL":[0.42,0.38,0.2],"elR":[-0.42,0.32,0.15],"wrL":[0.5,0.28,0.4],"wrR":[-0.5,0.12,0.25]},"officer2":{"pel":[0,-0.05,-0.1],"hipL":[0.12,-0.1,-0.08],"hipR":[-0.15,-0.1,-0.12],"kneeL":[0.22,-0.4,0.11],"kneeR":[-0.4,-0.4,-0.18],"ankL":[0.42,-0.8,0.03],"ankR":[-0.33,-0.8,-0.4],"neck":[-0.12,0.6,0.1],"head":[-0.25,0.72,0.3],"shL":[0.25,0.5,0],"shR":[-0.35,0.55,0.05],"elL":[0.42,0.28,0.15],"elR":[-0.48,0.3,0.1],"wrL":[0.55,0.05,0.35],"wrR":[-0.55,0.02,0.15]},"web":{"sc":0.95,"dy":-0.17,"pel":[0,0.05,-0.15],"hipL":[0.1,0.0,-0.15],"hipR":[-0.1,0.0,-0.15],"kneeL":[0.1,-0.05,-0.15],"kneeR":[-0.1,-0.05,-0.15],"ankL":[0.1,-0.1,-0.15],"ankR":[-0.1,-0.1,-0.15],"neck":[0,0.55,-0.1],"head":[0,0.72,-0.12],"shL":[0.2,0.5,-0.05],"shR":[-0.2,0.5,-0.05],"elL":[0.2,0.5,0.35],"elR":[-0.2,0.45,0.35],"wrL":[0.3,0.45,0.8],"wrR":[-0.3,0.4,0.75],"legs":[[-0.086,0.05,-0.297],[-0.165,0.05,-0.191],[-0.147,0.05,-0.065],[-0.069,0.05,0.005],[0.03,0.05,0.017],[0.11,0.05,-0.02],[0.157,0.05,-0.084],[0.165,0.05,-0.192]]},"fang":{"body":[0,0.15,-0.15],"neck":[0,0.3,0.45],"head":[0.05,0.3,0.78],"FR":[[-0.12,0.1,0.32],[-0.08,-0.2,0.4],[-0.03,-0.52,0.68]],"FL":[[0.15,0.1,0.3],[0.2,-0.2,0.22],[0.28,-0.52,0.27]],"BR":[[-0.17,0.1,-0.6],[-0.26,-0.2,-0.62],[-0.35,-0.52,-0.56]],"BL":[[0.17,0.1,-0.62],[0.17,-0.2,-0.62],[0.19,-0.52,-0.78]],"pawY":-0.5910670161247253},"dread":{"body":[0,0.15,-0.05],"neck":[0.05,0.25,0.45],"head":[0.15,0.1,0.8],"FR":[[-0.12,0.05,0.35],[-0.06,-0.25,0.45],[0,-0.58,0.68]],"FL":[[0.15,0.05,0.35],[0.25,-0.25,0.38],[0.34,-0.58,0.45]],"BR":[[-0.22,0.05,-0.45],[-0.3,-0.25,-0.42],[-0.38,-0.58,-0.38]],"BL":[[0.1,0.05,-0.45],[0.03,-0.25,-0.42],[0.01,-0.58,-0.49]],"pawY":-0.6637380123138428}};
-const ZMD={zombie:{k:['dead','lurking','grasping','officer','reach']},runner:{k:['ghoul','wanderer','enf2']},spitter:{k:['wraith','web'],hold:1},crawler:{k:['reaching','officer2']},exploder:{k:['hollow','enf1']},colossus:{k:['tr','enf1']},mother:{k:['lurking']}};
+const ZB_J={};/* v329: zombie rig data removed (no zombies in the game) */
+const ZMD={};
 const ZM={},ZHIDE=new THREE.MeshBasicMaterial({visible:false});
 function parseAGZ(buf){
   const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x315A4741)throw new Error('agz');
@@ -4286,30 +4286,7 @@ function vox(p,pan,dist,vol,ps,at){
 }
 /* per-model screams: every zombie model has its own voice */
 const VA=(o)=>Object.assign({amp:[[0,0],[.05,1],[.6,.85],[1,0]]},o);
-const ZVOX={
-  dead:{atk:VA({dur:.75,f:[[0,110],[.2,138],[.7,104],[1,80]],v:[[0,780,1180,2450],[1,600,950,2350]],rasp:.7,drive:3,breath:.35,tilt:1.1})},
-  lurking:{atk:VA({dur:.8,f:[[0,86],[.3,102],[1,70]],v:[[0,520,880,2300],[1,440,800,2200]],rasp:.5,wet:[14,.6],drive:2.5,breath:.3})},
-  grasping:{atk:VA({dur:.9,f:[[0,140],[.35,290],[.7,250],[1,170]],v:[[0,700,1700,2700],[.5,850,1500,2800],[1,650,1200,2500]],rasp:.35,drive:2,shriek:[2600,.25]})},
-  officer:{atk:VA({dur:.6,f:[[0,150],[.15,178],[1,110]],v:[[0,820,1250,2550],[1,700,1150,2500]],rasp:.3,drive:1.6,breath:.4})},
-  reach:{atk:VA({dur:1,f:[[0,230],[.3,320],[.6,290],[1,200]],v:[[0,420,1900,2700],[1,600,1400,2600]],rasp:.25,vib:[6,45],drive:1.4})},
-  ghoul:{atk:VA({dur:.7,f:[[0,380],[.2,620],[.6,540],[1,330]],v:[[0,900,1800,3000],[1,800,1500,2800]],rasp:.3,drive:3,shriek:[3200,.5],breath:.5})},
-  wanderer:{atk:VA({huff:.16,huffF:2600,dur:.6,f:[[0,120],[.3,152],[1,95]],v:[[0,700,1100,2400],[1,640,1020,2350]],rasp:.65,drive:3.5})},
-  enf2:{atk:VA({dur:.3,pulses:2,gap:.3,f:[[0,140],[.3,168],[1,110]],v:[[0,780,1220,2500],[1,700,1100,2450]],rasp:.6,drive:3})},
-  enf1:{atk:VA({dur:1,f:[[0,70],[.3,86],[1,55]],v:[[0,600,900,2200],[1,500,800,2100]],rasp:.8,drive:4,breath:.2})},
-  officer2:{atk:VA({dur:.8,f:[[0,62],[.5,74],[1,50]],v:[[0,450,1000,2400],[1,420,950,2350]],rasp:.9,wet:[22,.7],drive:2})},
-  reaching:{atk:VA({dur:.65,f:[[0,160],[.4,240],[1,140]],v:[[0,600,1500,2600],[1,560,1300,2500]],wet:[9,.5],rasp:.4,shriek:[2200,.3],drive:2})},
-  hollow:{atk:VA({dur:.9,f:[[0,90],[.4,106],[1,75]],v:[[0,480,800,2200],[1,400,750,2100]],wet:[17,.8],rasp:.5,drive:2.5})},
-  tr:{atk:VA({dur:1.3,f:[[0,66],[.25,84],[.7,70],[1,48]],v:[[0,750,1100,2300],[1,600,900,2200]],rasp:.85,drive:5,breath:.4,rev:.4})},
-  wraith:{atk:VA({dur:.7,f:[[0,500],[.3,760],[1,420]],v:[[0,1100,2300,3400],[1,1000,2100,3200]],rasp:.2,wet:[32,.9],shriek:[4200,.45],drive:2.5})},
-  web:{atk:VA({huff:.25,huffF:5200,dur:.5,f:[[0,300],[.5,420],[1,260]],v:[[0,900,2100,3200],[1,850,1900,3000]],wet:[26,.9],shriek:[5000,.4],drive:2})},
-  fang:{atk:VA({dur:.14,pulses:2,gap:.17,f:[[0,430],[.3,480],[1,300]],v:[[0,650,1300,2700],[1,550,1100,2600]],rasp:.4,drive:3,breath:.4,amp:[[0,0],[.1,1],[.5,.8],[1,0]]}),
-    leap:VA({dur:.48,f:[[0,210],[.5,270],[1,180]],v:[[0,700,1500,2800],[1,650,1300,2700]],rasp:.8,drive:4,breath:.5,shriek:[2500,.3]}),
-    idle:VA({dur:1.1,f:[[0,78],[1,70]],v:[[0,500,1100,2400],[1,480,1050,2400]],rasp:.9,wet:[24,.8],drive:3,amp:[[0,0],[.25,.8],[.7,.7],[1,0]],vol:.8}),
-    bite:VA({dur:.22,f:[[0,260],[1,200]],v:[[0,700,1400,2800],[1,600,1200,2700]],rasp:.9,drive:4.5,breath:.6}),
-    howl:VA({dur:2.2,f:[[0,360],[.25,560],[.6,520],[.85,480],[1,380]],v:[[0,380,780,2400],[.3,450,900,2500],[1,350,700,2300]],vib:[5.5,30],rasp:.08,drive:1.2,breath:.15,rev:.7,amp:[[0,0],[.15,1],[.75,.9],[1,0]]}),
-    die:VA({dur:.3,f:[[0,950],[1,480]],v:[[0,900,1800,3000],[1,700,1500,2800]],rasp:.2,drive:1.5})}
-};
-ZVOX.dread={ps:.78,atk:{...ZVOX.fang.atk,rasp:.6},leap:{...ZVOX.fang.leap,rasp:.95,dur:.55},idle:{...ZVOX.fang.idle,wet:[19,.85]},bite:ZVOX.fang.bite,howl:{...ZVOX.fang.howl,dur:2.6,rasp:.2},die:ZVOX.fang.die};
+const ZVOX={};/* v329: zombie voices removed */
 const ZVOX_T={zombie:'dead',runner:'ghoul',spitter:'wraith',crawler:'reaching',exploder:'hollow',colossus:'tr',mother:'lurking',hound:'fang',alpha:'dread'};
 const zF0=a=>a.f.reduce((m,[k,f])=>m+f,0)/a.f.length;
 function zRoar(a){const f0=Math.min(160,zF0(a))*.8;return {...a,huff:.12,huffF:900,huffV:.7,pulses:0,dur:Math.max(.75,a.dur*1.2),
@@ -4449,7 +4426,7 @@ function idleHum(e,dt){const pos=e.group.position;pos.y=(e.hum.ch||1.12)*e.hum.s
   poseHum(e,dt,0);e.group.rotation.y+=dt*.25}
 /* title & menu: a small, believable group – two bosses (kept only a little taller than a man), three walkers and two hounds –
    that stalk the camera, avoid each other, the crates and the drones, and reach for you when they get close */
-const MENU_HORDE=[['colossus','tr',-3,2,1.3],['mother','lurking',3.5,-1.5,1.25],['zombie','dead',-6,5,1],['runner','ghoul',6,6,1],['zombie','officer',1,-7,1],['hound','fang',-7,-3,1],['hound','dread',7,-5,1]];
+const MENU_HORDE=[];
 function menuBosses(){
   if(enemies.some(e=>e.menuBoss))return;
   MENU_HORDE.forEach(([t,k,x,z,sc],i)=>zLoad(k).then(ok=>{if(!ok||G.state!=='menu'||enemies.some(e=>e.menuBoss&&e.mk===k&&e.type===t))return;
@@ -4544,10 +4521,6 @@ function updateCorpses(dt){
     if(c.sink!=null){const u=c.t-c.sink;g.position.y-=u*.4*sc*dt*3;if(u>2.2){scene.remove(g);if(e.blob)scene.remove(e.blob);e.mats.forEach(m=>m.dispose());if(e.eyeMat)e.eyeMat.dispose();corpses.splice(i,1)}}}
 }
 function clearCorpses(){clearBlood();for(const c of corpses){scene.remove(c.g);if(c.e.blob)scene.remove(c.e.blob)}corpses.length=0}
-SFX.groan=function(pan,dist,pitch=1){const c=AU.ctx;if(!c)return;const t=c.currentTime,vol=.5/(1+dist*.08),f=rand(75,105)*pitch;
-  const o=osc('sawtooth',f,f*rand(.7,.85),t,.9),lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=rand(5,8);lg.gain.value=f*.06;lfo.connect(lg);lg.connect(o.frequency);lfo.start(t);lfo.stop(t+1);
-  const f1=filt('bandpass',rand(420,620)*pitch,4),f2=filt('lowpass',1400),g=c.createGain();env(g,t,.12,.9,.75);o.connect(f1);f1.connect(f2);f2.connect(g);route(g,pan,.3,vol);
-  const n=nsrc(t,.8,.6),nf=filt('bandpass',900,1.5),ng=c.createGain();env(ng,t,.1,.25,.6);n.connect(nf);nf.connect(ng);route(ng,pan,.2,vol)};
 
 /* ================= Act III–IV machines: dog-bots, snipers, carriers, the Goliath tank and the Overmind ================= */
 Object.assign(TYPES,{dogbot:{hp:45,pts:140,r:.45},sniper:{hp:70,pts:220,r:.45},carrier:{hp:280,pts:600,r:1.2},tank:{hp:2300,pts:5000,r:2.2},overmind:{hp:2900,pts:8000,r:2}});
@@ -4659,7 +4632,7 @@ function spawnEnemy(type,x,z,dummy){type=NO_Z[type]||type;
   e.group.position.set(x,e.alt,z);
   e.group.scale.setScalar(e.hum&&e.hum.kind==='z'?1:.01);if(e.hum&&e.hum.kind==='z'&&!dummy)e.group.position.y=-2*e.hum.sc;
   scene.add(e.group);enemies.push(e);
-  if(e.hum&&e.hum.hound&&!dummy&&G.state==='play'){const n=performance.now();if(n-(G.howlAt||0)>9000){G.howlAt=n;setTimeout(()=>{if(AU.ctx)vox(ZVOX.fang.howl,rand(-.6,.6),30,.7,.92+Math.random()*.1)},250);callout(L(HTXT.pack),'warn')}}
+  if(e.hum&&e.hum.hound&&!dummy&&G.state==='play'){const n=performance.now();if(n-(G.howlAt||0)>9000){G.howlAt=n;setTimeout(()=>{if(AU.ctx&&ZVOX.fang)vox(ZVOX.fang.howl,rand(-.6,.6),30,.7,.92+Math.random()*.1)},250);callout(L(HTXT.pack),'warn')}}
   if(!dummy&&G.obj&&(G.obj.type==='defend'||G.obj.type==='escort'))e.tgtObj=Math.random()<.5;
   e.blob=new THREE.Mesh(BLOB_G,BLOB_M);e.blob.renderOrder=1;scene.add(e.blob);
   return e;
@@ -6903,7 +6876,7 @@ MISSIONS.push({code:"SECTOR 11 · QUARANTINE",env:"quarantine",accent:10354522,f
 
 MISSIONS.push({code:'MODE · SURVIVAL',endless:1,accent:0xffb547,fog:0x0e0a06,size:44,seed:501,cover:10,par:9999,cap:8,preview:'runner',waves:[{}],
   name:{en:'SURVIVAL',de:'ÜBERLEBEN',el:'ΕΠΙΒΙΩΣΗ',fr:'SURVIE',es:'SUPERVIVENCIA',zh:'生存模式'},
-  text:{en:'Endless waves that get harder every round: drones, the infected and robots – with a champion every fifth wave. How long can you last?',de:'Endlose Wellen, die jede Runde härter werden: Drohnen, Infizierte und Roboter – jede fünfte Welle mit einem Champion. Wie lange hältst du durch?',el:'Ατελείωτα κύματα που δυσκολεύουν κάθε φορά: drones, μολυσμένοι και ρομπότ – με έναν «πρωταθλητή» κάθε πέμπτο κύμα. Πόσο θα αντέξεις;',fr:'Des vagues sans fin, de plus en plus dures : drones, infectés et robots – avec un champion toutes les cinq vagues. Combien de temps tiendras-tu ?',es:'Oleadas infinitas cada vez más duras: drones, infectados y robots, con un campeón cada cinco oleadas. ¿Cuánto aguantarás?',zh:'无尽的波次，一波比一波难：无人机、感染者和机器人——每五波出现一个强敌。你能坚持多久？'}},
+  text:{en:'Endless waves that get harder every round: drones, robots and assault machines – with a champion every fifth wave. How long can you last?',de:'Endlose Wellen, die jede Runde härter werden: Drohnen, Roboter und Kampfmaschinen – jede fünfte Welle mit einem Champion. Wie lange hältst du durch?',el:'Ατελείωτα κύματα που δυσκολεύουν κάθε φορά: drones, ρομπότ και μηχανές επίθεσης – με έναν «πρωταθλητή» κάθε πέμπτο κύμα. Πόσο θα αντέξεις;',fr:'Des vagues sans fin, de plus en plus dures : drones, robots et machines d’assaut – avec un champion toutes les cinq vagues. Combien de temps tiendras-tu ?',es:'Oleadas infinitas cada vez más duras: drones, robots y máquinas de asalto, con un campeón cada cinco oleadas. ¿Cuánto aguantarás?',zh:'无尽的波次，一波比一波难：无人机、机器人和突击机械——每五波出现一个强敌。你能坚持多久？'}},
  {code:'MODE · BOSS RUSH',env:'warzone',accent:0xff3a5c,fog:0x2a120a,size:50,seed:503,cover:9,par:420,cap:10,preview:'tank',pro:1,waves:[{c:1},{w:1},{m:1},{T:1},{V:1}],
   name:{en:'BOSS RUSH',de:'BOSS-MARATHON',el:'ΑΡΧΗΓΟΙ ΣΤΗ ΣΕΙΡΑ',fr:'BOSS RUSH',es:'JEFES EN SERIE',zh:'首领连战'},
   text:{en:'Colossus, WARDEN, Mother, Goliath and the Overmind – one after another, no breaks.',de:'Koloss, WARDEN, Mutter, Goliath und der Overmind – nacheinander, ohne Pause.',el:'Κολοσσός, WARDEN, Μητέρα, Γολιάθ και Overmind – ο ένας μετά τον άλλον, χωρίς διάλειμμα.',fr:'Colosse, WARDEN, Mère, Goliath et l’Overmind – à la suite, sans pause.',es:'Coloso, WARDEN, Madre, Goliat y el Overmind, uno tras otro y sin descanso.',zh:'巨像、典狱长、母体、歌利亚和主宰——接连登场，毫无喘息。'}});
@@ -14545,6 +14518,110 @@ function rl26Go(){if(G.state!=='play'||G.paused||RL26.t>=0||RL26.c>0)return fals
    shows right after the roll), so no V / OK / thumbs-up is ever made during the roll. */
 {const _go=rl26Go;rl26Go=function(){const was=PK.on;const ok=_go.apply(this,arguments);if(ok&&was){try{PK.on=false;if(PK.item)PK.item.visible=false;window.__cts=0;camera.position.y=0;if(PK.fov0){camera.fov=PK.fov0;camera.updateProjectionMatrix()}
      if(typeof FA!=='undefined'&&FA.root)FA.root.visible=false;try{const st2=WA[W&&W.id];if(st2&&st2.ok)st2.o.visible=true}catch(_){}if(!PK.carded){PK.carded=true;PK.q.unshift(Object.assign({},PK.kind,{noAnim:true}))}if(PK.q.length)RL26.pend=1}catch(e){console.warn('rl28',e)}}return ok}}
+
+/* ================= v329: ENEMY SOUNDS – every machine sounds like a machine.
+   1) each drone has its own rotor voice (own pitch, blade beat) that is placed left/right and changes pitch as it flies past (Doppler);
+   2) robots: servo/actuator whine and hydraulic hiss with every step, a servo sweep when they turn, a motor spin-up when they aim;
+   3) your bullets hitting armour: a thin high metal "tink" on drones, a heavy deep "clang" on robots (crits ring brighter);
+   4) own weapons: drones fire short electric pulses, robots fire a heavy kinetic cannon (thump + crack + mechanical clack);
+   5) damaged machines (under 50 % health) crackle and spark, more often the more damaged they are.
+   Plus: a human groan when you roll (effort on the dive, an "oof" when the back hits the floor). ================= */
+const SND29={cur:null,vox:[],last:0};
+function s29Out(pan,vol,rev){const c=AU.ctx,g=c.createGain();g.gain.value=1;route(g,pan,rev==null?.15:rev,vol);return g}
+/* ---------- 1) per-drone rotor voices with Doppler ---------- */
+function s29Voice(){const c=AU.ctx;const v={o1:c.createOscillator(),o2:c.createOscillator(),bp:c.createBiquadFilter(),am:c.createOscillator(),amg:c.createGain(),g:c.createGain(),p:c.createStereoPanner?c.createStereoPanner():null,e:null,base:120,rd:0,d0:null};
+  v.o1.type='sawtooth';v.o2.type='sawtooth';v.bp.type='bandpass';v.bp.Q.value=1.4;v.am.type='sine';v.amg.gain.value=0;v.g.gain.value=0;
+  const mix=c.createGain();mix.gain.value=1;v.o1.connect(v.bp);v.o2.connect(v.bp);v.bp.connect(mix);
+  // blade beat: amplitude modulation
+  const amp=c.createGain();amp.gain.value=.65;v.am.connect(v.amg);v.amg.connect(amp.gain);mix.connect(amp);amp.connect(v.g);
+  if(v.p){v.g.connect(v.p);v.p.connect(AU.sfx)}else v.g.connect(AU.sfx);v.o1.start();v.o2.start();v.am.start();return v}
+function s29Drones(dt){const c=AU.ctx;if(!c)return;const play=G.state==='play'||G.state==='count';
+  const list=play?enemies.filter(e=>!e.dead&&!e.dummy&&e.drnMesh&&e.group.visible):[];
+  const me=yawObj.position;list.sort((a,b)=>a.group.position.distanceToSquared(me)-b.group.position.distanceToSquared(me));const near=list.slice(0,4);
+  while(SND29.vox.length<4)SND29.vox.push(s29Voice());
+  // keep a voice on the same drone while it stays among the nearest
+  for(const v of SND29.vox)if(v.e&&!near.includes(v.e)){v.e=null;v.g.gain.setTargetAtTime(0,c.currentTime,.15)}
+  for(const e of near){if(SND29.vox.some(v=>v.e===e))continue;const v=SND29.vox.find(v=>!v.e);if(!v)break;v.e=e;v.d0=null;v.rd=0;
+    if(!e.s29)e.s29={f:rand(96,148)*(e.type==='swarm'?1.6:e.type==='sentinel'?.82:1),b:rand(17,26)};v.base=e.s29.f}
+  const t=c.currentTime;
+  for(const v of SND29.vox){if(!v.e)continue;const e=v.e,[pan,d]=spatial(e.group.position);
+    if(v.d0!=null&&dt>0){const rv=(d-v.d0)/dt;v.rd+=(Math.max(-40,Math.min(40,rv))-v.rd)*Math.min(1,dt*6)}v.d0=d;
+    const dop=343/(343+v.rd*4.2);// slightly emphasised Doppler so a pass is clearly heard
+    const f=v.base*dop*(1+(e.hp<e.maxHp*.5?Math.sin(t*9)*.03:0));
+    v.o1.frequency.setTargetAtTime(f,t,.05);v.o2.frequency.setTargetAtTime(f*1.505,t,.05);v.bp.frequency.setTargetAtTime(Math.min(4200,f*5.2),t,.08);
+    v.am.frequency.setTargetAtTime(e.s29.b*dop,t,.08);v.amg.gain.setTargetAtTime(.35,t,.1);
+    v.g.gain.setTargetAtTime(.075/(1+d*.15),t,.08);if(v.p)v.p.pan.setTargetAtTime(Math.max(-1,Math.min(1,pan)),t,.05)}}
+// the old single shared hum is replaced by the voices above
+{const _uh=updateHum;updateHum=function(){if(AU.hum&&AU.humV!==0){try{AU.hum.gain.setTargetAtTime(0,AU.ctx.currentTime,.1)}catch(_){}AU.humV=0}}}
+/* ---------- 2) robot servos ---------- */
+function s29Servo(e,kind){const c=AU.ctx;if(!c||e.dummy)return;const [pan,d]=spatial(e.group.position);if(d>40)return;const t=c.currentTime,big=(e.rbDim&&e.rbDim.H||3)/3;
+  const vol=(kind==='aim'?.32:kind==='turn'?.26:.2)/(1+d/6);const out=s29Out(pan,vol,.2);
+  const f0=kind==='aim'?240:kind==='turn'?300:360,f1=kind==='aim'?920:kind==='turn'?520:640,dur=kind==='aim'?.55:kind==='turn'?.38:.2;
+  const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f0/big,t);o.frequency.exponentialRampToValueAtTime(f1/big,t+dur*.7);o.frequency.exponentialRampToValueAtTime(f1*.92/big,t+dur);
+  const o2=c.createOscillator();o2.type='square';o2.frequency.setValueAtTime(f0*2.01/big,t);o2.frequency.exponentialRampToValueAtTime(f1*2/big,t+dur*.7);
+  const bp=filt('bandpass',1500/big,2.2),g=c.createGain(),g2=c.createGain();g2.gain.value=.18;env(g,t,.03,1,dur);o.connect(bp);o2.connect(g2);g2.connect(bp);bp.connect(g);g.connect(out);
+  o.start(t);o2.start(t);o.stop(t+dur+.1);o2.stop(t+dur+.1);
+  // hydraulic hiss
+  const n=nsrc(t,dur*.8,.8),hf=filt('highpass',2600),hg=c.createGain();env(hg,t+.02,.04,kind==='step'?.55:.35,dur*.7);n.connect(hf);hf.connect(hg);hg.connect(out);
+  if(kind==='aim'){// lock clack at the end of the spin-up
+    const k=nsrc(t+dur,.05,1.4),kf=filt('bandpass',2300,3),kg=c.createGain();env(kg,t+dur,.002,1.2,.06);k.connect(kf);kf.connect(kg);kg.connect(out)}}
+{const _st=erStep;erStep=function(e){const r=_st.apply(this,arguments);try{s29Servo(e,'step')}catch(_){}return r}}
+/* turning and aiming */
+{const _hs=handleShooting;handleShooting=function(e,dt){const was=e.tele>0;const r=_hs.apply(this,arguments);
+   try{if(!was&&e.tele>0&&(e.type==='robot'||e.rbDim))s29Servo(e,'aim')}catch(_){}return r}}
+function s29Turns(dt){if(G.state!=='play')return;for(const e of enemies){if(e.dead||e.dummy||!(e.type==='robot'||e.rbDim))continue;const y=e.group.rotation.y;
+  if(e.__s29y==null){e.__s29y=y;continue}let dy=y-e.__s29y;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;e.__s29y=y;e.__s29c=Math.max(0,(e.__s29c||0)-dt);
+  e.__s29w=(e.__s29w||0)*Math.exp(-dt*4)+Math.abs(dy);if(e.__s29w>.35&&e.__s29c<=0){e.__s29c=.6;e.__s29w=0;s29Servo(e,'turn')}}}
+/* ---------- 3) bullets hitting armour ---------- */
+function s29Hit(e,crit){const c=AU.ctx;if(!c)return;const n=performance.now();if(n-(SND29.lastHit||0)<35)return;SND29.lastHit=n;const [pan,d]=spatial(e.group.position);const t=c.currentTime;
+  const robot=e.type==='robot'||!!e.rbDim,vol=(robot?.5:.42)/(1+d*.05),out=s29Out(pan,vol,.25);
+  // inharmonic metal partials: thin plate (drone) or thick armour (robot)
+  const parts=robot?[[310,1],[587,.6],[841,.45],[1290,.3],[2030,.18]]:[[1840,1],[2710,.6],[3930,.45],[5480,.25]];const dec=robot?(crit?.9:.6):(crit?.45:.28);const m=crit?1.12:1;
+  for(const [f,a] of parts){const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(f*m*rand(.97,1.03),t);const g=c.createGain();env(g,t,.002,a,dec*rand(.7,1.1));o.connect(g);g.connect(out);o.start(t);o.stop(t+dec+.1)}
+  // impact transient
+  const nn=nsrc(t,.06,robot?.7:1.5),nf=filt(robot?'lowpass':'highpass',robot?1800:3500),ng=c.createGain();env(ng,t,.001,robot?1.4:.9,robot?.09:.05);nn.connect(nf);nf.connect(ng);ng.connect(out);
+  if(robot){const th=c.createOscillator();th.type='sine';th.frequency.setValueAtTime(140,t);th.frequency.exponentialRampToValueAtTime(55,t+.12);const tg=c.createGain();env(tg,t,.002,.9,.14);th.connect(tg);tg.connect(out);th.start(t);th.stop(t+.2)}}
+{const _de=damageEnemy;damageEnemy=function(e,crit,point,dir,first,quiet){const r=_de.apply(this,arguments);try{if(e&&!quiet&&first!==false&&!e.dummy&&(e.drnMesh||e.type==='robot'||e.rbDim))s29Hit(e,crit)}catch(_){}return r}}
+/* ---------- 4) own weapons ---------- */
+{const _sa=shootAt;shootAt=function(e){SND29.cur=e;try{return _sa.apply(this,arguments)}finally{SND29.cur=null}}}
+{const _es=SFX.eShot;SFX.eShot=function(pan,dist){const e=SND29.cur;const c=AU.ctx;if(!c||!e)return _es.apply(this,arguments);const t=c.currentTime;
+   if(e.type==='robot'||e.rbDim){// heavy kinetic cannon
+     const out=s29Out(pan,.75/(1+dist*.05),.45);const th=c.createOscillator();th.type='sine';th.frequency.setValueAtTime(120,t);th.frequency.exponentialRampToValueAtTime(38,t+.25);const tg=c.createGain();env(tg,t,.002,1,.3);th.connect(tg);tg.connect(out);th.start(t);th.stop(t+.35);
+     const n=nsrc(t,.3,.9),lp=filt('lowpass',2400),ng=c.createGain();env(ng,t,.001,1,.26);n.connect(lp);lp.connect(ng);ng.connect(out);
+     const cr=nsrc(t,.05,1.6),hp=filt('highpass',3200),cg=c.createGain();env(cg,t,.001,.8,.04);cr.connect(hp);hp.connect(cg);cg.connect(out);
+     const k=nsrc(t+.11,.04,1.2),kf=filt('bandpass',1700,4),kg=c.createGain();env(kg,t+.11,.002,.7,.05);k.connect(kf);kf.connect(kg);kg.connect(out);return}
+   if(e.drnMesh){// light electric pulse – a little different for each drone
+     const f0=(e.s29?e.s29.f*12:1500),out=s29Out(pan,.45/(1+dist*.06),.3);const o=c.createOscillator();o.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.22,t+.12);
+     const bp=filt('bandpass',f0*.8,1.8),g=c.createGain();env(g,t,.002,.8,.13);o.connect(bp);bp.connect(g);g.connect(out);o.start(t);o.stop(t+.2);
+     const z=nsrc(t,.08,2),zf=filt('highpass',5000),zg=c.createGain();env(zg,t,.001,.5,.07);z.connect(zf);zf.connect(zg);zg.connect(out);return}
+   return _es.apply(this,arguments)}}
+/* ---------- 5) damaged machines crackle and spark ---------- */
+function s29Spark(e){const c=AU.ctx;if(!c)return;const [pan,d]=spatial(e.group.position);if(d>30)return;const t=c.currentTime,out=s29Out(pan,.34/(1+d*.12),.15);
+  const n=2+((Math.random()*4)|0);for(let i=0;i<n;i++){const ti=t+i*rand(.018,.05);const s=nsrc(ti,.025,rand(1.2,2)),f=filt('bandpass',rand(2500,6500),2.5),g=c.createGain();env(g,ti,.001,rand(.5,1),rand(.01,.03));s.connect(f);f.connect(g);g.connect(out)}
+  // electric buzz
+  const o=c.createOscillator();o.type='sawtooth';o.frequency.value=rand(95,125);const bf=filt('bandpass',rand(900,1600),3),bg=c.createGain();env(bg,t,.005,.25,rand(.08,.18));o.connect(bf);bf.connect(bg);bg.connect(out);o.start(t);o.stop(t+.25);
+  // a few visible sparks go with the sound
+  try{const p=e.group.position.clone();p.y+=e.drnMesh?0:((e.rbDim&&e.rbDim.H)||2.6)*rand(.45,.8);p.x+=rand(-.25,.25);p.z+=rand(-.25,.25);burst(p,6,[3,2.2,1],3.5,.03,.25,6)}catch(_){}}
+function s29Damage(dt){if(G.state!=='play')return;for(const e of enemies){if(e.dead||e.dummy||!e.maxHp||!(e.drnMesh||e.type==='robot'||e.rbDim))continue;const k=e.hp/e.maxHp;if(k>=.5||k<=0)continue;
+  e.__s29s=(e.__s29s==null?rand(.2,.8):e.__s29s)-dt;if(e.__s29s<=0){e.__s29s=rand(.35,1.3)*(.4+k*1.6);s29Spark(e)}}}
+{let last=performance.now();(function s29Tick(){requestAnimationFrame(s29Tick);const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;if(!AU.ctx)return;
+  try{s29Drones(G.paused?0:dt)}catch(e){if(!s29Tick.w){s29Tick.w=1;console.warn('s29',e)}}if(G.paused)return;try{s29Turns(dt);s29Damage(dt)}catch(_){}})()}
+{const _p=pauseGame;pauseGame=function(){const r=_p.apply(this,arguments);try{for(const v of SND29.vox)v.g.gain.setTargetAtTime(0,AU.ctx.currentTime,.05)}catch(_){}return r}}
+/* ---------- roll groan: effort on the dive, "oof" when the back hits the floor ---------- */
+function s29Groan(at,f0,f1,dur,vow,vol){const c=AU.ctx;if(!c)return;const t=c.currentTime+at;const out=s29Out(0,vol,.12);
+  const src=c.createOscillator();src.type='sawtooth';src.frequency.setValueAtTime(f0,t);src.frequency.linearRampToValueAtTime(f0*1.08,t+dur*.25);src.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const jit=c.createOscillator(),jg=c.createGain();jit.frequency.value=23;jg.gain.value=f0*.025;jit.connect(jg);jg.connect(src.frequency);
+  const pre=c.createGain();pre.gain.value=.6;src.connect(pre);
+  // vocal tract: three formants of the vowel
+  const F=vow==='u'?[[520,1],[920,.55],[2400,.18]]:[[640,1],[1150,.5],[2500,.2]];const g=c.createGain();env(g,t,.03,1,dur);
+  for(const [f,a] of F){const b=filt('bandpass',f,f<800?6:9),ga=c.createGain();ga.gain.value=a*2.2;pre.connect(b);b.connect(ga);ga.connect(g)}
+  // breath and throat rasp
+  const n=nsrc(t,dur,.9),nf=filt('bandpass',1500,1),ng=c.createGain();env(ng,t,.02,.22,dur*.9);n.connect(nf);nf.connect(ng);ng.connect(out);
+  const lp=filt('lowpass',3400);g.connect(lp);lp.connect(out);src.start(t);jit.start(t);src.stop(t+dur+.1);jit.stop(t+dur+.1)}
+{const _rs=rl26Sound;rl26Sound=function(){const r=_rs.apply(this,arguments);try{const T=RL26.T||1.45,m=rand(.94,1.06);
+   s29Groan(.04,128*m,96*m,.42,'u',.55);        // "hnngh" – pushing off into the dive
+   s29Groan(T*.6,112*m,74*m,.3,'a',.62)          // "oof" – the back hits the floor
+  }catch(_){}return r}}
 
 frame();
 })();
