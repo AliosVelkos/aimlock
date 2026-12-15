@@ -14452,6 +14452,88 @@ function rc24Mount(){const el=$('#rc22');if(!el||$('#rc24'))return;const gl=el.q
 {const _o=rc22Open;rc22Open=function(){const r=_o.apply(this,arguments);try{rc24Mount();const st=$('#rc24');if(st){st.querySelector('.v').textContent=L(RC24.L.view);st.querySelector('.ht').textContent=L(RC24.L.hint)}
    let k=RC24.k;if(!k){try{k=rk22Pick()}catch(_){}}if(!RC24D[k])k='rpg7';rc24Show(k);RC24.sz='';RC24.last=0;if(!RC24.raf)RC24.raf=requestAnimationFrame(rc24Loop)}catch(e){console.warn('rc24',e)}return r}}
 
+/* ================= v326: ROLL (dodge somersault). A big glossy 3D green button above SPRINT (between the move stick and the
+   bottom row, touching neither). Tap: the player tucks and rolls forward (or in the stick direction) with a full 360° camera
+   somersault; during the whole roll no drone, robot or other enemy can hurt him. 1.6 s cool-down shown as a ring. ================= */
+const RL26={T:.72,cd:1.6,t:-1,c:0,dir:{x:0,z:0},
+ L:{b:{en:'ROLL',el:'ΚΩΛΟΤΟΥΜΠΑ',de:'ROLLE',fr:'ROULADE',es:'VOLTERETA',zh:'翻滚'},ev:{en:'EVADE',el:'ΑΠΟΦΥΓΗ',de:'AUSWEICHEN',fr:'ESQUIVE',es:'ESQUIVA',zh:'闪避'}}};
+{const tc=$('#touch');if(tc&&!$('#tRoll')){const b=document.createElement('button');b.className='tb';b.id='tRoll';b.type='button';b.hidden=true;
+  /* icon: a tucked figure rolling inside a forward-turning arrow, with enemy shots streaking past above it */
+  b.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true">
+   <g class="sh"><path d="M6 12h15M10 18h11" /><circle cx="24" cy="12" r="2.2"/><circle cx="24" cy="18" r="1.8"/></g>
+   <path class="ar" d="M51.5 37.5A20 20 0 1 1 44 17.2"/><path class="ah" d="M38.6 11.2l8.6 4.4-5.2 8.1"/>
+   <g class="fg"><circle class="hd" cx="31.5" cy="26.5" r="5"/><path d="M27.5 31.5c-4 4.5-3.2 11.2 1.8 13.6 4.6 2.2 9.6-.4 10.6-5.2"/><path d="M33 35.5l6.4 4.2 1.2-7.4"/><path d="M28.6 36.8l-5.2 3.6 3.4 4.8"/></g>
+   <path class="gd" d="M14 54.5h36"/></svg><span class="tl" id="tRollL"></span><i class="cd"></i>`;tc.appendChild(b)}
+ const st=document.createElement('style');st.textContent=`
+#tRoll{width:72px;height:72px;left:-999px;top:-999px;right:auto;bottom:auto;border:none!important;padding:0;overflow:visible;z-index:3;color:#fff;
+ background:radial-gradient(ellipse 60% 38% at 50% 17%,rgba(255,255,255,.75) 0%,rgba(255,255,255,.12) 70%,rgba(255,255,255,0) 100%),
+  radial-gradient(circle at 50% 72%,#6dff3a 0%,#27c400 38%,#0f6d00 72%,#062b00 100%)!important;
+ box-shadow:0 7px 0 #0b4d00,0 11px 16px rgba(0,0,0,.65),inset 0 3px 3px rgba(255,255,255,.6),inset 0 -8px 12px rgba(0,40,0,.6),0 0 0 2.5px #b9ff7a,0 0 22px rgba(90,255,40,.55)!important;
+ transition:transform .08s,box-shadow .08s,filter .25s;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#tRoll::before{content:'';position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(235,255,220,.45);pointer-events:none}
+#tRoll::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(120,255,60,.75);opacity:0;pointer-events:none;animation:rl26P 3.2s ease-out infinite}
+@keyframes rl26P{0%,72%{opacity:0;transform:scale(.9)}78%{opacity:.9}100%{opacity:0;transform:scale(1.28)}}
+#tRoll svg{width:78%;height:78%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1.5px 1px rgba(0,40,0,.9)) drop-shadow(0 0 3px rgba(220,255,200,.6))}
+#tRoll svg .hd{fill:#fff;stroke:none}#tRoll svg .ar{stroke-width:3.2;stroke-dasharray:4 0}#tRoll svg .ah{stroke-width:3.2}
+#tRoll svg .sh{stroke:#ffdf6b;stroke-width:2.4;opacity:.95}#tRoll svg .sh circle{fill:#ffdf6b;stroke:none}#tRoll svg .gd{stroke-width:2.2;opacity:.7}
+#tRoll .tl{position:absolute;left:50%;top:auto;bottom:100%;transform:translateX(-50%);margin:0 0 4px;white-space:nowrap;font:800 10px var(--f-num);letter-spacing:.16em;color:#a9ff6e;text-shadow:0 0 8px rgba(90,255,40,.7),0 1px 2px #000}
+#tRoll .cd{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;background:conic-gradient(rgba(0,0,0,.62) calc(var(--cd,0)*360deg),transparent 0)}
+#tRoll.wait .cd{opacity:1}#tRoll.wait{filter:saturate(.55) brightness(.8)}#tRoll.wait::after{animation:none}
+#tRoll:active,#tRoll.go{transform:translateY(5px) scale(.95);box-shadow:0 2px 0 #0b4d00,0 4px 8px rgba(0,0,0,.6),inset 0 3px 4px rgba(255,255,255,.8),0 0 0 3px #fff,0 0 30px #6dff3a,0 0 60px rgba(90,255,40,.8)!important}
+#tRoll.go svg{animation:rl26S .72s cubic-bezier(.4,.1,.3,1)}@keyframes rl26S{to{transform:rotate(360deg)}}
+body:not(.row8) #tRoll{display:none!important}body.cine2 #tRoll{opacity:0}
+#rl26Fx{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(60,255,40,.22) 85%,rgba(20,120,10,.45) 100%)}
+#rl26Fx.on{opacity:1;transition:opacity .08s}#rl26Fx b{position:absolute;left:50%;top:30%;transform:translateX(-50%);font:900 15px var(--f-num);letter-spacing:.35em;color:#b9ff7a;text-shadow:0 0 12px rgba(90,255,40,.9),0 2px 3px #000}`;document.head.appendChild(st);
+ const fx=document.createElement('div');fx.id='rl26Fx';fx.innerHTML='<b></b>';document.body.appendChild(fx)}
+/* placement: centred above SPRINT, clear of the move stick's resting circle, of the bottom row and its labels */
+function rl26Place(){const b=$('#tRoll');if(!b)return;const on=document.body.classList.contains('row8');b.hidden=!on;if(!on)return;
+  const sp=$('#tSprint'),tc=$('#touch'),jo=$('#joy');if(!sp||!tc)return;const key=R23.k+'|'+sp.style.left+sp.style.top+sp.style.width;if(rl26Place.k===key)return;
+  const tr=tc.getBoundingClientRect(),k0=tr.width/(tc.offsetWidth||tr.width)||1;
+  const S=parseFloat(sp.style.width)||50,sx=parseFloat(sp.style.left)||0,sy=parseFloat(sp.style.top)||0;   // touch-layer units
+  const R=Math.round(S*1.44);let cx=sx+S/2;const lab=16,gap=10;let top=sy-lab-gap-R;
+  // move-stick circle at rest, in touch-layer units
+  if(jo&&jo.offsetWidth){let ox=0,oy=0,e=jo;while(e&&e!==tc){ox+=e.offsetLeft;oy+=e.offsetTop;e=e.offsetParent}if(e===tc){const jx=ox+jo.offsetWidth/2,jy=oy+jo.offsetHeight/2,jr=jo.offsetWidth/2;
+    const need=jr+R/2+12,dy=(top+R/2)-jy;if(Math.abs(dy)<need){const minC=jx+Math.sqrt(need*need-dy*dy);cx=Math.max(cx,minC)}}}
+  top=Math.max(8+lab,top);b.style.setProperty('width',R+'px','important');b.style.setProperty('height',R+'px','important');
+  b.style.setProperty('left',(cx-R/2).toFixed(1)+'px','important');b.style.setProperty('top',top.toFixed(1)+'px','important');rl26Place.k=key}
+{const _r=row8Layout;row8Layout=function(){const r=_r.apply(this,arguments);try{rl26Place()}catch(e){}return r}}
+addEventListener('resize',()=>{rl26Place.k=''});
+function rl26Sound(){try{const c=AU.ctx;if(!c)return;const t=c.currentTime,n=c.sampleRate*.55,bf=c.createBuffer(1,n,c.sampleRate),d=bf.getChannelData(0);
+  for(let i=0;i<n;i++){const k=i/n;d[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.min(1,k*1.6))*.9}
+  const o=c.createBufferSource();o.buffer=bf;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(1700,t+.25);f.frequency.exponentialRampToValueAtTime(380,t+.55);
+  const g=c.createGain();g.gain.value=.5;o.connect(f);f.connect(g);g.connect(AU.sfx||AU.master);o.start(t);
+  // body hits the floor
+  const th=c.createOscillator(),tg=c.createGain();th.type='sine';th.frequency.setValueAtTime(95,t+.36);th.frequency.exponentialRampToValueAtTime(42,t+.5);tg.gain.setValueAtTime(0,t);tg.gain.setValueAtTime(.7,t+.36);tg.gain.exponentialRampToValueAtTime(.001,t+.55);th.connect(tg);tg.connect(AU.sfx||AU.master);th.start(t);th.stop(t+.6)}catch(_){}}
+function rl26Go(){if(G.state!=='play'||G.paused||RL26.t>=0||RL26.c>0)return false;if(typeof CINE!=='undefined'&&CINE.on)return false;if(typeof LS!=='undefined'&&LS.on)return false;
+  let mx=joy.x,mz=-joy.y;if(keys.KeyW||keys.ArrowUp)mz+=1;if(keys.KeyS||keys.ArrowDown)mz-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;
+  const ln=Math.hypot(mx,mz);if(ln<.25){mx=0;mz=1}else{mx/=ln;mz/=ln}
+  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);RL26.dir={x:fx*mz+rx*mx,z:fz*mz+rz*mx};RL26.side=mx;
+  RL26.t=0;RL26.c=RL26.cd;P.invT=Math.max(P.invT||0,RL26.T+.18);P.adsWant=false;P.sprint8=false;P.crouchWant=false;
+  rl26Sound();try{vibrate([18,40,30])}catch(_){}const b=$('#tRoll');if(b){b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
+  const fx2=$('#rl26Fx');if(fx2){fx2.querySelector('b').textContent=L(RL26.L.ev);fx2.classList.add('on')}
+  return true}
+{addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.closest('#tRoll')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();rl26Go()}},true);
+ addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat){if(rl26Go())e.preventDefault()}})}
+/* the roll itself: movement burst, tuck down, 360° forward camera somersault, invulnerable throughout */
+{const _up=updatePlayer;updatePlayer=function(dt){const r=_up.apply(this,arguments);
+  if(RL26.c>0&&RL26.t<0){RL26.c=Math.max(0,RL26.c-dt)}
+  if(RL26.t>=0){RL26.t+=dt;RL26.c=Math.max(0,RL26.c-dt);const T=RL26.T,k=Math.min(1,RL26.t/T);
+    if(G.state!=='play'){RL26.t=-1;try{if(RL26.gv!=null){gun.visible=RL26.gv;RL26.gv=null}}catch(_){}}else{
+      // speed: fast launch, carried through the tuck, slowing as he comes up
+      const v=5.4*Math.sin(Math.PI*Math.min(1,k*1.05))+1.0*(1-k);P.pos.x+=RL26.dir.x*v*dt;P.pos.z+=RL26.dir.z*v*dt;pushOut(P.pos,.42,.1);
+      P.vel.x=RL26.dir.x*v*.6;P.vel.z=RL26.dir.z*v*.6;P.invT=Math.max(P.invT||0,.12);
+      const tuck=Math.sin(Math.PI*k);yawObj.position.set(P.pos.x,1.62-1.05*Math.pow(tuck,.8)-(P.crouch||0)*.2,P.pos.z);
+      // forward somersault: the view turns a full 360° (eased), a little sideways when rolling to the side
+      const e2=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.rotation.x+=-Math.PI*2*e2;camera.rotation.z+=(RL26.side||0)*.35*tuck;
+      camera.position.z+=.12*tuck;
+      // the arms tuck in with the gun while the body turns over
+      try{if(RL26.gv==null)RL26.gv=gun.visible;gun.visible=RL26.gv&&(k<.12||k>.9)}catch(_){}
+      if(k>=1){RL26.t=-1;try{if(RL26.gv!=null){gun.visible=RL26.gv;RL26.gv=null}}catch(_){}addShake(.18);const f=$('#rl26Fx');if(f)f.classList.remove('on')}}}
+  const b=$('#tRoll');if(b){const w=RL26.c>0&&RL26.t<0;b.classList.toggle('wait',w);if(w)b.style.setProperty('--cd',(RL26.c/RL26.cd).toFixed(3));
+    const l=$('#tRollL');if(l&&l.dataset.l!==save.lang){l.dataset.l=save.lang;l.textContent=L(RL26.L.b)}}
+  return r}}
+{const _sm=startMission;startMission=function(){RL26.t=-1;RL26.c=0;try{const f=$('#rl26Fx');if(f)f.classList.remove('on')}catch(_){}return _sm.apply(this,arguments)}}
+
 frame();
 })();
 
