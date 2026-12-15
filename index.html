@@ -14695,6 +14695,38 @@ Object.assign(STR,{
    stand up; full stick push does not run either. Stand up and sprint works again. Crouching while sprinting still stops the sprint. */
 setInterval(()=>{try{if(P.sprint8&&(P.crouchWant||(P.crouch||0)>.3)){P.sprint8=false;const b=$('#tSprint');if(b)b.classList.remove('on')}}catch(_){}},100);
 
+/* ================= v334: ROLL recharges in 1 minute (60 s from the moment you press it); the button shows the seconds left.
+   Training and the HOW TO PLAY guide updated: roll recharge, no sprint while crouched. In training the roll step needs one roll. ================= */
+RL26.cd=60;
+{const st=document.createElement('style');st.textContent=`#tRoll .cs{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:900 20px var(--f-num);color:#fff;text-shadow:0 0 6px #000,0 1px 2px #000;pointer-events:none;display:none}
+#tRoll.wait .cs{display:block}#tRoll.wait svg{opacity:.35}`;document.head.appendChild(st);
+ const b=$('#tRoll');if(b&&!b.querySelector('.cs')){const s=document.createElement('b');s.className='cs';b.appendChild(s)}}
+setInterval(()=>{try{const b=$('#tRoll');if(!b)return;const s=b.querySelector('.cs');if(!s)return;const w=RL26.c>0&&RL26.t<0;const v=w?String(Math.ceil(RL26.c)):'';if(s.textContent!==v)s.textContent=v}catch(_){}},200);
+/* pressing it while it recharges says how long is left */
+{const _go=rl26Go;rl26Go=function(){const r=_go.apply(this,arguments);if(!r&&RL26.c>0&&RL26.t<0&&G.state==='play'){const n=performance.now();if(n-(RL26.msgT||0)>900){RL26.msgT=n;
+   const sec=Math.ceil(RL26.c);try{callout({en:'ROLL ready in '+sec+' s',el:'ΚΩΛΟΤΟΥΜΠΑ έτοιμη σε '+sec+' δ',de:'ROLLE bereit in '+sec+' s',fr:'ROULADE prête dans '+sec+' s',es:'VOLTERETA lista en '+sec+' s',zh:'翻滚 '+sec+' 秒后可用'}[save.lang]||('ROLL '+sec+' s'),'warn')}catch(_){}}}return r}}
+/* training texts */
+STR.tuRlx=["The drone is firing at you. Tap the big green ROLL button: you dive and roll forward – during the whole roll no shot can hit you. Push the stick to roll to the side. In battle the roll recharges in 1 minute (the button counts down the seconds), so save it for the dangerous moment.",
+ "Die Drohne schießt auf dich. Tippe auf den großen grünen Knopf ROLLE: Du hechtest nach vorn und rollst ab – während der ganzen Rolle trifft dich kein Schuss. Drück den Stick zur Seite, um seitlich zu rollen. Im Kampf lädt die Rolle 1 Minute nach (der Knopf zählt die Sekunden herunter) – heb sie dir für den gefährlichen Moment auf.",
+ "Το drone σε πυροβολεί. Πάτα το μεγάλο πράσινο κουμπί ΚΩΛΟΤΟΥΜΠΑ: βουτάς και κυλάς μπροστά – σε όλη τη διάρκεια καμία βολή δεν σε βρίσκει. Σπρώξε τον μοχλό στο πλάι για κωλοτούμπα στο πλάι. Στη μάχη η κωλοτούμπα ξαναγεμίζει σε 1 λεπτό (το κουμπί μετρά αντίστροφα τα δευτερόλεπτα), οπότε κράτα τη για τη δύσκολη στιγμή.",
+ "Le drone te tire dessus. Touche le gros bouton vert ROULADE : tu plonges et roules en avant – pendant toute la roulade, aucun tir ne te touche. Pousse le stick sur le côté pour rouler de côté. En combat, la roulade se recharge en 1 minute (le bouton décompte les secondes) – garde-la pour le moment dangereux.",
+ "El dron te dispara. Toca el gran botón verde VOLTERETA: te lanzas y ruedas hacia delante; durante toda la voltereta ningún disparo te alcanza. Empuja el stick a un lado para rodar de lado. En combate la voltereta se recarga en 1 minuto (el botón cuenta los segundos): guárdala para el momento peligroso.",
+ "无人机正在向你射击。点击绿色大按钮“翻滚”：你会向前扑倒翻滚——整个翻滚过程中任何子弹都打不中你。把摇杆推向一侧可侧滚。实战中翻滚需要1分钟充能（按钮会倒数秒数），留到最危险的时刻再用。"];
+{const add=[" While you crouch you cannot sprint – the SPRINT button turns red (NO SPRINT). Stand up to run again."," In der Hocke kannst du nicht sprinten – der SPRINT-Knopf wird rot (KEIN SPRINT). Steh auf, um wieder zu laufen.",
+  " Όσο είσαι σκυμμένος δεν μπορείς να τρέξεις – το κουμπί ΤΡΕΞΙΜΟ γίνεται κόκκινο (ΟΧΙ ΤΡΕΞΙΜΟ). Σήκω όρθιος για να ξανατρέξεις."," Accroupi, tu ne peux pas sprinter – le bouton SPRINT devient rouge (PAS DE SPRINT). Relève-toi pour courir à nouveau.",
+  " Agachado no puedes esprintar: el botón SPRINT se pone rojo (SIN CARRERA). Levántate para volver a correr."," 蹲下时无法冲刺——冲刺按钮会变红（不可冲刺）。站起来才能再次奔跑。"];
+ for(let i=0;i<6;i++)if(STR.tuCrx&&STR.tuCrx[i]&&!STR.tuCrx[i].includes(add[i].trim().slice(0,12)))STR.tuCrx[i]+=add[i]}
+/* the training roll step: one roll is enough (the 1-minute recharge would stop the lesson) and the recharge is cleared afterwards */
+{let was=false;setInterval(()=>{const r=RL26.t>=0;if(was&&!r){try{const s=tuCur();if(s&&s.id==='roll'){const u=G.tut.tu;if(!u.adv){u.adv=1;G.tut.prog=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='roll')tutAdvance()},900)}}}catch(_){}}
+  try{if(G.tut&&RL26.t<0&&RL26.c>0){const s=tuCur();if(!s||s.id!=='roll'||G.tut.tu.adv)RL26.c=0}}catch(_){}was=r},60)}
+{const _ut=updateTutorial;updateTutorial=function(dt){const s=tuCur();const r=_ut.apply(this,arguments);if(s&&s.id==='roll'){const u=G.tut.tu;G.tut.prog=u.adv?1:0}return r}}
+/* guide texts */
+{const C=HOWTO.tabs[0].c;const f=t=>C.find(c=>c[1].en===t);const R=f('ROLL'),Cr=f('CROUCH'),S=f('SPRINT');
+ if(R)R[2]={en:'The big green button: dive and roll forward (or to the side with the stick). No shot, rocket or bite can hit you during the roll. It recharges in 1 minute – the button counts down the seconds.',el:'Το μεγάλο πράσινο κουμπί: βουτιά και κωλοτούμπα μπροστά (ή στο πλάι με τον μοχλό). Καμία βολή, ρουκέτα ή δάγκωμα δεν σε βρίσκει όσο κυλάς. Ξαναγεμίζει σε 1 λεπτό – το κουμπί μετρά αντίστροφα τα δευτερόλεπτα.',de:'Der große grüne Knopf: Hechtrolle nach vorn (oder mit dem Stick zur Seite). Während der Rolle trifft dich kein Schuss, keine Rakete, kein Biss. Sie lädt in 1 Minute nach – der Knopf zählt die Sekunden herunter.',fr:'Le gros bouton vert : plongeon et roulade en avant (ou de côté avec le stick). Aucun tir, roquette ou morsure ne te touche pendant la roulade. Elle se recharge en 1 minute – le bouton décompte les secondes.',es:'El gran botón verde: te lanzas y ruedas hacia delante (o de lado con el stick). Ningún disparo, cohete ni mordisco te alcanza durante la voltereta. Se recarga en 1 minuto; el botón cuenta los segundos.',zh:'绿色大按钮：向前扑倒翻滚（或用摇杆侧滚）。翻滚期间任何子弹、火箭或撕咬都伤不到你。充能需要1分钟——按钮会倒数秒数。'};
+ const add=(e,o)=>{if(!e)return;for(const k in o)if(e[2][k]!=null&&!e[2][k].includes(o[k].slice(1,14)))e[2][k]+=o[k];else if(e[2][k]==null)e[2][k]=(e[2].en||'')+o.en};
+ const NS={en:' You cannot sprint while crouched.',el:' Όσο είσαι σκυμμένος δεν μπορείς να τρέξεις.',de:' In der Hocke kein Sprint.',fr:' Pas de sprint accroupi.',es:' Agachado no puedes esprintar.',zh:'蹲下时无法冲刺。'};
+ add(Cr,NS);add(S,{en:' Not possible while crouched – the button turns red (NO SPRINT).',el:' Δεν γίνεται όσο είσαι σκυμμένος – το κουμπί γίνεται κόκκινο (ΟΧΙ ΤΡΕΞΙΜΟ).',de:' Nicht in der Hocke – der Knopf wird rot (KEIN SPRINT).',fr:' Impossible accroupi – le bouton devient rouge (PAS DE SPRINT).',es:' No es posible agachado: el botón se pone rojo (SIN CARRERA).',zh:'蹲下时不可用——按钮变红（不可冲刺）。'})}
+
 frame();
 })();
 
