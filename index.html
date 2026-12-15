@@ -14113,6 +14113,19 @@ addEventListener('keydown',ev=>{const s=tuCur();if(!s||s.id!=='arms')return;if(e
     else T.prog=1-u.e.hp/u.e.maxHp}
   renderCoachBar()}}
 
+/* ================= v320: the ROCKET button uses all three launchers the player sent – RPG-7, AT4 and CARL GUSTAF –
+   taking turns shot after shot (only launchers already loaded are used; the others load in the background) ================= */
+const LS20={ids:['rpg7','at4','cg'],n:0,cur:-1};
+{const _li=lsIdx;lsIdx=function(){if(LS.on&&LS20.cur>=0)return LS20.cur;
+  const ok=LS20.ids.map(id=>WEAPONS.findIndex(w=>w.id===id)).filter(i=>i>=0&&WM[i]&&WM[i].ok);
+  if(!ok.length)return _li();return ok[LS20.n%ok.length]}}
+{const _rf=rktFire;rktFire=function(){const wasOn=LS.on;const pick=lsIdx();const r=_rf.apply(this,arguments);
+  if(!wasOn&&LS.on){LS20.cur=pick;LS20.n++;try{const w=WEAPONS[pick];setTimeout(()=>{if(LS.on)callout(w.name,'')},250)}catch(_){}}return r}}
+{let pv=false;setInterval(()=>{if(!LS.on&&LS20.cur>=0)LS20.cur=-1;
+  // keep all three launchers loaded during play
+  if((G.state==='play'||G.state==='count')&&!pv){pv=true;setTimeout(()=>{try{LS20.ids.forEach(id=>{const i=WEAPONS.findIndex(w=>w.id===id);if(i>=0&&WEAPONS[i].rw&&!(WM[i]&&WM[i].ok))rwLoad(i)})}catch(_){}},4000)}
+  if(G.state!=='play'&&G.state!=='count'&&G.state!=='paused')pv=false},300)}
+
 frame();
 })();
 
