@@ -13940,6 +13940,61 @@ function cr14Update(dt){
 {const _cu=cr12Update;cr12Update=function(dt){_cu(dt);try{cr14Update(dt)}catch(e){}}}
 {const _sm=startMission;startMission=function(){try{MD14.parts.forEach(k=>scene.remove(k.m));MD14.parts.length=0;MD14.fall.forEach(k=>scene.remove(k.g));MD14.fall.length=0;MD14.stag.length=0}catch(_){}return _sm.apply(this,arguments)}}
 
+/* ================= v316: robot weak points – discreet armoured sensors in three colours with three damage levels
+   HEAD  (red)   – heaviest damage   1.4 × a critical hit
+   CHEST (amber) – medium damage     0.8 × a critical hit
+   KNEE  (cyan)  – light damage      1.2 × a normal hit
+   and a heavier, more mechanical walk: body bob on every footfall, hip roll and torso twist, arms swinging against the legs ===== */
+const WZ16={head:{col:[1.6,.12,.08],hex:0xff3322,m:2.2,lb:{en:'HEAD',el:'ΚΕΦΑΛΙ',de:'KOPF',fr:'TÊTE',es:'CABEZA',zh:'头部'}},
+  chest:{col:[1.5,.8,.12],hex:0xffaa22,m:1.5,lb:{en:'CHEST',el:'ΘΩΡΑΚΑΣ',de:'BRUST',fr:'TORSE',es:'PECHO',zh:'胸部'}},
+  knee:{col:[.2,1,1.4],hex:0x33ddff,m:1.15,lb:{en:'KNEE',el:'ΓΟΝΑΤΟ',de:'KNIE',fr:'GENOU',es:'RODILLA',zh:'膝盖'}}};
+const WZ16G={hous:null,lens:null,ring:null};
+function wz16Geo(){if(WZ16G.hous)return;WZ16G.hous=new THREE.CylinderGeometry(1,1.12,.55,20,1);WZ16G.hous.rotateX(Math.PI/2);
+  WZ16G.lens=new THREE.SphereGeometry(.72,20,12,0,Math.PI*2,0,Math.PI/2);WZ16G.lens.rotateX(Math.PI/2);
+  WZ16G.ring=new THREE.TorusGeometry(.92,.07,6,28)}
+{const _rw=rbtWeak;rbtWeak=function(e,D,s){_rw(e,D,s);try{wz16Geo();const rig=D.rig;
+  e.rbWeak.forEach((w,i)=>{const wp=rig.wp[w.i!=null?w.i:i]||{};const zone=wp.b==='head'?'head':(wp.b&&wp.b[0]==='L')?'knee':'chest';const Z=WZ16[zone];w.zone=zone;
+    const bone=w.core.parent,pos=w.core.position.clone(),r=w.core.scale.x;
+    // the old bright red ball, ring and big glow go away
+    [w.core,w.ring,w.gl].forEach(o=>{o.visible=false});
+    // armoured sensor: dark metal housing, recessed coloured lens, thin coloured bezel, faint glow
+    const g=new THREE.Group();g.position.copy(pos);bone.add(g);
+    // face it outward from the bone centre (toward the front of the robot)
+    g.rotation.set(0,0,0);if(zone==='knee'){const dz=.42/s;g.position.z+=dz;w.hb.position.z+=dz}
+    const sc=r*.5;g.scale.setScalar(sc);
+    const hous=new THREE.Mesh(WZ16G.hous,new THREE.MeshStandardMaterial({color:0x1b1d21,metalness:.85,roughness:.38}));g.add(hous);
+    const lensM=new THREE.MeshStandardMaterial({color:0x080808,emissive:new THREE.Color(Z.hex),emissiveIntensity:.9,metalness:.3,roughness:.12});
+    const lens=new THREE.Mesh(WZ16G.lens,lensM);lens.position.z=.12;lens.scale.set(.82,.82,.5);g.add(lens);
+    const ring=new THREE.Mesh(WZ16G.ring,new THREE.MeshBasicMaterial({color:new THREE.Color(Z.col[0]*.55,Z.col[1]*.55,Z.col[2]*.55)}));ring.position.z=.29;g.add(ring);
+    const glm=glowMatRed.clone();glm.color=new THREE.Color(Z.col[0]*.5,Z.col[1]*.5,Z.col[2]*.5);glm.opacity=.35;const gl=new THREE.Sprite(glm);gl.scale.setScalar(.13/s/sc);gl.position.z=.4;g.add(gl);
+    w.z16={g,lensM,ring,gl,Z};w.gl=gl;w.ring=ring;w.core=lens})}catch(err){console.warn('wz16',err)}}}
+// zone damage: a hit on a weak point is scaled by where it landed
+function wz16Zone(e,point){if(!e||!e.rbWeak||!point)return null;let best=null,bd=1e9;const v=new THREE.Vector3();
+  for(const w of e.rbWeak){if(w.dead||!w.hb||!w.zone)continue;w.hb.getWorldPosition(v);const d=v.distanceTo(point);const rr=w.hb.getWorldScale(new THREE.Vector3()).x*1.35;if(d<rr&&d<bd){bd=d;best=w}}return best}
+{const _de=damageEnemy;damageEnemy=function(e,crit,point,dir,first,quiet,share){const w=crit?wz16Zone(e,point):null;
+  if(!w)return _de.apply(this,arguments);
+  const Z=WZ16[w.zone];const d0=W.dmg,c0=W.crit;try{W.crit=Math.round(w.zone==='head'?c0*1.4:c0*.8);if(w.zone==='knee'){/* light: counts as a normal hit, slightly stronger */W.dmg=Math.round(d0*1.2);crit=false}
+    const r=_de.call(this,e,crit,point,dir,first,quiet,share);
+    if(!quiet&&first&&!e.dead&&Math.random()<.6){try{floatNum(point.clone().add(new THREE.Vector3(0,.35,0)),L(Z.lb),'info')}catch(_){}}
+    // the sensor flares when hit
+    if(w.z16){w.z16.flare=1}
+    return r}finally{W.dmg=d0;W.crit=c0}}}
+// heavier mechanical walk on top of the base gait
+{const _ra=rbtAnim;rbtAnim=function(e,dt,v,ph){_ra.apply(this,arguments);try{const R=e.rg;if(!R||!R.root)return;const cf=RBT.cfg[e.rbId]||{};const V=Math.min(1.2,(e.rbV||0)*(cf.amp||1));
+    const D=RBT.M[e.rbId];const H=(D&&D.rig&&D.rig.H)||2;const quad=R.limbs.filter(l=>l.kind==='leg').length>2;
+    // footfall: the body drops and settles as each foot plants (twice per stride), hydraulic ease
+    const step=Math.abs(Math.sin(ph));const plant=Math.pow(1-step,3);
+    const bob=-H*(.022*V*plant)+H*.004*Math.sin(R.t*1.6)*(1-Math.min(1,V*2));
+    const roll=(quad?.025:.055)*V*Math.sin(ph),twist=(quad?.02:.07)*V*Math.cos(ph),lean=.07*V+.012*Math.sin(R.t*1.6)*(1-Math.min(1,V*2));
+    R.root.position.y=bob;R.root.rotation.set(lean,twist,roll);
+    // arms: real counter-swing against the legs, elbows bend on the back-swing, a small recoil-like settle on each step
+    if(cf.arms!==0)for(const l of R.limbs){if(l.kind==='leg')continue;const sd=(l.side>0||l.h.x>0)?1:-1;const sw=-.32*V*Math.cos(ph+(sd>0?Math.PI:0));
+      _rq.setFromAxisAngle(_rx,sw*(1-R.aim));l.up.quaternion.premultiply(_rq);
+      _rq2.setFromAxisAngle(_rx,(.18*V*Math.max(0,Math.sin(ph+(sd>0?Math.PI:0)))+.04*V*plant)*(1-R.aim));l.lo.quaternion.multiply(_rq2)}
+    // sensors: faint breathing glow, flare when hit
+    if(e.rbWeak)for(const w of e.rbWeak){const z=w.z16;if(!z)continue;z.flare=Math.max(0,(z.flare||0)-dt*3);const k=.9+.15*Math.sin(R.t*3+w.i)+z.flare*2.5;z.lensM.emissiveIntensity=w.dead?.05:k;z.gl.material.opacity=w.dead?0:.28+.1*Math.sin(R.t*3+w.i)+z.flare*.6;z.ring.rotation.z+=dt*.4}
+  }catch(_){}}}
+
 frame();
 })();
 
