@@ -5241,7 +5241,7 @@ function joyMove(x,y){
   joy.x=L?dx/L*mag:0;joy.y=L?dy/L*mag:0;joy.run=mag>.93&&dy<0;
   joyKnob.style.transform=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
   joyEl.style.setProperty('--ja',(Math.atan2(dx,-dy)*180/Math.PI).toFixed(1)+'deg');joyEl.style.setProperty('--jm',mag.toFixed(2));
-  joyEl.classList.toggle('run',joy.run);
+  joyEl.classList.toggle('run',joy.run&&!(P.crouchWant||(P.crouch||0)>.3));
 }
 function lookDelta(dx,dy,scale){const s=scale*save.sens*lerp(1,.42*W.zoom/.58,P.ads)*(P.stick||1);if(P.lock&&G.state==='play'){P.lockBreak+=Math.abs(dx*s)+Math.abs(dy*s);if(P.lockBreak>.55)P.lock=null}P.yaw-=dx*s;P.pitch=clamp(P.pitch-dy*s,-1.45,1.45);P.lookAcc+=Math.abs(dx*s)+Math.abs(dy*s);P.lookDX+=dx;P.lookDY+=dy}
 touchEl.addEventListener('pointerdown',ev=>{
@@ -5574,7 +5574,7 @@ function updatePlayer(dt){
   if(keys.KeyW||keys.ArrowUp)mz+=1;if(keys.KeyS||keys.ArrowDown)mz-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;
   const L=Math.hypot(mx,mz);if(L>1){mx/=L;mz/=L}
   const active=G.state==='play';
-  const run=(joy.run||keys.ShiftLeft||keys.ShiftRight)&&P.ads<.3&&mz>.5;P.run=run&&P.speed>4;
+  const run=(joy.run||keys.ShiftLeft||keys.ShiftRight)&&P.ads<.3&&mz>.5&&!(P.crouchWant||(P.crouch||0)>.3);P.run=run&&P.speed>4;
   if(P.knockT>0)P.knockT-=dt;const sp=active?lerp(6.4,3.3,P.ads)*stratSpeed()*(P.reloading>0?.85:1)*(run?1.25:1)*(P.knockT>0?.4:1)*(1-.5*(P.crouch||0)):0;
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
   const vk=(mx||mz)&&sp>0?12:22;P.vel.x=damp(P.vel.x,(fx*mz+rx*mx)*sp,vk,dt);P.vel.z=damp(P.vel.z,(fz*mz+rz*mx)*sp,vk,dt);
@@ -13525,9 +13525,10 @@ try{for(const h of ['media/trailer_first_v2.jpg','media/story_bg.jpg']){const l=
 /* ================= v296: no running while aiming through the scope – SPRINT is locked (greyed, with a crossed-out sign) and says why; aiming ends a sprint ================= */
 const SPR9={no:{en:'You can\'t sprint while aiming through the scope',el:'Δεν μπορείς να τρέξεις όσο σημαδεύεις με το σκόπευτρο',de:'Kein Sprinten, während du durchs Visier zielst',fr:'Impossible de sprinter en visant à la lunette',es:'No puedes correr mientras apuntas con la mira',zh:'瞄准时无法冲刺'},
  off:{en:'Scope: sprint off',el:'Σκόπευτρο: το τρέξιμο σταμάτησε',de:'Visier: Sprint aus',fr:'Lunette : sprint désactivé',es:'Mira: carrera desactivada',zh:'瞄准：冲刺关闭'},
+ cr:{en:'You can\'t sprint while crouching – stand up first',el:'Δεν μπορείς να τρέξεις όσο είσαι σκυμμένος – σήκω πρώτα όρθιος',de:'Kein Sprinten in der Hocke – steh zuerst auf',fr:'Impossible de sprinter accroupi – relève-toi d’abord',es:'No puedes correr agachado: levántate primero',zh:'蹲下时无法冲刺——请先站起来'},
  lk:{en:'NO SPRINT',el:'ΟΧΙ ΤΡΕΞΙΜΟ',de:'KEIN SPRINT',fr:'PAS DE SPRINT',es:'SIN CARRERA',zh:'不可冲刺'}};
-function spr9Blocked(){return !!(P.adsWant||(P.ads||0)>.25)}
-function spr9Deny(){try{callout(L(SPR9.no),'warn')}catch(_){}try{vibrate(25)}catch(_){}try{const c=AU.ctx;if(c){const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(180,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(AU.sfx||AU.master);o.start(t);o.stop(t+.16)}}catch(_){}
+function spr9Blocked(){return !!(P.adsWant||(P.ads||0)>.25||P.crouchWant||(P.crouch||0)>.3)}
+function spr9Deny(){try{callout(L((P.crouchWant||(P.crouch||0)>.3)?SPR9.cr:SPR9.no),'warn')}catch(_){}try{vibrate(25)}catch(_){}try{const c=AU.ctx;if(c){const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(180,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(AU.sfx||AU.master);o.start(t);o.stop(t+.16)}}catch(_){}
   const b=$('#tSprint');if(b){b.classList.remove('dn9');void b.offsetWidth;b.classList.add('dn9')}}
 {const st=document.createElement('style');st.textContent=`#tSprint.lk9{animation:none!important;background:radial-gradient(circle at 50% 55%,rgba(70,20,20,.75),rgba(20,8,8,.8))!important;box-shadow:0 3px 8px rgba(0,0,0,.6),0 0 0 2px rgba(255,80,70,.8)!important}
 #tSprint.lk9 svg{opacity:.35}
@@ -14689,6 +14690,10 @@ Object.assign(STR,{
   {en:'Your launcher comes up and fires the selected rocket: RPG-7, AT4 or CARL GUSTAF, each with its own range and blast. The rocket icon at the top opens the ROCKETS card with every rocket in 3D – turn it with your finger and choose one.',el:'Ο εκτοξευτής έρχεται στα χέρια σου και ρίχνει την επιλεγμένη ρουκέτα: RPG-7, AT4 ή CARL GUSTAF, η καθεμία με δικό της βεληνεκές και έκρηξη. Το εικονίδιο ρουκέτας πάνω ανοίγει την κάρτα ΡΟΥΚΕΤΕΣ με κάθε ρουκέτα σε 3D – γύρνα τη με το δάχτυλο και διάλεξε.',de:'Dein Werfer kommt hoch und feuert die gewählte Rakete: RPG-7, AT4 oder CARL GUSTAF, jede mit eigener Reichweite und Wirkung. Das Raketen-Symbol oben öffnet die Karte RAKETEN mit jeder Rakete in 3D – dreh sie mit dem Finger und wähle.',fr:'Ton lanceur arrive et tire la roquette choisie : RPG-7, AT4 ou CARL GUSTAF, chacune avec sa portée et son souffle. L’icône roquette en haut ouvre la carte ROQUETTES avec chaque roquette en 3D – fais-la tourner et choisis.',es:'Tu lanzador aparece y dispara el cohete elegido: RPG-7, AT4 o CARL GUSTAF, cada uno con su alcance y explosión. El icono del cohete arriba abre la tarjeta COHETES con cada cohete en 3D: gíralo con el dedo y elige.',zh:'发射器出现并发射所选火箭：RPG-7、AT4或卡尔·古斯塔夫，各有射程与爆炸威力。顶部火箭图标打开“火箭”卡片，以3D展示每种火箭——用手指旋转并选择。'});
  if(E&&!E.c.some(c=>c[1].en==='Combat robots'))E.c.splice(1,0,['🦾',{en:'Combat robots',el:'Ρομπότ μάχης',de:'Kampfroboter',fr:'Robots de combat',es:'Robots de combate',zh:'战斗机器人'},
   {en:'Big walking robots with heavy cannons and rockets. Three weak points: head sensor (red) – huge damage, chest (amber) – medium, knee (cyan) – small but steady. When they lock a rocket on you, roll or take cover.',el:'Μεγάλα ρομπότ που περπατούν, με βαριά κανόνια και ρουκέτες. Τρία αδύναμα σημεία: αισθητήρας κεφαλιού (κόκκινος) – τεράστια ζημιά, στήθος (πορτοκαλί) – μέτρια, γόνατο (γαλάζιο) – μικρή αλλά σταθερή. Όταν κλειδώσουν ρουκέτα πάνω σου, κάνε κωλοτούμπα ή κρύψου.',de:'Große laufende Roboter mit schweren Kanonen und Raketen. Drei Schwachstellen: Kopfsensor (rot) – riesiger Schaden, Brust (orange) – mittel, Knie (cyan) – klein, aber stetig. Wenn sie eine Rakete auf dich aufschalten: rollen oder Deckung.',fr:'Grands robots marcheurs avec canons lourds et roquettes. Trois points faibles : capteur de tête (rouge) – énormes dégâts, torse (ambre) – moyens, genou (cyan) – faibles mais réguliers. S’ils verrouillent une roquette sur toi : roulade ou abri.',es:'Grandes robots caminantes con cañones pesados y cohetes. Tres puntos débiles: sensor de la cabeza (rojo) – daño enorme, pecho (ámbar) – medio, rodilla (cian) – pequeño pero constante. Si te fijan un cohete: voltereta o cobertura.',zh:'巨型步行机器人，配备重炮和火箭。三个弱点：头部传感器（红）伤害极高，胸部（琥珀）中等，膝盖（青）较小但稳定。被火箭锁定时，翻滚或寻找掩体。'}])}
+
+/* v333: no sprint while crouched (realism): the SPRINT button is locked (red, "NO SPRINT") while you crouch and only tells you to
+   stand up; full stick push does not run either. Stand up and sprint works again. Crouching while sprinting still stops the sprint. */
+setInterval(()=>{try{if(P.sprint8&&(P.crouchWant||(P.crouch||0)>.3)){P.sprint8=false;const b=$('#tSprint');if(b)b.classList.remove('on')}}catch(_){}},100);
 
 frame();
 })();
