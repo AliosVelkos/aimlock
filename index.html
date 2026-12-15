@@ -13503,11 +13503,17 @@ function row8Layout(){const on=document.body.classList.contains('touch')&&G.stat
   const cr=$('#tCrouch'),sp=$('#tSprint'),{bg,br}=window.__ab9||{};if(!cr||!sp||!bg||!br)return;
   let jr=0;document.querySelectorAll('#joy, #joy *').forEach(x=>{if(x.getClientRects().length)jr=Math.max(jr,x.getBoundingClientRect().right)});
   let end=innerWidth*.56;for(const q of ['#ammo','#wName']){const e=$(q);if(e&&e.getClientRects().length&&e.style.visibility!=='hidden'){const r=e.getBoundingClientRect();if(r.bottom>innerHeight*.6)end=Math.min(end,r.left)}}
-  const start=jr+8;end-=8;let S=Math.floor((end-start-3*10)/4);S=Math.max(36,Math.min(52,S));const g=Math.max(6,Math.min(14,Math.floor((end-start-4*S)/3)));
-  const top=Math.round(innerHeight-14-S);
+  /* v302: the row sits a little further left and the buttons have more room between them; each button keeps clear of the round move stick (checked against the circle itself, not its square box) */
+  const jo=$('#joy');let jc=null;if(jo&&jo.getClientRects().length){const q=jo.getBoundingClientRect();jc={x:q.left+q.width/2,y:q.top+q.height/2,r:Math.max(q.width,q.height)/2}}
+  end-=8;let S=Math.max(38,Math.min(50,Math.floor((end-(jr-30)-3*18)/4)));const g=18;const top=Math.round(innerHeight-14-S);
+  const clear=(x)=>{if(!jc)return x;const need=jc.r+S/2+8,dy=(top+S/2)-jc.y;if(Math.abs(dy)>=need)return x;const minC=jc.x+Math.sqrt(need*need-dy*dy);return Math.max(x,minC-S/2)};
+  const xs=[];let x=Math.max(12,jr-30);for(let k=0;k<4;k++){x=clear(x);xs.push(x);x+=S+g}
+  // if the row would run into the ammo counter, tighten the gaps (never below 8 px)
+  const over=xs[3]+S-end;if(over>0){const g2=Math.max(8,g-Math.ceil(over/3));for(let k=1;k<4;k++)xs[k]=Math.max(clear(xs[k-1]+S+g2),xs[k-1]+S+8)}
+  const start=xs[0];
   // the touch layer is scaled (e.g. 0.92): convert screen pixels into its own coordinates
   const tc=$('#touch'),tr=tc.getBoundingClientRect(),k0=tr.width/(tc.offsetWidth||tr.width)||1;const lx=x=>(x-tr.left)/k0,ly=y=>(y-tr.top)/k0,SL=S/k0;
-  [cr,sp,bg,br].forEach((b,k)=>{const x=start+k*(S+g);b.style.setProperty('left',lx(x).toFixed(1)+'px','important');b.style.setProperty('top',ly(top).toFixed(1)+'px','important');b.style.setProperty('right','auto','important');b.style.setProperty('bottom','auto','important');
+  [cr,sp,bg,br].forEach((b,k)=>{const x=xs[k];b.style.setProperty('left',lx(x).toFixed(1)+'px','important');b.style.setProperty('top',ly(top).toFixed(1)+'px','important');b.style.setProperty('right','auto','important');b.style.setProperty('bottom','auto','important');
     b.style.setProperty('width',SL.toFixed(1)+'px','important');b.style.setProperty('height',SL.toFixed(1)+'px','important');if(b===bg||b===br)b.style.setProperty('--s9',SL.toFixed(1)+'px')})}
 {const _s=ab9Sync;ab9Sync=function(){_s.apply(this,arguments);try{row8Layout()}catch(e){if(!row8Layout.w){row8Layout.w=1;console.warn('row8',e)}}}}
 addEventListener('resize',()=>setTimeout(()=>{try{row8Layout()}catch(_){}},120));
@@ -13569,6 +13575,12 @@ function spr9Deny(){try{callout(L(SPR9.no),'warn')}catch(_){}try{vibrate(25)}cat
  addEventListener('orientationchange',()=>{lastP=!lastP===undefined?lastP:lastP;o.classList.add('on');clearTimeout(t);t=setTimeout(()=>{lastP=innerHeight>innerWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.remove('on')))},420)});
  addEventListener('resize',flip);try{visualViewport&&visualViewport.addEventListener('resize',flip)}catch(_){}
  try{screen.orientation&&screen.orientation.addEventListener('change',()=>{o.classList.add('on');clearTimeout(t);t=setTimeout(()=>{lastP=innerHeight>innerWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.remove('on')))},420)})}catch(_){}}
+
+/* ================= v302: while the start screen / main menu picture covers the whole screen, the hidden 3D hangar under it is not drawn at all
+   (it was rendered every frame behind an opaque picture – the main reason the start screen felt slow on phones) ================= */
+const SK9={on:false};
+setInterval(()=>{try{const b=document.getElementById('sbgMain');SK9.on=!!(b&&document.body.classList.contains('sbgOn')&&b.classList.contains('show')&&G.state!=='play'&&G.state!=='count'&&G.state!=='paused'&&getComputedStyle(b).opacity>.97&&getComputedStyle(b).display!=='none')}catch(_){SK9.on=false}},120);
+{const _r=renderer.render.bind(renderer);renderer.render=function(sc,cam){if(SK9.on&&!renderer.getRenderTarget())return;return _r(sc,cam)}}
 
 frame();
 })();
