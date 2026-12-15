@@ -14043,6 +14043,76 @@ function hv17Gren(){for(const g of GREN.list){if(!g.m||g.fuse==null||g.fuse<=0)c
   try{equipWeapon(save.weapon!=null?save.weapon:WEAPONS.indexOf(W))}catch(_){}try{gunScene.visible=true;gun.visible=true;HANDS.visible=true}catch(_){}return r}}
 setInterval(()=>{try{if(G.tut&&G.state==='play'&&!CINE.on&&!PK.on&&!(typeof THR!=='undefined'&&THR.on)&&!MG_MENU.on){if(!gun.visible)gun.visible=true;if(!gunScene.visible)gunScene.visible=true;if(!HANDS.visible)HANDS.visible=true}}catch(_){}},400);
 
+/* ================= v319: full TRAINING – after the basics the player learns SPRINT, CROUCH, a tour of six weapons
+   (pistol → SMG → assault rifle → shotgun → sniper → machine gun, switched with the WEAPON button), GRENADE, ROCKET,
+   the energy SHIELD and finally fights a real ROBOT (weak points: head red, chest amber, knee cyan) ================= */
+Object.assign(STR,{
+ tuSp:["SPRINT","SPRINTEN","ΤΡΕΞΙΜΟ","SPRINT","ESPRINTAR","冲刺"],
+ tuSpx:["Tap SPRINT, then move with the stick. You run faster but cannot aim through the scope while sprinting. Run a few metres.","Tippe auf SPRINT und bewege dich mit dem Stick. Du läufst schneller, kannst beim Sprinten aber nicht zielen. Lauf ein paar Meter.","Πάτα ΤΡΕΞΙΜΟ και κινήσου με τον μοχλό. Τρέχεις πιο γρήγορα, αλλά δεν μπορείς να σημαδέψεις με το σκόπευτρο όσο τρέχεις. Τρέξε μερικά μέτρα.","Touche SPRINT puis déplace-toi avec le stick. Tu cours plus vite mais tu ne peux pas viser à la lunette. Cours quelques mètres.","Toca ESPRINTAR y muévete con el stick. Corres más rápido pero no puedes apuntar con la mira. Corre unos metros.","点按冲刺，再用摇杆移动。冲刺更快，但无法用瞄准镜瞄准。跑几米。"],
+ tuCr:["CROUCH","DUCKEN","ΣΚΥΨΙΜΟ","S'ACCROUPIR","AGACHARSE","蹲下"],
+ tuCrx:["Tap CROUCH to get low – you are harder to hit and your aim is steadier. Tap again to stand up. Stay down for a moment.","Tippe auf DUCKEN, um in Deckung zu gehen – du bist schwerer zu treffen und zielst ruhiger. Tippe erneut zum Aufstehen. Bleib kurz unten.","Πάτα ΣΚΥΨΙΜΟ για να χαμηλώσεις – σε πετυχαίνουν πιο δύσκολα και σημαδεύεις πιο σταθερά. Πάτα ξανά για να σηκωθείς. Μείνε σκυμμένος για λίγο.","Touche S'ACCROUPIR pour te baisser – tu es plus dur à toucher et ta visée est plus stable. Touche encore pour te relever. Reste baissé un instant.","Toca AGACHARSE para bajar – es más difícil acertarte y apuntas con más estabilidad. Toca otra vez para levantarte. Quédate abajo un momento.","点按蹲下——更难被击中，瞄准也更稳。再点一次站起。蹲一会儿。"],
+ tuAr:["SIX WEAPONS","SECHS WAFFEN","ΕΞΙ ΟΠΛΑ","SIX ARMES","SEIS ARMAS","六种武器"],
+ tuArx:["Destroy a drone with each weapon. You start with the pistol – after every kill tap WEAPON to take the next one: SMG, assault rifle, shotgun, sniper rifle, machine gun.","Zerstöre mit jeder Waffe eine Drohne. Du beginnst mit der Pistole – tippe nach jedem Abschuss auf WAFFE für die nächste: MP, Sturmgewehr, Schrotflinte, Scharfschützengewehr, MG.","Κατάστρεψε ένα drone με κάθε όπλο. Ξεκινάς με το πιστόλι – μετά από κάθε κατάρριψη πάτα ΟΠΛΟ για το επόμενο: υποπολυβόλο, τυφέκιο εφόδου, καραμπίνα, τυφέκιο ελεύθερου σκοπευτή, πολυβόλο.","Détruis un drone avec chaque arme. Tu commences au pistolet – après chaque destruction touche ARME pour la suivante : PM, fusil d'assaut, fusil à pompe, fusil de précision, mitrailleuse.","Destruye un dron con cada arma. Empiezas con la pistola – tras cada derribo toca ARMA para la siguiente: subfusil, fusil de asalto, escopeta, fusil de francotirador, ametralladora.","每种武器击毁一架无人机。从手枪开始——每次击毁后点按武器换下一把：冲锋枪、突击步枪、霰弹枪、狙击步枪、机枪。"],
+ tuArN:["Good! Tap WEAPON for the next weapon.","Gut! Tippe auf WAFFE für die nächste Waffe.","Μπράβο! Πάτα ΟΠΛΟ για το επόμενο όπλο.","Bien ! Touche ARME pour l'arme suivante.","¡Bien! Toca ARMA para la siguiente arma.","很好！点按武器换下一把。"],
+ tuGr:["GRENADE","GRANATE","ΧΕΙΡΟΒΟΜΒΙΔΑ","GRENADE","GRANADA","手雷"],
+ tuGrx:["Grenades are found in supply crates. Aim at the drones and tap GRENADE: it flies in an arc and blows up after a short fuse. Use LOCK first and it homes in on the target.","Granaten findest du in Versorgungskisten. Ziel auf die Drohnen und tippe auf GRANATE: Sie fliegt im Bogen und explodiert nach kurzer Zündzeit. Mit LOCK fliegt sie ins Ziel.","Τις χειροβομβίδες τις βρίσκεις σε κιβώτια εφοδίων. Σημάδεψε τα drones και πάτα ΧΕΙΡΟΒΟΜΒΙΔΑ: πετάει σε τόξο και σκάει μετά από λίγο. Αν πατήσεις πρώτα LOCK, πάει κατευθείαν στον στόχο.","Les grenades se trouvent dans les caisses. Vise les drones et touche GRENADE : elle vole en arc et explose après un court délai. Avec LOCK elle file sur la cible.","Las granadas están en cajas de suministros. Apunta a los drones y toca GRANADA: vuela en arco y explota tras una breve espera. Con LOCK va directa al objetivo.","手雷在补给箱中获得。瞄准无人机点按手雷：它呈弧线飞出，短暂延时后爆炸。先锁定可自动追踪目标。"],
+ tuRk:["ROCKET","RAKETE","ΡΟΥΚΕΤΑ","ROQUETTE","COHETE","火箭"],
+ tuRkx:["Rockets are rare and very strong. Aim at the drone and tap ROCKET – it flies straight and explodes on impact.","Raketen sind selten und sehr stark. Ziel auf die Drohne und tippe auf RAKETE – sie fliegt geradeaus und explodiert beim Aufprall.","Οι ρουκέτες είναι σπάνιες και πολύ δυνατές. Σημάδεψε το drone και πάτα ΡΟΥΚΕΤΑ – πετάει ευθεία και σκάει στην πρόσκρουση.","Les roquettes sont rares et très puissantes. Vise le drone et touche ROQUETTE – elle file droit et explose à l'impact.","Los cohetes son raros y muy potentes. Apunta al dron y toca COHETE – vuela recto y explota al impactar.","火箭稀有且威力巨大。瞄准无人机点按火箭——直线飞行，命中即爆。"],
+ tuSh:["ENERGY SHIELD","ENERGIESCHILD","ΑΣΠΙΔΑ ΕΝΕΡΓΕΙΑΣ","BOUCLIER D'ÉNERGIE","ESCUDO DE ENERGÍA","能量护盾"],
+ tuShx:["Sometimes a glowing shield appears in the arena. Walk into it: for a few seconds a dome protects you from every shot. Pick it up now.","Manchmal erscheint ein leuchtender Schild in der Arena. Lauf hinein: Ein paar Sekunden schützt dich eine Kuppel vor jedem Schuss. Heb ihn jetzt auf.","Κάποιες φορές εμφανίζεται στην πίστα μια φωτεινή ασπίδα. Περπάτα πάνω της: για λίγα δευτερόλεπτα ένας θόλος σε προστατεύει από κάθε πυρά. Μάζεψέ τη τώρα.","Parfois un bouclier lumineux apparaît dans l'arène. Marche dessus : pendant quelques secondes un dôme te protège de tous les tirs. Ramasse-le.","A veces aparece un escudo brillante en la arena. Camina hacia él: durante unos segundos una cúpula te protege de todos los disparos. Recógelo ahora.","竞技场中有时会出现发光护盾。走过去拾取：几秒内护罩挡住所有攻击。现在去拾取。"],
+ tuRb:["ROBOT","ROBOTER","ΡΟΜΠΟΤ","ROBOT","ROBOT","机器人"],
+ tuRbx:["Robots are armoured and shoot back. Hit their sensors: HEAD (red) does the most damage, CHEST (amber) medium, KNEE (cyan) light. Keep moving, crouch, and use LOCK. Destroy it.","Roboter sind gepanzert und schießen zurück. Triff ihre Sensoren: KOPF (rot) macht den meisten Schaden, BRUST (gelb) mittel, KNIE (cyan) wenig. Bleib in Bewegung, duck dich, nutze LOCK. Zerstör ihn.","Τα ρομπότ είναι θωρακισμένα και πυροβολούν. Χτύπα τους αισθητήρες: ΚΕΦΑΛΙ (κόκκινο) τη μεγαλύτερη ζημιά, ΘΩΡΑΚΑΣ (κίτρινο) μεσαία, ΓΟΝΑΤΟ (γαλάζιο) μικρή. Κινήσου, σκύψε και χρησιμοποίησε LOCK. Κατάστρεψέ το.","Les robots sont blindés et ripostent. Touche leurs capteurs : TÊTE (rouge) le plus de dégâts, TORSE (ambre) moyens, GENOU (cyan) faibles. Bouge, accroupis-toi, utilise LOCK. Détruis-le.","Los robots están blindados y disparan. Acierta en sus sensores: CABEZA (rojo) el mayor daño, PECHO (ámbar) medio, RODILLA (cian) poco. Muévete, agáchate y usa LOCK. Destrúyelo.","机器人有装甲并会还击。命中传感器：头部（红）伤害最大，胸部（琥珀）中等，膝盖（青）较小。保持移动、蹲下并使用锁定。摧毁它。"]});
+const TU19={ws:['m1911','mp5','ak74','r870','kar98','m249'],w0:null};
+{// new steps right after the basics; the old "switch weapons" info card is replaced by the weapon tour
+ const iSw=TUT.findIndex(s=>s.id==='swap');if(iSw>=0)TUT.splice(iSw,1);
+ const at=TUT.findIndex(s=>s.k==='s6')+1;
+ TUT.splice(at,0,{k:'tuSp',x:'tuSpx',hl:'#tSprint',id:'spr'},{k:'tuCr',x:'tuCrx',hl:'#tCrouch',id:'cro'},{k:'tuAr',x:'tuArx',id:'arms'},{k:'tuGr',x:'tuGrx',hl:'#tGrenF',id:'gren'},{k:'tuRk',x:'tuRkx',hl:'#tRktF',id:'rkt'},{k:'tuSh',x:'tuShx',id:'shd'},{k:'tuRb',x:'tuRbx',id:'rob'});
+ for(const i of [...AIM_STEPS])if(i>=8)AIM_STEPS.delete(i);
+ TUT.forEach((s,i)=>{if(i>=8&&!s.info&&!['spr','cro','shd'].includes(s.id))AIM_STEPS.add(i)})}
+const tu19W=id=>WEAPONS.findIndex(w=>w.id===id);
+function tu19Equip(id){const i=tu19W(id);if(i<0)return;const go=n=>{// a training weapon is lent for the lesson only – never kept
+  save.iap=save.iap||{};const key='w_'+id,had=save.iap[key];save.iap[key]=true;try{equipWeapon(i);G.inspT=0}catch(e){console.warn('tu19 eq',e)}finally{if(had)save.iap[key]=had;else delete save.iap[key];try{persist()}catch(_){}}if(W.id!==id&&n<12)setTimeout(()=>go(n+1),250)};go(0);try{const w=WEAPONS[i];banner(w.name,(Array.isArray(w.cls)?w.cls[LANGS.indexOf(save.lang)]:'')||'',1.4)}catch(_){}}
+function tu19Drone(d,alt,side){const p=tuAhead(d,side||0);return tuDroneAt(p.x,p.z,alt||2.1)}
+{const _st=startTutorial;startTutorial=function(){TU19.w0=save.weapon;const r=_st.apply(this,arguments);
+   try{TU19.ws.forEach(id=>{const i=tu19W(id);if(i>=0&&WEAPONS[i].rw&&!(WM[i]&&WM[i].ok))rwLoad(i)})}catch(_){}
+   try{RBT.list=rbtIdsFor(0);RBT.list.forEach(id=>rbtLoadOne(id))}catch(_){}
+   tu19Equip('m1911');return r}}
+function tu19Restore(){if(TU19.w0==null)return;const w0=TU19.w0;TU19.w0=null;save.weapon=w0;try{persist()}catch(_){}}
+{const _tf=tutFinish;tutFinish=function(){const r=_tf.apply(this,arguments);tu19Restore();return r}}
+{const _tc=tutCleanup;tutCleanup=function(){const r=_tc.apply(this,arguments);if(TU19.w0!=null&&G.state!=='play')tu19Restore();return r}}
+{const _ts=tutStep;tutStep=function(i){_ts(i);const T=G.tut;const s=T&&!T.done?TUT[i]:null;if(!s)return;const u=T.tu=T.tu||{};
+  if(s.id==='spr'){u.acc=0;u.lp=P.pos.clone()}
+  else if(s.id==='cro'){u.t=0}
+  else if(s.id==='arms'){u.i=0;u.wait=false;tu19Equip(TU19.ws[0]);u.e=tu19Drone(10,2.1)}
+  else if(s.id==='gren'){P.gi={m67:3};G.gsel='m67';P.gren=3;try{grenHud()}catch(_){}u.e=[tu19Drone(9,1.4,-.9),tu19Drone(9.5,1.6,.9)];u.boom=0}
+  else if(s.id==='rkt'){P.rkt=2;SUP.rcd=0;try{rktHud()}catch(_){}u.e=tu19Drone(13,2.3);u.boom=0}
+  else if(s.id==='shd'){const p=tuAhead(4);try{SHD.items.forEach(it=>scene.remove(it.g));SHD.items.length=0;shdSpawn(p.x,p.z)}catch(e){console.warn(e)}u.on=0}
+  else if(s.id==='rob'){u.e=null;u.tries=0}
+  renderCoach(true)}}
+{const _rb=rktBoom;rktBoom=function(){const r=_rb.apply(this,arguments);const s=tuCur();if(s&&s.id==='rkt')G.tut.tu.boom=1;return r}}
+{const _gb=grenBoom;grenBoom=function(){const r=_gb.apply(this,arguments);const s=tuCur();if(s&&s.id==='gren')G.tut.tu.boom=1;return r}}
+// robots in training hit softer – it is a lesson, not a wall
+{const _hp=hurtPlayer;hurtPlayer=function(a,...rest){const s=tuCur();if(s&&s.id==='rob'&&typeof a==='number')a*=.35;return _hp.call(this,a,...rest)}}
+{const _ok=tutOnKill;tutOnKill=function(crit){const s=tuCur();if(!s||!['arms','gren','rkt','rob'].includes(s.id))return _ok.apply(this,arguments);const T=G.tut,u=T.tu||{};
+  if(s.id==='arms'){u.i++;if(u.i>=TU19.ws.length){tutAdvance();return}u.wait=true;T.hint=t('tuArN');coachAway(false);renderCoach(true);try{$('#tSwap').classList.add('hl')}catch(_){}}
+  else if(s.id==='rob'){if(u.e&&u.e.dead)tutAdvance()}}}
+// WEAPON button during the tour: take the next training weapon
+addEventListener('pointerdown',ev=>{const s=tuCur();if(!s||s.id!=='arms'||!ev.target.closest||!ev.target.closest('#tSwap'))return;ev.stopPropagation();ev.preventDefault();const u=G.tut.tu;
+  if(!u.wait)return;u.wait=false;try{$('#tSwap').classList.remove('hl')}catch(_){}G.tut.hint='';renderCoach(true);tu19Equip(TU19.ws[u.i]);setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='arms')u.e=tu19Drone(TU19.ws[u.i]==='kar98'?17:10,2.1)},350)},{capture:true});
+addEventListener('keydown',ev=>{const s=tuCur();if(!s||s.id!=='arms')return;if(ev.key==='q'||ev.key==='Q'||/^[1-6]$/.test(ev.key)){ev.stopPropagation();ev.preventDefault();const u=G.tut.tu;if(!u.wait)return;u.wait=false;G.tut.hint='';renderCoach(true);tu19Equip(TU19.ws[u.i]);setTimeout(()=>{u.e=tu19Drone(TU19.ws[u.i]==='kar98'?17:10,2.1)},350)}},{capture:true});
+{const _ut=updateTutorial;updateTutorial=function(dt){_ut(dt);const T=G.tut;if(!T||T.done||T.wait>0)return;const s=TUT[T.step];if(!s||!s.id)return;const u=T.tu||{};
+  if(s.id==='spr'){if(P.sprint8&&u.lp){u.acc+=Math.hypot(P.pos.x-u.lp.x,P.pos.z-u.lp.z)}if(u.lp)u.lp.copy(P.pos);T.prog=Math.min(1,u.acc/6);if(T.prog>=1)tutAdvance()}
+  else if(s.id==='cro'){if(P.crouch>.7)u.t+=dt;T.prog=Math.min(1,u.t/1.3);if(T.prog>=1)tutAdvance()}
+  else if(s.id==='arms'){try{const b=$('#tSwap');if(b&&b.hidden)b.hidden=false}catch(_){}T.prog=(u.i||0)/TU19.ws.length;
+    if(!u.wait&&(!u.e||!enemies.includes(u.e))&&!u.sp){u.sp=1;setTimeout(()=>{u.sp=0;const s2=tuCur();if(s2&&s2.id==='arms'&&!u.wait&&(!u.e||!enemies.includes(u.e)))u.e=tu19Drone(10,2.1)},900)}}
+  else if(s.id==='gren'){if((P.gren||0)<1&&!u.boom){P.gren=2;P.gi={m67:2};G.gsel='m67';try{grenHud()}catch(_){}}T.prog=u.boom?1:Math.min(.9,(3-(P.gren||0))/3);if(u.boom&&!u.adv){u.adv=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='gren')tutAdvance()},1500)}}
+  else if(s.id==='rkt'){if((P.rkt||0)<1&&!u.boom){P.rkt=1;try{rktHud()}catch(_){}}SUP.rcd=Math.min(SUP.rcd||0,.3);T.prog=u.boom?1:0;if(u.boom&&!u.adv){u.adv=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='rkt')tutAdvance()},1500)}}
+  else if(s.id==='shd'){if(SHD.on){u.on+=dt;T.prog=Math.min(1,.5+u.on/5);if(u.on>2.5)tutAdvance()}else{T.prog=0;if(!SHD.items.length&&!u.re){u.re=1;setTimeout(()=>{u.re=0;const s2=tuCur();if(s2&&s2.id==='shd'&&!SHD.on&&!SHD.items.length){const p=tuAhead(4);shdSpawn(p.x,p.z)}},1200)}}}
+  else if(s.id==='rob'){if(!u.e||!enemies.includes(u.e)){if(u.e&&u.e.dead){tutAdvance();return}
+      if(!u.sp){u.sp=1;setTimeout(()=>{u.sp=0;const s2=tuCur();if(!s2||s2.id!=='rob'||(u.e&&enemies.includes(u.e)))return;const p=tuAhead(12);try{spawnBeam(p.x,p.z);u.e=spawnEnemy('robot',p.x,p.z,false);u.e.maxHp=u.e.hp=Math.round(u.e.hp*.8)}catch(e){console.warn('tu19 rob',e)}},u.tries++?1500:600)}}
+    else T.prog=1-u.e.hp/u.e.maxHp}
+  renderCoachBar()}}
+
 frame();
 })();
 
