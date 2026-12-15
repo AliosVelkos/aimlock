@@ -74,12 +74,12 @@ fr:{s:['Initialisation','Chargement du moteur','Construction du secteur','Charge
 es:{s:['Iniciando','Cargando motor','Construyendo sector','Cargando armas','Cargando audio','Listo'],h:'CONSEJO',t:['Las cajas de suministros tienen granadas y cohetes.','Mantén el botón de granada para cambiar de tipo.','Dispara a los barriles rojos para eliminar grupos.','Los mechs y tanques temen a los cohetes antitanque.','Gana sectores para desbloquear armas más fuertes.']},
 zh:{s:['初始化','加载引擎','构建区域','加载手臂与武器','加载音频','就绪'],h:'提示',t:['补给箱里有手雷和反坦克火箭。','长按手雷按钮切换类型。','射击红色油桶可消灭整群敌人。','机甲和坦克害怕反坦克火箭。','赢得区域以解锁更强武器。']}};
 try{var sv=JSON.parse(localStorage.getItem('aimlock.v1')||'null');if(sv&&sv.lang)L=sv.lang}catch(e){}
-var D=T[L]||T.en,el=function(i){return document.getElementById(i)},t0=Date.now(),shown=0,want=0,done=false;
+var D=T[L]||T.en,el=function(i){return document.getElementById(i)},t0=Date.now(),shown=0,want=0,done=false;(function(){var im=new Image(),go=function(){if(!window.__ldrImgT)window.__ldrImgT=Date.now()};im.onload=go;im.onerror=go;im.src='media/story_bg.jpg';setTimeout(go,1500)})();
 el('ldrTipH').textContent=D.h;el('ldrTip').textContent=D.t[Math.floor(Math.random()*D.t.length)];
 function stage(){var A=window.__AL,s=0;if(document.readyState!=='loading')s=1;if(A){s=2;if(A.level)s=3;if(s>=3&&A.arms)s=4;if(s>=4&&A.ready)s=5}return s}
 function tick(){if(done)return;var s=stage(),el2=(Date.now()-t0)/1000;want=Math.max(want,[6,22,48,70,90,100][s]);if(s<5)want=Math.min(want+0,[18,40,66,88,97,100][s]);
-  if(el2>14)want=100;var nw=Date.now(),dtl=Math.min(.5,(nw-(tick.l||nw))/1000);tick.l=nw;shown+=(want-shown)*(1-Math.exp(-dtl*(s>=5?14:4)))+dtl*(s>=5?60:9);shown=Math.min(shown,want);var p=Math.floor(shown);el('ldrBar').style.width=p+'%';el('ldrPct').textContent=p+'%';el('ldr').setAttribute('aria-valuenow',p);el('ldrStep').textContent=D.s[Math.min(5,Math.max(0,s))];
-  if(p>=99&&el2>1.2){done=true;el('ldrBar').style.width='100%';el('ldrPct').textContent='100%';setTimeout(function(){el('ldr').classList.add('out');setTimeout(function(){var n=el('ldr');n&&n.parentNode&&n.parentNode.removeChild(n);document.documentElement.classList.remove('ldrOn')},320)},250);return}
+  if(el2>14)want=100;var nw=Date.now(),dtl=Math.min(.25,(nw-(tick.l||nw))/1000);tick.l=nw;var tl=window.__ldrImgT?Math.min(100,(nw-window.__ldrImgT)/32):0;var tgt=Math.min(want,tl);shown+=(tgt-shown)*(1-Math.exp(-dtl*7));if(tgt>=100&&shown>98.6)shown=100;shown=Math.min(shown,want);var p=Math.floor(shown);el('ldrBar').style.width=p+'%';el('ldrPct').textContent=p+'%';el('ldr').setAttribute('aria-valuenow',p);el('ldrStep').textContent=D.s[Math.min(5,Math.max(0,s))];
+  if(p>=100&&s>=5||el2>18){done=true;el('ldrBar').style.width='100%';el('ldrPct').textContent='100%';setTimeout(function(){el('ldr').classList.add('out');setTimeout(function(){var n=el('ldr');n&&n.parentNode&&n.parentNode.removeChild(n);document.documentElement.classList.remove('ldrOn')},320)},250);return}
   requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})();</script>
 <script id="alLogoFx">/* v140: the logo crosshair is a little bigger and turns slowly, everywhere (same pace as the loading page) */
@@ -5443,10 +5443,10 @@ let prScale=1,perfSlow=0;
 /* ---- 14. pick a starting quality from the device: GPU, cores, memory ---- */
 function autoQuality(){try{const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info'),gpu=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'').toLowerCase();
   const cores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||4,apple=/apple/.test(gpu)||/iphone|ipad|mac/i.test(navigator.userAgent);
-  if(apple)return /apple a(9|10|11)\b/.test(gpu)?'medium':'high';
+  if(apple)return isTouch?'medium':(/apple a(9|10|11)\b/.test(gpu)?'medium':'high');
   if(/mali-4|mali-t|adreno \(tm\) [3-5]\d\d|powervr|sgx|swiftshader|llvmpipe/.test(gpu)||cores<=4||mem<=3)return 'low';
   if(/mali-g(5|6|7)\d|adreno \(tm\) 6[0-3]\d/.test(gpu)||mem<=4)return 'medium';return 'high'}catch(e){return 'medium'}}
-if(save.qAuto==null){save.qAuto=save.quality==='high';if(save.qAuto&&!window.__AIMLOCK_SEED)save.quality=autoQuality()}
+if(save.qAuto==null){save.qAuto=save.quality==='high';if(save.qAuto&&!window.__AIMLOCK_SEED)save.quality=autoQuality()}/* v297: phones that were set automatically to HIGH move once to the smoother automatic setting */if(isTouch&&save.qAuto&&!save.q297){save.q297=1;if(save.quality==='high')save.quality=autoQuality()}
 const hasPost=!!(THREE.EffectComposer&&THREE.RenderPass&&THREE.UnrealBloomPass&&THREE.ShaderPass);
 function buildComposer(q){
   if(composer){composer.renderTarget1.dispose();composer.renderTarget2.dispose();composer=null;bloomPass=null;finalPass=null}
@@ -5478,7 +5478,7 @@ function resize(){
   if(composer){composer.setPixelRatio(pr);composer.setSize(w,h)}
   if(finalPass)finalPass.uniforms.uRes.value.set(w*pr,h*pr);
 }
-addEventListener('resize',resize);
+/* v297: while a phone turns it sends many size changes – rebuild the render size once per frame and once more when it settles */{let rq=0,rt=0;addEventListener('resize',()=>{if(!rq){rq=1;requestAnimationFrame(()=>{rq=0;resize()})}clearTimeout(rt);rt=setTimeout(resize,220)})}
 addEventListener('orientationchange',()=>setTimeout(resize,200));
 
 /* ================= prewarm shaders ================= */
@@ -5844,7 +5844,7 @@ function frame(){
     window.__pfS=avg>.034?(window.__pfS||0)+1:0;window.__pfF=avg<.019?(window.__pfF||0)+1:0;const since=performance.now()-(window.__pfT||0);
     if(window.__pfS>=2&&prScale>.6){prScale=Math.max(.6,prScale-.15);window.__pfS=0;window.__pfT=performance.now();resize()}
     else if(window.__pfS>=3&&live&&save.qAuto&&save.quality!=='low'){window.__pfS=0;save.quality=save.quality==='high'?'medium':'low';prScale=1;window.__pfT=performance.now();persist();applyQuality()}
-    else if(window.__pfF>=4&&prScale<1&&since>30000){prScale=Math.min(1,prScale+.1);window.__pfF=0;window.__pfT=performance.now();resize()}
+    else if(window.__pfF>=4&&prScale<1&&since>(isTouch?120000:30000)){prScale=Math.min(1,prScale+.1);window.__pfF=0;window.__pfT=performance.now();resize()}
     perfAcc=0;perfN=0;perfT=0}
   if(!level)return;
   if(G.state!=='paused'){
@@ -13272,7 +13272,7 @@ function pkWarm(){if(G.state!=='play'&&G.state!=='count')return;try{grenModel();
     let fv=null;if(FA.root){fv=FA.root.visible;FA.root.visible=true}
     renderer.compile(gunScene,gunCam);renderer.compile(scene,camera);if(FA.root)FA.root.visible=fv}catch(e){console.warn('pkWarm',e)}finally{gunScene.remove(grp);scene.remove(grp2)}
   // the item card renderer: create it now and compile its studio with a grenade in it
-  try{if(v3Init()){v3Size();const it={k:'gren',g:window.__gtype||'m67'};const m=v3Build(it);V3.scene.add(m);V3.r.compile(V3.scene,V3.cam);V3.r.render(V3.scene,V3.cam);V3.scene.remove(m)}}catch(e){console.warn('v3warm',e)}}
+  /* v297: the item card's own 3D view is no longer created at the start (a second graphics context costs memory on phones) */}
 {const _sm87b=startMission;startMission=function(){const r=_sm87b.apply(this,arguments);/* only while the 3-2-1 countdown runs (never during play) */setTimeout(()=>{if(G.state==='count')pkWarm()},700);return r}}
 // the card's renderer is only resized when its size really changes (a resize reallocates the whole drawing buffer)
 {const _vs=v3Size;v3Size=function(){const cv=$('#v3cv'),w=cv.clientWidth||600,h=cv.clientHeight||340,k=w+'x'+h+'x'+Math.min(devicePixelRatio||1,2);if(V3.__sz===k&&V3.r)return;V3.__sz=k;return _vs.apply(this,arguments)}}
@@ -13529,7 +13529,7 @@ function lg8Wrap(name){const f=window[name]||(()=>{try{return eval(name)}catch(_
   const w=function(force){const k=lg8Key(),now=performance.now();if(force!==true&&!LG8.force&&LG8.k[name]===k&&now-(LG8.t[name]||0)<3000)return;LG8.k[name]=k;LG8.t[name]=now;return f.apply(this,arguments)};
   try{eval(name+'=w')}catch(e){console.warn('lg8',name,e)}}
 ['xlLayout','pzPlace','tAstPlace','tAst8Place','xlFitLabels','ab9Sync','ts8Apply'].forEach(lg8Wrap);
-function lg8All(){LG8.force=1;try{for(const n of ['xlLayout','pzPlace','tAst8Place','ab9Sync','xlFitLabels','ts8Apply']){try{const f=eval(n);if(typeof f==='function')f(true)}catch(_){}}try{hud8Layout()}catch(_){}try{resize()}catch(_){}}finally{LG8.force=0}}
+function lg8All(){LG8.force=1;try{for(const n of ['xlLayout','pzPlace','tAst8Place','ab9Sync','xlFitLabels','ts8Apply']){try{const f=eval(n);if(typeof f==='function')f(true)}catch(_){}}try{hud8Layout()}catch(_){}}finally{LG8.force=0}}
 {let rt=null;const onR=()=>{document.body.classList.add('rot8');requestAnimationFrame(()=>{lg8All();requestAnimationFrame(lg8All)});clearTimeout(rt);rt=setTimeout(()=>{lg8All();document.body.classList.remove('rot8')},260)};
  addEventListener('resize',onR);addEventListener('orientationchange',onR);try{visualViewport&&visualViewport.addEventListener('resize',onR)}catch(_){}
  // while the phone turns, the HUD is hidden for a moment instead of showing the old layout
