@@ -9383,7 +9383,7 @@ function rktFire(){if(G.state!=='play'||G.paused||SUP.rcd>0)return;if(!(P.rkt>0)
   try{const c=AU.ctx;if(c){const t=c.currentTime,n=c.sampleRate*.9,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const k=i/n;d[i]=(Math.random()*2-1)*(k<.04?k/.04:Math.pow(1-k,1.6))}
     const o=c.createBufferSource();o.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(5200,t);f.frequency.exponentialRampToValueAtTime(500,t+.9);const g=c.createGain();g.gain.value=.85;o.connect(f);f.connect(g);g.connect(AU.sfx||AU.master);o.start(t);
     const th=c.createOscillator(),tg=c.createGain();th.type='sine';th.frequency.setValueAtTime(110,t);th.frequency.exponentialRampToValueAtTime(38,t+.25);tg.gain.setValueAtTime(.9,t);tg.gain.exponentialRampToValueAtTime(.001,t+.3);th.connect(tg);tg.connect(AU.sfx||AU.master);th.start(t);th.stop(t+.32)}}catch(e){}}
-function rktBoom(p){try{if(typeof boom==='function')boom(p,'tank',true)}catch(e){}splashAt(p,5.5,950);addShake(.5);vibrate(60);
+function rktBoom(p,r){try{if(typeof boom==='function')boom(p,'tank',true)}catch(e){}{const T=(r&&r.ty&&typeof RK22!=='undefined')?RK22.T[r.ty]:null;splashAt(p,T?T.rad:5.5,T?T.dmg:950)}addShake(.5);vibrate(60);
   try{if(G.obj&&G.obj.L)for(const L of G.obj.L)if(!L.dead&&L.core&&L.core.getWorldPosition(new THREE.Vector3()).distanceTo(p)<5&&typeof lockObjHit==='function')lockObjHit(L)}catch(e){}}
 function eRad(o){return (TYPES[o.type]&&TYPES[o.type].r)||.8}
 let supPrev=performance.now();
@@ -9397,7 +9397,7 @@ function supTick(){requestAnimationFrame(supTick);const now=performance.now(),dt
     rayLevel(r.m.position,_gd,step,_gr);let tt=_gr.t<step?_gr.t:step;
     {const h2=hv17Cast(r.m.position,_gd,tt,.12);if(h2){tt=h2.t;hit=h2.o}}
     r.m.position.addScaledVector(_gd,tt);r.sm-=dt;if(r.sm<=0){r.sm=.018;burst(r.m.position.clone().addScaledVector(_gd,-.35),2,[.55,.55,.58],.6,.16,.9,-.4)}
-    if(hit||_gr.t<step||r.life<=0||r.m.position.y<.05){const p=r.m.position.clone();p.y=Math.max(p.y,.2);scene.remove(r.m);SUP.rk.splice(i,1);rktBoom(p);if(CINE.on==='rkt'&&CINE.r===r){CINE.on='rktEnd';CINE.t=0;CINE.at=p.clone();const cp=camera.getWorldPosition(new THREE.Vector3());CINE.c0=cp;CINE.oa=Math.atan2(cp.x-p.x,cp.z-p.z);CINE.orR=4.2}}}}
+    if(hit||_gr.t<step||r.life<=0||r.m.position.y<.05){const p=r.m.position.clone();p.y=Math.max(p.y,.2);scene.remove(r.m);SUP.rk.splice(i,1);rktBoom(p,r);if(CINE.on==='rkt'&&CINE.r===r){CINE.on='rktEnd';CINE.t=0;CINE.at=p.clone();const cp=camera.getWorldPosition(new THREE.Vector3());CINE.c0=cp;CINE.oa=Math.atan2(cp.x-p.x,cp.z-p.z);CINE.orR=4.2}}}}
 requestAnimationFrame(supTick);
 {const _sm4=startMission;startMission=function(){const r=_sm4.apply(this,arguments);P.gren=0;P.rkt=0;SUP.rcd=0;grenHud();rktHud();try{supPlace();if(SUP.crates.length&&!G.tut)setTimeout(()=>{if(G.state==='play'||G.state==='count')banner(L6t(SUP_T.hint),L6t(SUP_T.hint2),2.4)},3200)}catch(e){console.warn(e)}return r}}
 {const _gt=grenThrow;grenThrow=function(){if(G.state==='play'&&!G.paused&&!(P.gren>0)){banner(L6t(SUP_T.noneG),'',1.2);return}return _gt.apply(this,arguments)}}
@@ -13347,7 +13347,7 @@ const AB9={g:{en:'GRENADE',el:'ΧΕΙΡΟΒΟΜΒΙΔΑ',de:'GRANATE',fr:'GRENAD
    if(t.id==='tGren')lpT=setTimeout(()=>{lpDone=true;try{gtCycle()}catch(_){}},420)},{capture:true,passive:false});
  addEventListener('pointerup',e=>{const t=e.target&&e.target.closest&&e.target.closest('#tGren,#tRkt');if(!t)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();clearTimeout(lpT);if(lpDone)return;
    const g=t.id==='tGren';const be=t.querySelector('b');const n=be?(parseInt(be.textContent,10)||0):(g?(P.gren||0):(P.rkt||0));let ty='';try{if(g){const k=gtPick();ty=k&&GT[k]?' · '+(GT[k].n||k).toString().toUpperCase():''}}catch(_){}
-   if(g){try{gc10Open()}catch(err){console.warn(err)}}else callout(L(AB9.rn)+': '+n,n?'':'warn')},{capture:true,passive:false});
+   if(g){try{gc10Open()}catch(err){console.warn(err)}}else{try{rc22Open()}catch(err){console.warn(err)}}},{capture:true,passive:false});
  window.__ab9={bg,br}}
 function ab9Sync(){const {bg,br}=window.__ab9||{};if(!bg)return;const show=(G.state==='play'||G.state==='count'||G.state==='paused')&&document.body.classList.contains('touch');const was=!bg.hidden;
   const cnt=(id,d)=>{const e=$(id+' b');const v=e?parseInt(e.textContent,10):NaN;return isNaN(v)?d:v};for(const [b,n,l] of [[bg,cnt('#tGren',P.gren||0),AB9.g],[br,cnt('#tRkt',P.rkt||0),AB9.r]]){b.hidden=!show;if(!show)continue;b.querySelector('b').textContent=n;b.classList.toggle('off',n<=0);const tl=b.querySelector('.tl');if(tl.dataset.l!==save.lang){tl.dataset.l=save.lang;tl.textContent=L(l)}}
@@ -14129,21 +14129,20 @@ const LS20={ids:['rpg7','at4','cg'],n:0,cur:-1};
 /* v321: TRAINING – the ROCKET step now shows the launcher function: three drones, three rockets, and each rocket is fired
    from a different launcher (RPG-7 → AT4 → CARL GUSTAF). The launchers are loaded at the start of training, and if one is
    still loading when ROCKET is pressed the training waits for it, so the player always sees the launcher in the hands. */
-STR.tuRkx=["Tap ROCKET: the launcher comes up in your hands and fires its rocket at the drone. Each shot uses another launcher – RPG-7, AT4, CARL GUSTAF. Destroy all 3 drones.",
- "Tippe auf RAKETE: Der Werfer kommt in deine Hände und feuert seine Rakete auf die Drohne. Jeder Schuss nutzt einen anderen Werfer – RPG-7, AT4, CARL GUSTAF. Zerstöre alle 3 Drohnen.",
- "Πάτα ΡΟΥΚΕΤΑ: ο εκτοξευτής έρχεται στα χέρια σου και ρίχνει τη ρουκέτα του στο drone. Κάθε βολή είναι με άλλον εκτοξευτή – RPG-7, AT4, CARL GUSTAF. Κατέστρεψε και τα 3 drones.",
- "Touche ROQUETTE : le lance-roquettes arrive dans tes mains et tire sa roquette sur le drone. Chaque tir utilise un autre lanceur – RPG-7, AT4, CARL GUSTAF. Détruis les 3 drones.",
- "Toca COHETE: el lanzador llega a tus manos y dispara su cohete al dron. Cada disparo usa otro lanzador – RPG-7, AT4, CARL GUSTAF. Destruye los 3 drones.",
- "点击火箭：发射器出现在你手中并向无人机发射火箭。每次射击使用不同的发射器——RPG-7、AT4、卡尔·古斯塔夫。摧毁全部3架无人机。"];
+STR.tuRkx=["Tap ROCKET: the launcher comes up in your hands and fires its rocket at the drone. Each shot uses another launcher – RPG-7, CARL GUSTAF, AT4. Destroy all 3 drones.",
+ "Tippe auf RAKETE: Der Werfer kommt in deine Hände und feuert seine Rakete auf die Drohne. Jeder Schuss nutzt einen anderen Werfer – RPG-7, CARL GUSTAF, AT4. Zerstöre alle 3 Drohnen.",
+ "Πάτα ΡΟΥΚΕΤΑ: ο εκτοξευτής έρχεται στα χέρια σου και ρίχνει τη ρουκέτα του στο drone. Κάθε βολή είναι με άλλον εκτοξευτή – RPG-7, CARL GUSTAF, AT4. Κατέστρεψε και τα 3 drones.",
+ "Touche ROQUETTE : le lance-roquettes arrive dans tes mains et tire sa roquette sur le drone. Chaque tir utilise un autre lanceur – RPG-7, CARL GUSTAF, AT4. Détruis les 3 drones.",
+ "Toca COHETE: el lanzador llega a tus manos y dispara su cohete al dron. Cada disparo usa otro lanzador – RPG-7, CARL GUSTAF, AT4. Destruye los 3 drones.",
+ "点击火箭：发射器出现在你手中并向无人机发射火箭。每次射击使用不同的发射器——RPG-7、卡尔·古斯塔夫、AT4。摧毁全部3架无人机。"];
 function ls21Load(){try{LS20.ids.forEach(id=>{const i=WEAPONS.findIndex(w=>w.id===id);if(i>=0&&WEAPONS[i].rw&&!(WM[i]&&WM[i].ok))rwLoad(i)})}catch(_){}}
 {const _st=startTutorial;startTutorial=function(){const r=_st.apply(this,arguments);setTimeout(ls21Load,1500);return r}}
 {const _ts=tutStep;tutStep=function(n){const r=_ts.apply(this,arguments);const s=tuCur();if(s&&s.id==='rkt'){const u=G.tut.tu;LS20.n=0;
    try{if(u.e&&!u.e.dead)killEnemy(u.e,false)}catch(_){}try{if(u.e&&u.e.group)u.e.group.visible=false}catch(_){}
-   u.es=[tu19Drone(13,2.2,-7.5),tu19Drone(16,2.8,0),tu19Drone(13,2.2,7.5)];u.e=null;u.nb=0;P.rkt=3;SUP.rcd=0;try{rktHud()}catch(_){}ls21Load()}return r}}
+   u.es=[tu19Drone(13,2.2,-7.5),tu19Drone(16,2.8,0),tu19Drone(13,2.2,7.5)];u.e=null;u.nb=0;P.rkt=3;P.rki={rpg7:1,at4:1,cg:1};P.rsel="rpg7";SUP.rcd=0;try{rktHud()}catch(_){}ls21Load()}return r}}
 /* in training the rocket waits for the next launcher model instead of firing without it */
-{const _rf=rktFire;rktFire=function(){const s=tuCur();if(s&&s.id==='rkt'&&!LS.on&&P.rkt>0){const want=WEAPONS.findIndex(w=>w.id===LS20.ids[LS20.n%3]);
-   if(want>=0&&!(WM[want]&&WM[want].ok)){ls21Load();const ok=LS20.ids.map(id=>WEAPONS.findIndex(w=>w.id===id)).filter(i=>i>=0&&WM[i]&&WM[i].ok);
-     if(!ok.length){try{banner('…','',.6)}catch(_){}return}}}return _rf.apply(this,arguments)}}
+{const _rf=rktFire;rktFire=function(){const s=tuCur();if(s&&s.id==='rkt'&&!LS.on&&P.rkt>0){const want=rk22Idx(rk22Pick());
+   if(want>=0&&!(WM[want]&&WM[want].ok)){ls21Load();try{banner('…','',.6)}catch(_){}return}}return _rf.apply(this,arguments)}}
 /* the step counts rocket hits; it ends after all three drones are down */
 {const _rb=rktBoom;rktBoom=function(){const s=tuCur();const u=s&&s.id==='rkt'?G.tut.tu:null;const r=_rb.apply(this,arguments);
    if(u&&u.es){u.nb=(u.nb||0)+1;u.boom=0;const alive=u.es.filter(e=>!e.dead).length;
@@ -14153,6 +14152,102 @@ function ls21Load(){try{LS20.ids.forEach(id=>{const i=WEAPONS.findIndex(w=>w.id=
      // keep enough rockets for the drones still flying
      const need=u.es.length-k;if(!LS.on&&SUP.rk.length===0&&(P.rkt||0)<1&&need>0){P.rkt=1;try{rktHud()}catch(_){}}}
    const r=_ut.apply(this,arguments);if(u&&u.es&&!u.boom){G.tut.prog=Math.min(.99,(u.es.filter(e=>e.dead).length)/3)}return r}}
+
+/* ================= v323: ROCKET TYPES + ROCKETS card. Three real rockets, each with its own range, speed and impact:
+   CARL GUSTAF (FFV 751), RPG-7 (PG-7VL), AT4 (84 mm HEAT). Supply rockets come as a random type (stronger = rarer).
+   Tap the rocket icon (top right) to open the card: ranking, ratings, real data, what you carry and collected.
+   Tap a rocket you carry to select it – the ROCKET button fires that one, from its own launcher. ================= */
+const RK22={ORD:['cg','rpg7','at4'],T:{
+ cg:{w:'cg',n:'CARL GUSTAF M4',h:'FFV 751 HEAT',col:'#7fd0ff',rng:95,spd:36,dmg:1250,rad:6.5,rar:20,sc:9.4,cal:'84 mm',pen:500,eff:700,vel:255,re:1,
+  c:{en:'Recoilless rifle · Sweden',el:'Άνευ ανακρούσεως όπλο · Σουηδία',de:'Rückstoßfreie Waffe · Schweden',fr:'Canon sans recul · Suède',es:'Cañón sin retroceso · Suecia',zh:'无后坐力炮 · 瑞典'},
+  d:{en:'Tandem warhead that defeats armour even behind reactive plates. Longest range and the biggest blast – the rarest rocket in the crates.',el:'Διπλή (tandem) κεφαλή που διαπερνά θωράκιση ακόμα και πίσω από αντιδραστικές πλάκες. Τη μεγαλύτερη εμβέλεια και τη μεγαλύτερη έκρηξη – η πιο σπάνια ρουκέτα στα κιβώτια.',de:'Tandem-Gefechtskopf, der Panzerung selbst hinter Reaktivplatten durchschlägt. Größte Reichweite und größte Explosion – die seltenste Rakete in den Kisten.',fr:'Charge tandem qui perce le blindage même derrière des briques réactives. Plus longue portée et plus grosse explosion – la roquette la plus rare des caisses.',es:'Cabeza en tándem que perfora el blindaje incluso tras placas reactivas. Mayor alcance y mayor explosión – el cohete más raro de las cajas.',zh:'串联战斗部，即使有反应装甲也能击穿。射程最远、爆炸最大——补给箱中最稀有的火箭。'}},
+ rpg7:{w:'rpg7',n:'RPG-7',h:'PG-7VL',col:'#ff9a3c',rng:50,spd:33,dmg:1050,rad:5.5,rar:35,sc:8.1,cal:'93 mm',pen:500,eff:200,vel:300,re:1,
+  c:{en:'Rocket-propelled grenade · USSR',el:'Αντιαρματικός εκτοξευτής · ΕΣΣΔ',de:'Panzerbüchse · UdSSR',fr:'Lance-roquettes · URSS',es:'Lanzagranadas · URSS',zh:'火箭推进榴弹 · 苏联'},
+  d:{en:'Heavy 93 mm HEAT warhead with a strong punch, but the rocket drifts at distance – short range. Get close and it tears machines apart.',el:'Βαριά κεφαλή HEAT 93 mm με μεγάλη δύναμη κρούσης, αλλά η ρουκέτα παρεκκλίνει σε απόσταση – μικρή εμβέλεια. Πλησίασε και διαλύει τις μηχανές.',de:'Schwerer 93-mm-HEAT-Gefechtskopf mit großer Wucht, aber die Rakete driftet auf Distanz – kurze Reichweite. Aus der Nähe zerreißt sie Maschinen.',fr:'Lourde charge HEAT de 93 mm très puissante, mais la roquette dérive à distance – courte portée. De près, elle déchire les machines.',es:'Pesada cabeza HEAT de 93 mm con mucho impacto, pero el cohete se desvía a distancia – poco alcance. De cerca destroza las máquinas.',zh:'93毫米重型破甲战斗部威力大，但远距离会漂移——射程短。靠近使用可撕裂机器。'}},
+ at4:{w:'at4',n:'AT4',h:'84 mm HEAT',col:'#c9e27a',rng:70,spd:40,dmg:850,rad:4.8,rar:45,sc:7.4,cal:'84 mm',pen:420,eff:300,vel:285,re:0,
+  c:{en:'Single-use launcher · Sweden',el:'Εκτοξευτής μίας χρήσης · Σουηδία',de:'Einweg-Waffe · Schweden',fr:'Lanceur à usage unique · Suède',es:'Lanzador desechable · Suecia',zh:'一次性发射器 · 瑞典'},
+  d:{en:'Fast, flat and accurate – the quickest rocket and a good range, but a smaller warhead and blast. The most common rocket in the crates.',el:'Γρήγορη, επίπεδη και ακριβής τροχιά – η πιο γρήγορη ρουκέτα με καλή εμβέλεια, αλλά μικρότερη κεφαλή και έκρηξη. Η πιο συχνή ρουκέτα στα κιβώτια.',de:'Schnell, flach und präzise – die schnellste Rakete mit guter Reichweite, aber kleinerem Gefechtskopf und Explosion. Die häufigste Rakete in den Kisten.',fr:'Rapide, tendue et précise – la roquette la plus rapide, bonne portée, mais charge et explosion plus petites. La plus courante des caisses.',es:'Rápido, tenso y preciso – el cohete más veloz y buen alcance, pero cabeza y explosión menores. El más común en las cajas.',zh:'快速、平直、精准——最快的火箭，射程不错，但战斗部和爆炸较小。补给箱中最常见。'}}},
+ L:{t:{en:'ROCKETS',el:'ΡΟΥΚΕΤΕΣ',de:'RAKETEN',fr:'ROQUETTES',es:'COHETES',zh:'火箭'},
+  s:{en:'Ranking of every rocket – range, impact and the ones you have received',el:'Κατάταξη όλων των ρουκετών – εμβέλεια, κρούση και όσες έχεις λάβει',de:'Rangliste aller Raketen – Reichweite, Wucht und die, die du erhalten hast',fr:'Classement de toutes les roquettes – portée, impact et celles reçues',es:'Clasificación de todos los cohetes – alcance, impacto y los que has recibido',zh:'所有火箭排名——射程、威力以及你已获得的火箭'},
+  rng:{en:'RANGE',el:'ΕΜΒΕΛΕΙΑ',de:'REICHWEITE',fr:'PORTÉE',es:'ALCANCE',zh:'射程'},imp:{en:'IMPACT',el:'ΚΡΟΥΣΗ',de:'WUCHT',fr:'IMPACT',es:'IMPACTO',zh:'冲击'},
+  rad:{en:'BLAST',el:'ΑΚΤΙΝΑ',de:'RADIUS',fr:'RAYON',es:'RADIO',zh:'爆炸半径'},spd:{en:'SPEED',el:'ΤΑΧΥΤΗΤΑ',de:'TEMPO',fr:'VITESSE',es:'VELOCIDAD',zh:'速度'},
+  pen:{en:'ARMOUR',el:'ΔΙΑΤΡΗΣΗ',de:'DURCHSCHLAG',fr:'PÉNÉTRATION',es:'PERFORACIÓN',zh:'穿甲'},
+  cal:{en:'CALIBRE',el:'ΔΙΑΜΕΤΡΗΜΑ',de:'KALIBER',fr:'CALIBRE',es:'CALIBRE',zh:'口径'},eff:{en:'REAL RANGE',el:'ΠΡΑΓΜ. ΕΜΒΕΛΕΙΑ',de:'REAL-REICHW.',fr:'PORTÉE RÉELLE',es:'ALCANCE REAL',zh:'实际射程'},
+  rar:{en:'IN CRATES',el:'ΣΤΑ ΚΙΒΩΤΙΑ',de:'IN KISTEN',fr:'EN CAISSES',es:'EN CAJAS',zh:'补给箱概率'},
+  rate:{en:'RATING',el:'ΑΞΙΟΛΟΓΗΣΗ',de:'WERTUNG',fr:'NOTE',es:'NOTA',zh:'评分'},
+  hand:{en:'IN HAND',el:'ΣΤΟ ΧΕΡΙ',de:'DABEI',fr:'EN MAIN',es:'EN MANO',zh:'携带'},got:{en:'RECEIVED',el:'ΕΛΑΒΕΣ',de:'ERHALTEN',fr:'REÇUES',es:'RECIBIDOS',zh:'已获得'},
+  sel:{en:'SELECTED',el:'ΕΠΙΛΕΓΜΕΝΗ',de:'GEWÄHLT',fr:'CHOISIE',es:'ELEGIDO',zh:'已选择'},arm:{en:'TAP TO SELECT',el:'ΠΑΤΑ ΓΙΑ ΕΠΙΛΟΓΗ',de:'TIPPEN ZUM WÄHLEN',fr:'TOUCHE POUR CHOISIR',es:'TOCA PARA ELEGIR',zh:'点按选择'},
+  nf:{en:'NOT RECEIVED YET',el:'ΔΕΝ ΤΗΝ ΕΧΕΙΣ ΛΑΒΕΙ ΑΚΟΜΑ',de:'NOCH NICHT ERHALTEN',fr:'PAS ENCORE REÇUE',es:'AÚN NO RECIBIDO',zh:'尚未获得'},
+  one:{en:'SINGLE USE',el:'ΜΙΑΣ ΧΡΗΣΗΣ',de:'EINWEG',fr:'USAGE UNIQUE',es:'DESECHABLE',zh:'一次性'},rel:{en:'RELOADABLE',el:'ΕΠΑΝΑΓΕΜΙΖΕΤΑΙ',de:'NACHLADBAR',fr:'RECHARGEABLE',es:'RECARGABLE',zh:'可重装'},
+  sum:{en:'{a} of {b} types received',el:'{a} από {b} τύπους έλαβες',de:'{a} von {b} Typen erhalten',fr:'{a} types sur {b} reçus',es:'{a} de {b} tipos recibidos',zh:'已获得 {a}/{b} 种'},
+  rl:{en:'In game: range {r} m · blast {b} m · damage {d}',el:'Στο παιχνίδι: εμβέλεια {r} m · ακτίνα {b} m · ζημιά {d}',de:'Im Spiel: Reichweite {r} m · Radius {b} m · Schaden {d}',fr:'En jeu : portée {r} m · rayon {b} m · dégâts {d}',es:'En el juego: alcance {r} m · radio {b} m · daño {d}',zh:'游戏中：射程 {r} 米 · 爆炸半径 {b} 米 · 伤害 {d}'},
+  plus:{en:'+1 ROCKET',el:'+1 ΡΟΥΚΕΤΑ',de:'+1 RAKETE',fr:'+1 ROQUETTE',es:'+1 COHETE',zh:'+1 火箭'}}};
+function rk22Idx(ty){const T=RK22.T[ty];return T?WEAPONS.findIndex(w=>w.id===T.w):-1}
+function rk22Roll(){let x=Math.random()*100;for(const k of ['at4','rpg7','cg']){x-=RK22.T[k].rar;if(x<0)return k}return 'at4'}
+function rk22Sum(){const q=P.rki||{};return RK22.ORD.reduce((a,k)=>a+(q[k]||0),0)}
+function rk22Pick(){const q=P.rki||{};if(P.rsel&&q[P.rsel]>0)return P.rsel;for(const k of RK22.ORD)if(q[k]>0){P.rsel=k;return k}return P.rsel||'rpg7'}
+/* the inventory follows the rocket count from every source (crates, rewards, bonuses, training): new rockets get a random type */
+function rk22Sync(quiet){P.rki=P.rki||{};const tgt=Math.max(0,P.rkt||0);let s=rk22Sum();const add=[];
+  while(s<tgt){const k=rk22Roll();P.rki[k]=(P.rki[k]||0)+1;s++;add.push(k);if(!G.tut){save.rk22=save.rk22||{};save.rk22[k]=(save.rk22[k]||0)+1}}
+  while(s>tgt){const k=(P.rsel&&P.rki[P.rsel]>0)?P.rsel:RK22.ORD.slice().reverse().find(x=>P.rki[x]>0);if(!k)break;P.rki[k]--;s--}
+  if(add.length){if(!G.tut){try{persist()}catch(_){}}if(!quiet&&G.state==='play'&&!G.tut){try{callout(L(RK22.L.plus)+' · '+add.map(k=>RK22.T[k].n).join(' · '),'')}catch(_){}}}
+  if(!(P.rsel&&P.rki[P.rsel]>0)){const k=RK22.ORD.find(x=>P.rki[x]>0);if(k)P.rsel=k}}
+setInterval(()=>{try{rk22Sync()}catch(_){}},100);
+{const _sm=startMission;startMission=function(){P.rki={};const r=_sm.apply(this,arguments);try{rk22Sync(true)}catch(_){}return r}}
+/* the ROCKET button uses the launcher of the selected rocket */
+{lsIdx=function(){if(LS.on&&LS20.cur>=0)return LS20.cur;try{rk22Sync(true)}catch(_){}const i=rk22Idx(rk22Pick());if(i>=0)return i;return WEAPONS.findIndex(w=>w.id==='rpg7')}}
+/* every launched rocket carries its type: own speed and maximum range (beyond it the rocket bursts in the air) */
+{const A=SUP.rk,_p=A.push;A.push=function(...rs){for(const r of rs){try{if(r&&!r.ty){rk22Sync(true);const ty=RK22.ORD.find(k=>RK22.T[k].w===(W&&W.id))||rk22Pick();const T=RK22.T[ty];r.ty=ty;if(r.v&&r.v.lengthSq()>0)r.v.setLength(T.spd);r.p0=r.m.position.clone();r.rng=T.rng}}catch(_){}}return _p.apply(this,rs)}}
+{(function rk22Tick(){requestAnimationFrame(rk22Tick);try{for(const r of SUP.rk){if(r.p0&&r.rng&&r.life>0&&r.m.position.distanceTo(r.p0)>r.rng)r.life=0}}catch(_){}})()}
+/* card */
+{const src=[...document.querySelectorAll('style')].find(s=>s.textContent.includes('#gc10{'));const st=document.createElement('style');
+ st.textContent=(src?src.textContent.split('#gc10').join('#rc22'):'')+`
+#rc22{background:radial-gradient(80% 90% at 20% 0%,rgba(255,154,60,.12),transparent 60%),radial-gradient(70% 80% at 100% 100%,rgba(127,208,255,.08),transparent 60%),rgba(4,6,9,.95)}
+#rc22 .gh svg{color:#ff9a3c;filter:drop-shadow(0 0 8px rgba(255,154,60,.6))}#rc22 .gh .gsum{color:#ff9a3c}
+#rc22 .gl{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+#rc22 .grk{position:absolute;left:6px;bottom:6px;font:400 22px/1 var(--f-logo);color:#fff;text-shadow:0 0 10px var(--ac)}
+#rc22 .gtag{left:auto;right:6px;top:auto;bottom:6px}
+#rc22 .grt{display:flex;align-items:center;gap:8px;font:700 10px var(--f-num);letter-spacing:.12em;color:#9fb0c2}#rc22 .grt b{font:400 18px/1 var(--f-logo);color:var(--ac)}#rc22 .grt i{font-style:normal;color:var(--ac);letter-spacing:.05em;font-size:12px}
+#rc22 .gr{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font:700 9px var(--f-num);letter-spacing:.1em;color:#9fb0c2}#rc22 .gr b{color:#e9eef5;font-weight:700}
+#rc22 .gi:not(.own) .gs,#rc22 .gi:not(.own) .gd{opacity:1}#rc22 .gi:not(.own) .gim img{filter:grayscale(1) brightness(.45)}#rc22 .gi:not(.own) .gim::after{content:none}
+#rc22 .gim{height:104px}`;document.head.appendChild(st)}
+const RC22S={open:false,paused:false,th:{},busy:false};
+function rc22Thumbs(done){if(RC22S.busy||!v3Init())return;RC22S.busy=true;const ids=RK22.ORD.map(rk22Idx).filter(i=>i>=0);
+  ids.forEach(i=>{if(WEAPONS[i].rw&&!(WM[i]&&WM[i].ok))try{rwLoad(i)}catch(_){}});
+  let n=0;const go=()=>{if(ids.some(i=>!(WM[i]&&WM[i].ok))&&n++<60){setTimeout(go,200);return}if(V3.open){RC22S.busy=false;return}
+    const r=V3.r,cv=r.domElement;const W0=cv.width,H0=cv.height,pr=r.getPixelRatio();r.setPixelRatio(1);r.setSize(460,240,false);V3.cam.aspect=460/240;V3.cam.updateProjectionMatrix();
+    for(const k of RK22.ORD){const i=rk22Idx(k);if(i<0||!(WM[i]&&WM[i].ok)||RC22S.th[k])continue;try{const m=v3Build({k:'w',i});m.rotation.set(.1,-.35,.04);V3.ground.position.y=m.userData.floor;V3.ring.position.y=m.userData.floor+.002;
+      const acc=RK22.T[k].col;V3.rim.color.set(acc);V3.ring.material.color.set(acc);V3.scene.add(m);
+      const bb=new THREE.Box3().setFromObject(m),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());const D=Math.max(sz.y*1.6,sz.x*.62,sz.z*.62)/Math.tan(V3.cam.fov*Math.PI/360)*.62+.2;
+      V3.cam.position.set(c.x,c.y+Math.sin(.2)*D,c.z+Math.cos(.2)*D);V3.cam.lookAt(c);r.render(V3.scene,V3.cam);RC22S.th[k]=cv.toDataURL('image/png');V3.scene.remove(m)}catch(e){console.warn('rc22 th',k,e)}}
+    try{r.setPixelRatio(pr);r.setSize(W0/pr,H0/pr,false)}catch(_){}RC22S.busy=false;done&&done()};go()}
+function rc22Render(){const el=$('#rc22');if(!el)return;const T=RK22.L,q=P.rki||{},A=save.rk22||{};const cur=rk22Pick();let found=0;
+  const bar=(lb,v,mx,tx)=>`<span>${lb}</span><u><i style="width:${Math.max(6,Math.min(100,Math.round(v/mx*100)))}%"></i></u><em>${tx}</em>`;
+  const html=RK22.ORD.map((k,ix)=>{const R=RK22.T[k],own=(A[k]||0)>0||(q[k]||0)>0,has=(q[k]||0)>0;if(own)found++;const img=RC22S.th[k]||'';const st='★'.repeat(Math.round(R.sc/2))+'☆'.repeat(5-Math.round(R.sc/2));
+    return `<button type="button" class="gi${own?' own':''}${has&&k===cur?' sel':''}" data-k="${k}" style="--ac:${R.col}">
+     <div class="gim">${img?`<img src="${img}" alt="">`:''}<span class="grk">#${ix+1}</span>${own?`<span class="g3d" data-v="1">3D</span>`:''}${has&&k===cur?`<span class="gtag">${L(T.sel)}</span>`:''}</div>
+     <div class="gb"><div class="gn"><b>${R.n}</b><i>${R.h}</i></div><div class="gc">${L(R.c)}</div>
+      <div class="grt">${L(T.rate)} <b>${R.sc.toFixed(1)}</b><i>${st}</i></div>
+      <div class="gs">${bar(L(T.rng),R.rng,100,R.rng+' m')}${bar(L(T.imp),R.dmg,1300,R.dmg)}${bar(L(T.rad),R.rad,7,R.rad+' m')}${bar(L(T.pen),R.pen,600,(R.pen>=500&&k==='cg'?'>':'~')+R.pen+' mm')}${bar(L(T.spd),R.spd,42,R.vel+' m/s')}</div>
+      <div class="gr"><span>${L(T.cal)} <b>${R.cal}</b></span><span>${L(T.eff)} <b>${R.eff} m</b></span><span>${L(T.rar)} <b>${R.rar}%</b></span><span><b>${L(R.re?T.rel:T.one)}</b></span></div>
+      ${own?`<div class="gk"><span class="h">${L(T.hand)} <b>${q[k]||0}</b></span><span>${L(T.got)} <b>${A[k]||0}</b></span>${has&&k!==cur?`<span>${L(T.arm)}</span>`:''}</div>`:`<div class="gnf">${L(T.nf)}</div>`}
+      <div class="gd">${L(R.d)}</div></div></button>`}).join('');
+  el.querySelector('.gl').innerHTML=html;el.querySelector('.gsum').textContent=L(T.sum).replace('{a}',found).replace('{b}',RK22.ORD.length)}
+function rc22Open(){let el=$('#rc22');if(!el){el=document.createElement('div');el.id='rc22';el.hidden=true;
+    el.innerHTML=`<div class="gh"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26l4-4M9 27l2.5-2.5M5 23l2.5-2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.5 21.5l9-9c2.6-2.6 5.6-4.2 8-4.5-.3 2.4-1.9 5.4-4.5 8l-9 9-3.5-3.5z" fill="currentColor"/><path d="M12 17l-3 .5-2 3 3.5.2M15 20l-.5 3-3 2-.2-3.5" fill="currentColor" opacity=".7"/></svg><div><h2></h2><p></p></div><span class="gsum"></span><button type="button" class="gx" aria-label="close">✕</button></div><div class="gl"></div>`;
+    document.body.appendChild(el);
+    el.querySelector('.gx').addEventListener('click',e=>{e.stopPropagation();rc22Close()});
+    el.querySelector('.gl').addEventListener('click',e=>{const b=e.target.closest('.gi');if(!b)return;e.stopPropagation();const k=b.dataset.k;
+      if(e.target.closest('.g3d')){const own=RK22.ORD.filter(x=>((save.rk22||{})[x]||0)>0||((P.rki||{})[x]||0)>0);const list=own.map(x=>({k:'w',i:rk22Idx(x)})).filter(o=>o.i>=0);const i=Math.max(0,own.indexOf(k));
+        try{const v=$('#v3d');if(v)v.style.zIndex='80';v3Open(list,i)}catch(_){}return}
+      if(((P.rki||{})[k]||0)>0){P.rsel=k;try{SFX.ui()}catch(_){}try{vibrate(12)}catch(_){}rc22Render()}});
+    ['pointerdown','pointerup','touchstart'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}))}
+  el.querySelector('h2').textContent=L(RK22.L.t);el.querySelector('p').textContent=L(RK22.L.s);
+  if(G.state==='play'||G.state==='count'){try{pauseGame();showScreen(null)}catch(_){}RC22S.paused=G.state==='paused'}else RC22S.paused=false;
+  try{rk22Sync(true)}catch(_){}RC22S.open=true;rc22Render();el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));
+  rc22Thumbs(()=>{if(RC22S.open)rc22Render()})}
+function rc22Close(){const el=$('#rc22');if(!el)return;RC22S.open=false;el.classList.remove('on');setTimeout(()=>{el.hidden=true},180);try{const v=$('#v3d');if(v)v.style.zIndex=''}catch(_){}
+  if(RC22S.paused){RC22S.paused=false;try{if(G.state==='paused')resumeGame()}catch(_){}}}
 
 frame();
 })();
