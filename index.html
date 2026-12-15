@@ -13558,6 +13558,18 @@ function spr9Deny(){try{callout(L(SPR9.no),'warn')}catch(_){}try{vibrate(25)}cat
    if(bl&&P.sprint8){SPR8.set(false,true);try{callout(L(SPR9.off),'')}catch(_){}}
    if(bl!==was){was=bl;b.classList.toggle('lk9',bl)}const l=$('#tSprintL');if(l){const want=L(bl?SPR9.lk:SPR8.b);if(l.textContent!==want){l.textContent=want;l.dataset.l=save.lang}}}catch(_){}},100)}
 
+/* ================= v299: turning the phone – a short dark cross-fade covers the moment the browser re-draws the new orientation (no traces of the old picture), and the loading page is re-painted cleanly ================= */
+{const st=document.createElement('style');st.textContent=`#rot9{position:fixed;inset:-20vmax;z-index:2147483000;background:#05070b;opacity:0;pointer-events:none;transition:opacity .28s ease}#rot9.on{opacity:1;transition:none}`;document.head.appendChild(st);
+ const o=document.createElement('div');o.id='rot9';document.documentElement.appendChild(o);
+ let lastP=innerHeight>innerWidth,t=0;
+ const flip=()=>{const p=innerHeight>innerWidth;if(p===lastP)return;lastP=p;o.classList.add('on');clearTimeout(t);
+   // re-paint the loading page and the title layers from scratch in the new size
+   for(const id of ['ldr','title','rotateMsg']){const e=document.getElementById(id);if(e){const d=e.style.display;e.style.display='none';void e.offsetHeight;e.style.display=d}}
+   t=setTimeout(()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.remove('on')))},320)};
+ addEventListener('orientationchange',()=>{lastP=!lastP===undefined?lastP:lastP;o.classList.add('on');clearTimeout(t);t=setTimeout(()=>{lastP=innerHeight>innerWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.remove('on')))},420)});
+ addEventListener('resize',flip);try{visualViewport&&visualViewport.addEventListener('resize',flip)}catch(_){}
+ try{screen.orientation&&screen.orientation.addEventListener('change',()=>{o.classList.add('on');clearTimeout(t);t=setTimeout(()=>{lastP=innerHeight>innerWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.remove('on')))},420)})}catch(_){}}
+
 frame();
 })();
 
