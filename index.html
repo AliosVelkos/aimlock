@@ -14037,6 +14037,12 @@ function hv17Gren(){for(const g of GREN.list){if(!g.m||g.fuse==null||g.fuse<=0)c
     g.__hp.copy(p)}}
 (function hv17Loop(){requestAnimationFrame(hv17Loop);try{if(G.state==='play'&&GREN.list.length)hv17Gren();else for(const g of GREN.list)g.__hp=null}catch(e){if(!hv17Loop.w){hv17Loop.w=1;console.warn('hv17',e)}}})();
 
+/* ================= v318: TRAINING shows the player's weapon and hands again – the title-screen gun is switched off
+   before training starts (as a mission does), the selected weapon is equipped and the hands come back ================= */
+{const _stt=startTutorial;startTutorial=function(){try{if(MG_MENU.on)mgOff()}catch(_){}const r=_stt.apply(this,arguments);
+  try{equipWeapon(save.weapon!=null?save.weapon:WEAPONS.indexOf(W))}catch(_){}try{gunScene.visible=true;gun.visible=true;HANDS.visible=true}catch(_){}return r}}
+setInterval(()=>{try{if(G.tut&&G.state==='play'&&!CINE.on&&!PK.on&&!(typeof THR!=='undefined'&&THR.on)&&!MG_MENU.on){if(!gun.visible)gun.visible=true;if(!gunScene.visible)gunScene.visible=true;if(!HANDS.visible)HANDS.visible=true}}catch(_){}},400);
+
 frame();
 })();
 
