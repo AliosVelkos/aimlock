@@ -2508,8 +2508,8 @@ class Particles{
     g.setAttribute('palpha',new THREE.BufferAttribute(this.alpha,1).setUsage(THREE.DynamicDrawUsage));
     g.setDrawRange(0,0);
     this.mat=new THREE.ShaderMaterial({
-      uniforms:{uScale:{value:600},uNear:{value:0}},
-      vertexShader:'attribute vec3 pcolor;attribute float psize;attribute float palpha;uniform float uScale,uNear;varying vec3 vC;varying float vA;void main(){vC=pcolor;vA=palpha;vec4 mv=modelViewMatrix*vec4(position,1.);if(uNear>0.)vA*=smoothstep(uNear*.35,uNear,-mv.z);gl_PointSize=max(1.5,psize*uScale/-mv.z);gl_Position=projectionMatrix*mv;}',
+      uniforms:{uScale:{value:600},uNear:{value:0},uMaxPt:{value:4096}},
+      vertexShader:'attribute vec3 pcolor;attribute float psize;attribute float palpha;uniform float uScale,uNear,uMaxPt;varying vec3 vC;varying float vA;void main(){vC=pcolor;vA=palpha;vec4 mv=modelViewMatrix*vec4(position,1.);if(uNear>0.)vA*=smoothstep(uNear*.35,uNear,-mv.z);float ps=max(1.5,psize*uScale/-mv.z);vA*=1.-smoothstep(uMaxPt*.6,uMaxPt*.95,ps);gl_PointSize=min(ps,uMaxPt);gl_Position=projectionMatrix*mv;}',
       fragmentShader:'varying vec3 vC;varying float vA;void main(){vec2 c=gl_PointCoord-.5;float d=length(c)*2.;float a=1.-smoothstep(0.,1.,d);a*=a;gl_FragColor=vec4(vC,a*vA);}',
       transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
     });
@@ -13349,8 +13349,9 @@ const AB9={g:{en:'GRENADE',el:'ΧΕΙΡΟΒΟΜΒΙΔΑ',de:'GRANATE',fr:'GRENAD
    const g=t.id==='tGren';const be=t.querySelector('b');const n=be?(parseInt(be.textContent,10)||0):(g?(P.gren||0):(P.rkt||0));let ty='';try{if(g){const k=gtPick();ty=k&&GT[k]?' · '+(GT[k].n||k).toString().toUpperCase():''}}catch(_){}
    if(g){try{gc10Open()}catch(err){console.warn(err)}}else callout(L(AB9.rn)+': '+n,n?'':'warn')},{capture:true,passive:false});
  window.__ab9={bg,br}}
-function ab9Sync(){const {bg,br}=window.__ab9||{};if(!bg)return;const show=G.state==='play'&&document.body.classList.contains('touch');
+function ab9Sync(){const {bg,br}=window.__ab9||{};if(!bg)return;const show=(G.state==='play'||G.state==='count'||G.state==='paused')&&document.body.classList.contains('touch');const was=!bg.hidden;
   const cnt=(id,d)=>{const e=$(id+' b');const v=e?parseInt(e.textContent,10):NaN;return isNaN(v)?d:v};for(const [b,n,l] of [[bg,cnt('#tGren',P.gren||0),AB9.g],[br,cnt('#tRkt',P.rkt||0),AB9.r]]){b.hidden=!show;if(!show)continue;b.querySelector('b').textContent=n;b.classList.toggle('off',n<=0);const tl=b.querySelector('.tl');if(tl.dataset.l!==save.lang){tl.dataset.l=save.lang;tl.textContent=L(l)}}
+  if(show!==was){try{row8Layout()}catch(_){}}
   if(!show)return;
   // place: left of SCOPE, bottom level with SCOPE but always above the ammo counter; never on another control
   const ads=$('#tAds'),am=$('#ammo')||$('.ammo');if(!ads||!ads.getClientRects().length)return;const a=ads.getBoundingClientRect();const S=Math.round(Math.max(40,Math.min(56,innerHeight*.15)));
@@ -13358,7 +13359,7 @@ function ab9Sync(){const {bg,br}=window.__ab9||{};if(!bg)return;const show=G.sta
   let bottom=a.bottom;if(am&&am.getClientRects().length){const m=am.getBoundingClientRect();if(m.right>a.left-2*S-30)bottom=Math.min(bottom,m.top-6)}
   const gap=Math.round(S*.28),xR=a.left-gap-S,xG=xR-Math.max(16,Math.round(S*.36))-S,top=bottom-S;
   br.style.left=Math.round(xR)+'px';br.style.top=Math.round(top)+'px';bg.style.left=Math.round(xG)+'px';bg.style.top=Math.round(top)+'px'}
-setInterval(()=>{try{ab9Sync()}catch(_){}},250);
+setInterval(()=>{try{ab9Sync()}catch(_){}},100);
 addEventListener('resize',()=>setTimeout(()=>{try{ab9Sync()}catch(_){}},80));
 // make the sprint/crouch-style layout aware of the new buttons (they count as controls for every overlap check)
 
@@ -13499,7 +13500,7 @@ setInterval(()=>{try{const on=!!(G.bonus&&!G.bonus.over);document.body.classList
 {const st=document.createElement('style');st.textContent=`body.row8 #touch .ab9 .tl{top:auto!important;bottom:100%!important;margin:0 0 2px!important}
 body.row8 #tCrouch svg,body.row8 #tSprint svg{width:64%!important;height:64%!important}body.row8 #touch .ab9 svg{width:56%!important;height:56%!important}
 body.row8 #touch .ab9 b{transform:scale(.88);transform-origin:100% 0}`;document.head.appendChild(st)}
-function row8Layout(){const on=document.body.classList.contains('touch')&&G.state==='play';document.body.classList.toggle('row8',on);if(!on)return;
+function row8Layout(){const on=document.body.classList.contains('touch')&&(G.state==='play'||G.state==='count'||G.state==='paused');document.body.classList.toggle('row8',on);if(!on)return;
   const cr=$('#tCrouch'),sp=$('#tSprint'),{bg,br}=window.__ab9||{};if(!cr||!sp||!bg||!br)return;
   let jr=0;document.querySelectorAll('#joy, #joy *').forEach(x=>{if(x.getClientRects().length)jr=Math.max(jr,x.getBoundingClientRect().right)});
   let end=innerWidth*.56;for(const q of ['#ammo','#wName']){const e=$(q);if(e&&e.getClientRects().length&&e.style.visibility!=='hidden'){const r=e.getBoundingClientRect();if(r.bottom>innerHeight*.6)end=Math.min(end,r.left)}}
@@ -13716,23 +13717,23 @@ function cr12Tex(){if(CR12.tex)return CR12.tex;CR12.tex=[];
     const n=7+(R()*4|0);for(let i=0;i<n;i++){const a=i/n*6.283+(R()-.5)*.6;crack(C+Math.cos(a)*C*.26,C+Math.sin(a)*C*.26,a,C*(.22+R()*.4),5+R()*3,0)}
     // raised rim of thrown-up earth: irregular ring, lit on the far side, shadowed on the near side
     const rim=(r,w,col)=>{x.beginPath();for(let i=0;i<=72;i++){const a=i/72*6.283,rr=r*(.95+.05*Math.sin(a*2+v)+.04*Math.sin(a*5+v*2)+.06*(R()-.5));const px=C+Math.cos(a)*rr,py=C+Math.sin(a)*rr;i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.lineWidth=w;x.strokeStyle=col;x.stroke()};
-    rim(C*.3,C*.09,'rgba(72,64,54,.85)');rim(C*.3,C*.05,'rgba(98,88,74,.7)');
+    rim(C*.3,C*.1,'rgba(18,16,14,.9)');rim(C*.33,C*.08,'rgba(26,23,20,.6)');
     // crater pit: irregular bowl, darker on the near (lower) side, lit far wall
     x.save();x.beginPath();for(let i=0;i<=60;i++){const a=i/60*6.283,r=C*.27*(.95+.05*Math.sin(a*2+v)+.04*Math.sin(a*5+v*2)+.05*(R()-.5));const px=C+Math.cos(a)*r,py=C+Math.sin(a)*r;i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.clip();
-    g=x.createLinearGradient(C,C-C*.27,C,C+C*.27);g.addColorStop(0,'rgba(84,74,62,1)');g.addColorStop(.35,'rgba(36,31,26,1)');g.addColorStop(.75,'rgba(10,9,8,1)');g.addColorStop(1,'rgba(4,4,3,1)');x.fillStyle=g;x.fillRect(0,0,S,S);
+    g=x.createLinearGradient(C,C-C*.27,C,C+C*.27);g.addColorStop(0,'rgba(46,40,34,1)');g.addColorStop(.3,'rgba(20,18,15,1)');g.addColorStop(.7,'rgba(5,5,4,1)');g.addColorStop(1,'rgba(2,2,2,1)');x.fillStyle=g;x.fillRect(0,0,S,S);
     for(let i=0;i<60;i++){const px=C+(R()-.5)*C*.5,py=C+(R()-.5)*C*.5,s=2+R()*6;const q=(26+R()*38)|0;x.fillStyle=`rgba(${q},${(q*.9)|0},${(q*.8)|0},.8)`;x.beginPath();x.ellipse(px,py,s,s*.6,R()*3,0,6.283);x.fill()}
     x.restore();
     // rubble on and around the rim: small grey-brown stones with a shadow
-    for(let i=0;i<70;i++){const a=R()*6.283,r=C*(.26+Math.pow(R(),1.6)*.4),px=C+Math.cos(a)*r,py=C+Math.sin(a)*r,s=1.5+R()*4.5*(1-r/C);const k=70+R()*55|0;
+    for(let i=0;i<70;i++){const a=R()*6.283,r=C*(.26+Math.pow(R(),1.6)*.4),px=C+Math.cos(a)*r,py=C+Math.sin(a)*r,s=1.5+R()*4.5*(1-r/C);const k=26+R()*30|0;
       x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(px+1.2,py+1.8,s,s*.55,0,0,6.283);x.fill();x.fillStyle=`rgba(${k},${(k*.92)|0},${(k*.82)|0},.95)`;x.beginPath();x.ellipse(px,py,s,s*(.55+R()*.4),R()*3,0,6.283);x.fill()}
     const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;CR12.tex.push(t)}
   return CR12.tex}
-function cr12Crater(p,size){try{const T=cr12Tex();const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:T[(Math.random()*T.length)|0],color:0xd8d4ce,transparent:true,depthWrite:false,fog:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
+function cr12Crater(p,size){try{const T=cr12Tex();const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:T[(Math.random()*T.length)|0],color:0xb8b4ae,transparent:true,depthWrite:false,fog:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
   m.rotation.x=-Math.PI/2;m.rotation.z=Math.random()*6.283;m.position.set(p.x,.05+CR12.craters.length*.001,p.z);m.renderOrder=2;scene.add(m);
   CR12.craters.push({m,t:0,life:40,fire:rand(4,7),x:p.x,z:p.z,s:size});
-  if(CR12.craters.length>14){const o=CR12.craters.shift();scene.remove(o.m);o.m.geometry.dispose();o.m.material.dispose()}
+  if(CR12.craters.length>14){const o=CR12.craters.shift();scene.remove(o.m);if(o.g3)scene.remove(o.g3);o.m.geometry.dispose();o.m.material.dispose()}
   // thrown-up dirt and dust ring
-  for(let i=0;i<18;i++){const a=i/18*6.283;SMK.spawn(p.x+Math.cos(a)*size*.18,.12,p.z+Math.sin(a)*size*.18,Math.cos(a)*rand(1.2,2.4),rand(.2,.7),Math.sin(a)*rand(1.2,2.4),.33,.29,.24,rand(.3,.55)*size*.4,rand(1.1,1.9),-.6,1.3,2.2)}
+  for(let i=0;i<14;i++){const a=i/14*6.283;SMK.spawn(p.x+Math.cos(a)*size*.18,.12,p.z+Math.sin(a)*size*.18,Math.cos(a)*rand(1.6,2.8),rand(.3,.9),Math.sin(a)*rand(1.6,2.8),.33,.29,.24,rand(.25,.45)*size*.4,rand(.8,1.3),-.7,1.4,2)}
   burst(_v1.set(p.x,.15,p.z),26,[.55,.45,.35],6,.05,.7,11)}catch(e){console.warn('crater',e)}}
 function cr12Impact(p,type,size,big){const c=new THREE.Vector3(p.x,Math.max(.25,p.y),p.z);CR12.skip=false;boom(c,type,big);cr12Crater(c,size);addShake(.35)}
 {const _bm=boom;boom=function(c,type,big){if(CR12.skip){// the shot-down moment: a short burst of sparks, a puff and a small flash – the big blast comes on impact
@@ -13762,7 +13763,7 @@ function cr12Update(dt){
   for(let i=CR12.craters.length-1;i>=0;i--){const c=CR12.craters[i];c.t+=dt;
     // the wreck keeps burning for a few seconds, then only smoulders
     if(c.t<c.fire){if(Math.random()<dt*24)FX.spawn(c.x+rand(-.3,.3)*c.s*.3,.15,c.z+rand(-.3,.3)*c.s*.3,rand(-.1,.1),rand(.6,1.4),rand(-.1,.1),3,1.2,.35,.14,.3,0,0,-.5)}
-    if(c.t<c.fire+6&&Math.random()<dt*7)SMK.spawn(c.x+rand(-.2,.2),.3,c.z+rand(-.2,.2),rand(-.15,.15),rand(.6,1.1),rand(-.15,.15),.13,.125,.12,rand(.3,.5),rand(2.4,3.6),-.15,1,3);
+    if(c.t<c.fire+6&&Math.random()<dt*5)SMK.spawn(c.x+rand(-.15,.15),.5,c.z+rand(-.15,.15),rand(-.1,.1),rand(1.3,2),rand(-.1,.1),.13,.125,.12,rand(.22,.36),rand(2,3),-.1,.8,3);
     if(c.t>c.life-4)c.m.material.opacity=Math.max(0,(c.life-c.t)/4);
     if(c.t>c.life){scene.remove(c.m);c.m.geometry.dispose();c.m.material.dispose();CR12.craters.splice(i,1)}}}
 {const _uf=updateFeel;updateFeel=function(dt){const r=_uf.apply(this,arguments);try{cr12Update(dt)}catch(e){}return r}}
@@ -13772,7 +13773,7 @@ function cr12Update(dt){
 const CR12S={geo:null,mat:null,list:[]};
 function cr12Stones(p,size){try{if(!CR12S.geo){CR12S.geo=[];for(let v=0;v<4;v++){const g=new THREE.IcosahedronGeometry(1,1),a=g.attributes.position,R=seeded(300+v);
       for(let i=0;i<a.count;i++){const f=.72+R()*.5;a.setXYZ(i,a.getX(i)*f*(1+v*.08),a.getY(i)*f*.7,a.getZ(i)*f)}g.computeVertexNormals();CR12S.geo.push(g)}
-    CR12S.mat=[new THREE.MeshStandardMaterial({color:0x2f2c29,roughness:1,metalness:0,envMapIntensity:.2}),new THREE.MeshStandardMaterial({color:0x1f1d1b,roughness:1,metalness:0,envMapIntensity:.2}),new THREE.MeshStandardMaterial({color:0x3a352f,roughness:1,metalness:0,envMapIntensity:.2})]}
+    CR12S.mat=[new THREE.MeshStandardMaterial({color:0x151311,roughness:1,metalness:0,envMapIntensity:.05}),new THREE.MeshStandardMaterial({color:0x0f0e0d,roughness:1,metalness:0,envMapIntensity:.05}),new THREE.MeshStandardMaterial({color:0x1d1a17,roughness:1,metalness:0,envMapIntensity:.05})]}
   const n=Math.round(14*size/2.6);
   for(let i=0;i<n;i++){const m=new THREE.Mesh(CR12S.geo[(Math.random()*4)|0],CR12S.mat[(Math.random()*3)|0]);const s=rand(.025,.08)*(size/2.6);m.scale.setScalar(s);m.castShadow=true;
     const a=Math.random()*6.283,sp=rand(2,6.5);m.position.set(p.x+Math.cos(a)*.3,.1,p.z+Math.sin(a)*.3);scene.add(m);
@@ -13801,6 +13802,45 @@ CR12.fall=[];
     if(Math.random()<dt*14)burst(_v1.set(g.position.x,g.position.y+rand(.5,1.4),g.position.z),6,[3,1.8,.7],4,.04,.3,6);
     if(k.t>=k.dur+.12){const p=g.position.clone();scene.remove(g);try{if(k.e.blob)scene.remove(k.e.blob);k.e.mats&&k.e.mats.forEach(m=>m.dispose())}catch(_){}
       CR12.fall.splice(i,1);cr12Impact(new THREE.Vector3(p.x+k.ax*.6,.5,p.z+k.az*.6),k.big?'sentinel':k.type,k.big?4.8:3.6,k.big)}}}}
+
+/* ================= v313: a real crater – raised, torn rim of earth and broken floor slabs around the burnt pit
+   (3D, lit by the scene), the smoke rises off it so the hole stays visible ================= */
+const CR13={rimMat:null,slabMat:null,rimGeo:[],slabGeo:[]};
+function cr13Init(){if(CR13.rimMat)return;
+  CR13.rimMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,envMapIntensity:.04,flatShading:true});
+  CR13.slabMat=new THREE.MeshStandardMaterial({color:0x17181b,roughness:.95,metalness:0,envMapIntensity:.06});
+  for(let v=0;v<3;v++){const R=seeded(500+v*31),AS=64,RS=12,pos=[],col=[],idx=[];
+    const ph=[R()*6.28,R()*6.28,R()*6.28,R()*6.28];const sm=i=>{const a=i/AS*Math.PI*2;return .5+.2*Math.sin(a*2+ph[0])+.14*Math.sin(a*3+ph[1])+.1*Math.sin(a*7+ph[2])+.07*Math.sin(a*13+ph[3])+.05*Math.sin(a*23+ph[0]*2)};
+    for(let j=0;j<=RS;j++){const r=.2+j/RS*.36;for(let i=0;i<AS;i++){const a=i/AS*Math.PI*2,n=sm(i),n2=sm(i*3+7);
+        const rr=r*(1+.05*(n-.5));const peak=.31+.025*(n2-.5);const w=.075+.025*n;
+        let h=Math.exp(-Math.pow((rr-peak)/w,2))*(.55+.9*n)+Math.max(0,(rr-peak))*-.15;h=Math.max(0,h)*.13;if(j===0||j===RS)h=0;
+        h+=(R()-.5)*.016*h/.13*(j>0&&j<RS?1:0);
+        pos.push(Math.cos(a)*rr,h,Math.sin(a)*rr);
+        // colour: scorched near the pit, dusty brown/grey earth on the rim, fading into the floor
+        const burn=Math.max(0,1-(rr-.2)/.16),dust=Math.min(1,h/.09);const k=.13+dust*.24+(R()-.5)*.05-burn*.1;
+        const gr=.75+.5*R();col.push(Math.max(.03,k*1.05*gr),Math.max(.03,k*.97*gr),Math.max(.03,k*.86*gr))}}
+    for(let j=0;j<RS;j++)for(let i=0;i<AS;i++){const a=j*AS+i,b=j*AS+(i+1)%AS,c=(j+1)*AS+i,d=(j+1)*AS+(i+1)%AS;idx.push(a,c,b,b,c,d)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();CR13.rimGeo.push(g);
+    // broken floor slab: irregular, thick, chipped
+    const sh=new THREE.Shape(),n=5+((R()*3)|0);for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(R()-.5)*.5,r=.5+R()*.5;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r*.75):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r*.75)}
+    const sg=new THREE.ExtrudeGeometry(sh,{depth:.18,bevelEnabled:true,bevelThickness:.03,bevelSize:.04,bevelSegments:1});sg.rotateX(-Math.PI/2);sg.computeVertexNormals();CR13.slabGeo.push(sg)}}
+function cr13Add(rec,p,size){try{cr13Init();const R=Math.random;const grp=new THREE.Group();grp.position.set(p.x,0,p.z);grp.rotation.y=R()*6.283;
+  const rim=new THREE.Mesh(CR13.rimGeo[(R()*3)|0],CR13.rimMat);rim.scale.set(size,size*(.8+R()*.5),size);rim.receiveShadow=true;rim.castShadow=true;grp.add(rim);
+  const n=3+((R()*3)|0);for(let i=0;i<n;i++){const s=new THREE.Mesh(CR13.slabGeo[(R()*3)|0],CR13.slabMat);const a=i/n*6.283+R()*.6,r=size*(.3+R()*.14);
+    const sc=size*(.04+R()*.05);s.scale.set(sc,sc*(.6+R()*.5),sc);s.position.set(Math.cos(a)*r,sc*.02,Math.sin(a)*r);
+    // lifted at the edge facing the pit, like floor plates the blast pushed up
+    s.rotation.set((R()-.5)*.3,-a+Math.PI/2+(R()-.5)*.6,0);s.rotateOnWorldAxis(new THREE.Vector3(Math.sin(a),0,-Math.cos(a)),-(.25+R()*.45));s.castShadow=true;s.receiveShadow=true;grp.add(s)}
+  try{if(!CR12S.geo)cr12Stones(new THREE.Vector3(0,-50,0),.1);for(let i=0;i<26;i++){const a=R()*6.283,r=size*(.24+Math.pow(R(),1.5)*.3),st=new THREE.Mesh(CR12S.geo[(R()*4)|0],CR12S.mat[(R()*3)|0]);const sc=size*(.008+R()*.022);st.scale.set(sc,sc*(.6+R()*.4),sc);st.position.set(Math.cos(a)*r,sc*.4+Math.max(0,.13*size*Math.exp(-Math.pow((r/size-.31)/.08,2)))*.9,Math.sin(a)*r);st.rotation.set(R()*3,R()*3,R()*3);st.castShadow=true;grp.add(st)}}catch(_){}
+  grp.scale.y=.01;scene.add(grp);rec.g3=grp}catch(e){console.warn('cr13',e)}}
+{const _cc=cr12Crater;cr12Crater=function(p,size){_cc(p,size);const rec=CR12.craters[CR12.craters.length-1];if(rec&&!rec.g3)cr13Add(rec,p,size)}}
+{const _cu=cr12Update;cr12Update=function(dt){
+  // tidy the 3D parts of craters that are about to be dropped
+  for(const c of CR12.craters){if(!c.g3)continue;c.g3.scale.y=Math.min(1,c.g3.scale.y+dt*14);if(c.t>c.life-4)c.g3.position.y=-Math.min(.6,(c.t-(c.life-4))*.15);if(c.t+dt>c.life){scene.remove(c.g3);c.g3=null}}
+  _cu(dt)}}
+{const _sm=startMission;startMission=function(){try{CR12.craters.forEach(c=>{if(c.g3)scene.remove(c.g3)})}catch(_){}return _sm.apply(this,arguments)}}
+// v313: tell the particle shaders the GPU's real maximum point size (phones are often 256–511 px)
+try{const gl=renderer.getContext();const r=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);const mx=Math.max(32,Math.min(4096,(r&&r[1])||256));[FX,SMK].forEach(p=>{if(p&&p.mat&&p.mat.uniforms.uMaxPt)p.mat.uniforms.uMaxPt.value=mx});window.__maxPt=mx}catch(_){}
+// crater rim: earth/rubble colour variation so it reads as torn ground, not a smooth ring
 
 frame();
 })();
