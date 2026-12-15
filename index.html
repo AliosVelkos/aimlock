@@ -14249,6 +14249,36 @@ function rc22Open(){let el=$('#rc22');if(!el){el=document.createElement('div');e
 function rc22Close(){const el=$('#rc22');if(!el)return;RC22S.open=false;el.classList.remove('on');setTimeout(()=>{el.hidden=true},180);try{const v=$('#v3d');if(v)v.style.zIndex=''}catch(_){}
   if(RC22S.paused){RC22S.paused=false;try{if(G.state==='paused')resumeGame()}catch(_){}}}
 
+/* ================= v324: the bottom row (CROUCH · SPRINT · GRENADE · ROCKET) never changes size during play.
+   Cause: the row was re-measured from the MOVE STICK while it was being dragged (the stick floats under the thumb), and from the
+   weapon name / ammo text (their width changes with every weapon and shot). Every crouch, sprint, grenade or rocket and the
+   3-second refresh re-ran that measurement, so the buttons grew and shrank. Now the row is measured from the stick's resting
+   place only, once per screen size, and the same sizes are re-applied every time. ================= */
+const R23={k:'',v:null};
+function r23Measure(){const cr=$('#tCrouch'),sp=$('#tSprint'),{bg,br}=window.__ab9||{};if(!cr||!sp||!bg||!br)return null;
+  const tc=$('#touch'),tr=tc.getBoundingClientRect(),k0=tr.width/(tc.offsetWidth||tr.width)||1;
+  // resting stick circle (offsets ignore the drag transform)
+  const jo=$('#joy');let jc=null;if(jo&&jo.offsetWidth){let ox=0,oy=0,e=jo;while(e&&e!==tc){ox+=e.offsetLeft;oy+=e.offsetTop;e=e.offsetParent}
+    if(e===tc)jc={x:tr.left+(ox+jo.offsetWidth/2)*k0,y:tr.top+(oy+jo.offsetHeight/2)*k0,r:jo.offsetWidth/2*k0}}
+  if(!jc)return null;const jr=jc.x+jc.r;
+  // right limit: the ammo block (measured once, with room for its widest text) and never past 56 % of the screen
+  let end=innerWidth*.56;const am=$('#ammo');if(am&&am.getClientRects().length){const r=am.getBoundingClientRect();if(r.bottom>innerHeight*.6)end=Math.min(end,r.right-Math.max(r.width,90*k0))}
+  end-=8;const S=Math.max(38,Math.min(50,Math.floor((end-(jr-30)-3*18)/4))),g=18,top=Math.round(innerHeight-14-S);
+  const clear=x=>{const need=jc.r+S/2+8,dy=(top+S/2)-jc.y;if(Math.abs(dy)>=need)return x;return Math.max(x,jc.x+Math.sqrt(need*need-dy*dy)-S/2)};
+  const xs=[];let x=Math.max(12,jr-30);for(let k=0;k<4;k++){x=clear(x);xs.push(x);x+=S+g}
+  const over=xs[3]+S-end;if(over>0){const g2=Math.max(8,g-Math.ceil(over/3));for(let k=1;k<4;k++)xs[k]=Math.max(clear(xs[k-1]+S+g2),xs[k-1]+S+8)}
+  const lx=v=>((v-tr.left)/k0).toFixed(1)+'px';return {L:xs.map(lx),T:((top-tr.top)/k0).toFixed(1)+'px',W:(S/k0).toFixed(1)+'px'}}
+row8Layout=function(){const on=document.body.classList.contains('touch')&&(G.state==='play'||G.state==='count'||G.state==='paused');document.body.classList.toggle('row8',on);if(!on)return;
+  const cr=$('#tCrouch'),sp=$('#tSprint'),{bg,br}=window.__ab9||{};if(!cr||!sp||!bg||!br)return;
+  const key=[innerWidth,innerHeight,(window.TS8&&TS8.s)||1,document.body.classList.contains('ts8')?1:0].join('|');
+  if(R23.k!==key||!R23.v){const v=r23Measure();if(!v)return;R23.v=v;R23.k=key}
+  const v=R23.v;[cr,sp,bg,br].forEach((b,k)=>{const set=(p,val)=>{if(b.style.getPropertyValue(p)!==val||b.style.getPropertyPriority(p)!=='important')b.style.setProperty(p,val,'important')};
+    set('left',v.L[k]);set('top',v.T);set('right','auto');set('bottom','auto');set('width',v.W);set('height',v.W);if((b===bg||b===br)&&b.style.getPropertyValue('--s9')!==v.W)b.style.setProperty('--s9',v.W)})};
+/* the older GRENADE / ROCKET sizing steps (v290/v291) no longer touch the size while the row layout is active, so --s9 is set once */
+{const _s=ab9Sync;ab9Sync=function(){_s.apply(this,arguments);try{if(document.body.classList.contains('row8'))row8Layout()}catch(_){}}}
+/* a rotation or a new screen size measures again (with the stick at rest) */
+addEventListener('resize',()=>{R23.k=''});addEventListener('orientationchange',()=>{R23.k=''});
+
 frame();
 })();
 
