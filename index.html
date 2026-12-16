@@ -9147,7 +9147,7 @@ function waUpdate(){
       const dir=f.sub(r).normalize(),T=new THREE.Vector3(0,0,-18),want=T.clone().sub(m).normalize();
       // rotate about the eye by the angle between where the barrel points and where it must point, measured from the eye
       const pa=m.clone().addScaledVector(dir,18).normalize(),pb=T.clone().normalize();qR.premultiply(new THREE.Quaternion().setFromUnitVectors(pa,pb))}
-    pH.applyQuaternion(qR);qH.premultiply(qR);if(st.mode==='idle'||!st.rigQ){st.rigQ=qH.clone();st.rigP=pH.clone()}}else if(st.rigQ){const k=clamp(1-P.reloading/W.reload,0,1),e=k<.15?k/.15:k>.85?(1-k)/.15:1,w=e*e*(3-2*e)*(d.rlBlend||1);pH.lerpVectors(st.rigP,pH,w);qH.copy(st.rigQ).slerp(_wq.copy(qH),w)}
+    pH.applyQuaternion(qR);qH.premultiply(qR);/* v339: pistols are held level (no sideways cant): turn the rig about the barrel line until the sights stand upright */if(d.pistol||(WEAPONS.find(w=>w.id===st.gid)||{rw:{}}).rw.pistol){try{const C2=new THREE.Matrix4().compose(pH,qH,_wS),nm=st.node.matrixWorld;const m=st.p.muz.clone().applyMatrix4(nm).applyMatrix4(C2),r=st.p.rear.clone().applyMatrix4(nm).applyMatrix4(C2),f=st.p.front.clone().applyMatrix4(nm).applyMatrix4(C2);const fw=f.sub(r).normalize(),up=st.upN.clone().transformDirection(nm).transformDirection(C2);up.addScaledVector(fw,-up.dot(fw)).normalize();const want=new THREE.Vector3(0,1,0).addScaledVector(fw,-fw.y).normalize();const ang=Math.acos(clamp(up.dot(want),-1,1)),sg=Math.sign(new THREE.Vector3().crossVectors(up,want).dot(fw))||1;if(ang>.002){const Q=new THREE.Quaternion().setFromAxisAngle(fw,ang*sg);pH.sub(m).applyQuaternion(Q).add(m);qH.premultiply(Q)}}catch(_){}}if(st.mode==='idle'||!st.rigQ){st.rigQ=qH.clone();st.rigP=pH.clone()}}else if(st.rigQ){const k=clamp(1-P.reloading/W.reload,0,1),e=k<.15?k/.15:k>.85?(1-k)/.15:1,w=e*e*(3-2*e)*(d.rlBlend||1);pH.lerpVectors(st.rigP,pH,w);qH.copy(st.rigQ).slerp(_wq.copy(qH),w)}
   let a=P.ads||0;if(st.mode==='reload')a=0;a=a*a*(3-2*a);
   if(a>0){
     const nm=st.node.matrixWorld,r=_wv.copy(st.p.rear).applyMatrix4(nm),f=_wv2.copy(st.p.front).applyMatrix4(nm);
@@ -14014,7 +14014,7 @@ function hv17Gren(){for(const g of GREN.list){if(!g.m||g.fuse==null||g.fuse<=0)c
 /* ================= v318: TRAINING shows the player's weapon and hands again – the title-screen gun is switched off
    before training starts (as a mission does), the selected weapon is equipped and the hands come back ================= */
 {const _stt=startTutorial;startTutorial=function(){try{if(MG_MENU.on)mgOff()}catch(_){}const r=_stt.apply(this,arguments);
-  try{equipWeapon(save.weapon!=null?save.weapon:WEAPONS.indexOf(W))}catch(_){}try{gunScene.visible=true;gun.visible=true;HANDS.visible=true}catch(_){}return r}}
+  try{gunScene.visible=true;gun.visible=true;HANDS.visible=true}catch(_){}return r}}
 setInterval(()=>{try{if(G.tut&&G.state==='play'&&!CINE.on&&!PK.on&&!(typeof THR!=='undefined'&&THR.on)&&!MG_MENU.on){if(!gun.visible)gun.visible=true;if(!gunScene.visible)gunScene.visible=true;if(!HANDS.visible)HANDS.visible=true}}catch(_){}},400);
 
 /* ================= v319: full TRAINING – after the basics the player learns SPRINT, CROUCH, a tour of six weapons
@@ -14047,9 +14047,8 @@ const tu19W=id=>WEAPONS.findIndex(w=>w.id===id);
 function tu19Equip(id){const i=tu19W(id);if(i<0)return;const go=n=>{// a training weapon is lent for the lesson only – never kept
   save.iap=save.iap||{};const key='w_'+id,had=save.iap[key];save.iap[key]=true;try{equipWeapon(i);G.inspT=0}catch(e){console.warn('tu19 eq',e)}finally{if(had)save.iap[key]=had;else delete save.iap[key];try{persist()}catch(_){}}if(W.id!==id&&n<12)setTimeout(()=>go(n+1),250)};go(0);try{const w=WEAPONS[i];banner(w.name,(Array.isArray(w.cls)?w.cls[LANGS.indexOf(save.lang)]:'')||'',1.4)}catch(_){}}
 function tu19Drone(d,alt,side){const p=tuAhead(d,side||0);return tuDroneAt(p.x,p.z,alt||2.1)}
-{const _st=startTutorial;startTutorial=function(){TU19.w0=save.weapon;const r=_st.apply(this,arguments);
-   try{TU19.ws.forEach(id=>{const i=tu19W(id);if(i>=0&&WEAPONS[i].rw&&!(WM[i]&&WM[i].ok))rwLoad(i)})}catch(_){}
-   try{RBT.list=rbtIdsFor(0);RBT.list.forEach(id=>rbtLoadOne(id))}catch(_){}
+{const _st=startTutorial;startTutorial=function(){TU19.w0=save.weapon;try{const mi=tu19W('m1911');if(mi>=0)save.weapon=mi}catch(_){}const r=_st.apply(this,arguments);
+   try{tu39Chain()}catch(_){}
    tu19Equip('m1911');return r}}
 function tu19Restore(){if(TU19.w0==null)return;const w0=TU19.w0;TU19.w0=null;save.weapon=w0;try{persist()}catch(_){}}
 {const _tf=tutFinish;tutFinish=function(){const r=_tf.apply(this,arguments);tu19Restore();return r}}
@@ -14832,6 +14831,16 @@ function ft37Start(first){const L=[...ft37Order(),'media/fight/q01.mp4?v=312','m
 proPlay=window.proPlay=function(done){try{ft37Start(true)}catch(_){}return fightPlay(done)};
 /* the rest of the clips are fetched in the background while the first cards play */
 {const _fp=fightPlay;fightPlay=function(){const r=_fp.apply(this,arguments);try{for(let i=4;i<=12;i++){const u='media/fight/q'+String(i).padStart(2,'0')+'.mp4?v=312';if(!FT37.done.has(u))FT37.q.push(u)}ft37Pump()}catch(_){}return r}}
+
+/* ================= v339: TRAINING weapons are ready when you switch. The six lesson weapons (and their animated hands) are now loaded
+   one after another in the order of the lesson, starting the moment training opens – before, all six models were requested at
+   once together with the robots and the animated hands only when the weapon was taken, so the gun came late. The robots load
+   after the weapons. The pistol is held level (no sideways cant) – see the rig code above. ================= */
+function tu39Wait(fn,ms){return new Promise(ok=>{const t0=performance.now();(function w(){if(fn()||performance.now()-t0>ms)return ok();setTimeout(w,120)})()})}
+async function tu39Chain(){if(tu39Chain.on)return;tu39Chain.on=1;try{for(const id of TU19.ws){const i=tu19W(id);if(i<0)continue;const d=WEAPONS[i];
+   if(d.rw&&!(WM[i]&&WM[i].ok)){try{await rwLoad(i)}catch(_){}}
+   if(WANIM[id]){try{const st=waEnsure(id);if(st)await tu39Wait(()=>WA[id]&&WA[id].ok,20000)}catch(_){}}}}finally{tu39Chain.on=0}
+  try{RBT.list=rbtIdsFor(0);for(const id of RBT.list){try{await rbtLoadOne(id)}catch(_){}}}catch(_){}}
 
 frame();
 })();
