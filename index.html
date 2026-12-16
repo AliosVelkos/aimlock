@@ -14817,16 +14817,21 @@ function ft37Fetch(u){return fetch(u,{cache:'force-cache'}).then(r=>r.blob()).ca
 #ft37 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a1f,#ffd36a);box-shadow:0 0 10px #ff9a2c;transition:width .2s}
 #ft37 .pc{font:700 10px var(--f-num);letter-spacing:.3em;color:#ffcf8a}
 #ft37 .x{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.4);color:#fff;font-size:18px}`;document.head.appendChild(st)}
-proPlay=window.proPlay=function(done){if(FT||PRO||FT37.busy)return;if(FT37.ok)return fightPlay(done);
-  FT37.busy=true;let cancel=false;const ov=document.createElement('div');ov.id='ft37';
-  ov.innerHTML=`<button class="x" type="button" aria-label="close">✕</button><div class="lg">AIMLOCK · <b>${L(PRO_UI.btn)}</b></div><div class="bar"><i></i></div><div class="pc">0%</div>`;document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
-  ov.querySelector('.x').addEventListener('click',e=>{e.stopPropagation();cancel=true;FT37.busy=false;ov.remove()});['pointerdown','touchstart'].forEach(k=>ov.addEventListener(k,e=>e.stopPropagation()));
-  const jobs=[...ft37List().map(ft37Img),ft37Fetch('media/fight/fight_music4.mp3'),ft37Fetch('media/fight/q01.mp4?v=312'),ft37Fetch('media/fight/q02.mp4?v=312')];
-  let n=0;const bar=ov.querySelector('.bar i'),pc=ov.querySelector('.pc');jobs.forEach(p=>p.then(()=>{n++;const k=Math.round(n/jobs.length*100);bar.style.width=k+'%';pc.textContent=k+'%'}));
-  const go=()=>{if(cancel)return;cancel=true;FT37.busy=false;FT37.ok=true;fightPlay(done);setTimeout(()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),220)},120)};
-  Promise.all(jobs).then(go);setTimeout(go,15000)};
+/* v338: no extra loading screen – FIGHT opens at once as before. Instead, all FIGHT pictures (card by card, in the order they
+   play), the music and the first clips are downloaded and decoded quietly in the background as soon as the title screen is up,
+   so they are ready by the time FIGHT is pressed. If FIGHT is pressed earlier, the pictures it needs first jump to the front. */
+FT37.q=[];FT37.done=new Set();FT37.run=0;
+function ft37Order(){const SN=['s01.jpg','s02.jpg','s03.jpg','s04.jpg','s05.jpg','s06.jpg','s07.jpg','s08.jpg'],MC=[...Array(12)].map((_,k)=>'g3_m'+String(k+1).padStart(2,'0')+'.webp'),
+  BG=[...Array(20)].map((_,k)=>'b'+String(k+1).padStart(2,'0')+'.jpg'),o=[];for(let i=0;i<12;i++)o.push(SN[i%8],MC[i],BG[(2*i)%20],BG[(2*i+1)%20]);for(const b of BG)o.push(b);
+  return [...new Set(o)].map(f=>'media/fight/'+f)}
+function ft37Pump(){while(FT37.run<3&&FT37.q.length){const u=FT37.q.shift();if(FT37.done.has(u))continue;FT37.done.add(u);FT37.run++;
+   const p=/\.(jpg|webp)$/.test(u)?ft37Img(u):ft37Fetch(u);p.then(()=>{FT37.run--;ft37Pump()})}}
+function ft37Start(first){const L=[...ft37Order(),'media/fight/q01.mp4?v=312','media/fight/q02.mp4?v=312','media/fight/fight_music4.mp3','media/fight/q03.mp4?v=312'];
+  if(first)FT37.q=[...L.filter(u=>!FT37.done.has(u)),...FT37.q.filter(u=>!L.includes(u))];else for(const u of L)if(!FT37.done.has(u)&&!FT37.q.includes(u))FT37.q.push(u);ft37Pump()}
+{const iv=setInterval(()=>{try{if(!document.getElementById('ldr')&&G.state==='menu'){clearInterval(iv);setTimeout(()=>ft37Start(false),1500)}}catch(_){}},500)}
+proPlay=window.proPlay=function(done){try{ft37Start(true)}catch(_){}return fightPlay(done)};
 /* the rest of the clips are fetched in the background while the first cards play */
-{const _fp=fightPlay;fightPlay=function(){const r=_fp.apply(this,arguments);try{for(let i=3;i<=12;i++)setTimeout(()=>ft37Fetch('media/fight/q'+String(i).padStart(2,'0')+'.mp4?v=312'),i*400)}catch(_){}return r};proPlay=window.proPlay}
+{const _fp=fightPlay;fightPlay=function(){const r=_fp.apply(this,arguments);try{for(let i=4;i<=12;i++){const u='media/fight/q'+String(i).padStart(2,'0')+'.mp4?v=312';if(!FT37.done.has(u))FT37.q.push(u)}ft37Pump()}catch(_){}return r}}
 
 frame();
 })();
