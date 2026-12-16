@@ -14045,7 +14045,7 @@ const TU19={ws:['m1911','mp5','ak74','r870','kar98','m249'],w0:null};
  TUT.forEach((s,i)=>{if(i>=8&&!s.info&&!['spr','cro','shd'].includes(s.id))AIM_STEPS.add(i)})}
 const tu19W=id=>WEAPONS.findIndex(w=>w.id===id);
 function tu19Equip(id){const i=tu19W(id);if(i<0)return;const go=n=>{// a training weapon is lent for the lesson only – never kept
-  save.iap=save.iap||{};const key='w_'+id,had=save.iap[key];save.iap[key]=true;try{equipWeapon(i);G.inspT=0}catch(e){console.warn('tu19 eq',e)}finally{if(had)save.iap[key]=had;else delete save.iap[key];try{persist()}catch(_){}}if(W.id!==id&&n<12)setTimeout(()=>go(n+1),250)};go(0);try{const w=WEAPONS[i];banner(w.name,(Array.isArray(w.cls)?w.cls[LANGS.indexOf(save.lang)]:'')||'',1.4)}catch(_){}}
+  save.iap=save.iap||{};const key='w_'+id,had=save.iap[key];save.iap[key]=true;try{equipWeapon(i);G.inspT=0}catch(e){console.warn('tu19 eq',e)}finally{if(had)save.iap[key]=had;else delete save.iap[key];try{persist()}catch(_){}}if(W.id!==id&&n<80){if(n===0){try{rwLoad(i)}catch(_){}try{if(WANIM[id])waEnsure(id)}catch(_){}}setTimeout(()=>go(n+1),n<8?120:250)}};go(0);try{const w=WEAPONS[i];banner(w.name,(Array.isArray(w.cls)?w.cls[LANGS.indexOf(save.lang)]:'')||'',1.4)}catch(_){}}
 function tu19Drone(d,alt,side){const p=tuAhead(d,side||0);return tuDroneAt(p.x,p.z,alt||2.1)}
 {const _st=startTutorial;startTutorial=function(){TU19.w0=save.weapon;try{const mi=tu19W('m1911');if(mi>=0)save.weapon=mi}catch(_){}const r=_st.apply(this,arguments);
    try{tu39Chain()}catch(_){}
@@ -14077,10 +14077,10 @@ addEventListener('keydown',ev=>{const s=tuCur();if(!s||s.id!=='arms')return;if(e
   if(s.id==='spr'){if(P.sprint8&&u.lp){u.acc+=Math.hypot(P.pos.x-u.lp.x,P.pos.z-u.lp.z)}if(u.lp)u.lp.copy(P.pos);T.prog=Math.min(1,u.acc/6);if(T.prog>=1)tutAdvance()}
   else if(s.id==='cro'){if(P.crouch>.7)u.t+=dt;T.prog=Math.min(1,u.t/1.3);if(T.prog>=1)tutAdvance()}
   else if(s.id==='arms'){try{const b=$('#tSwap');if(b&&b.hidden)b.hidden=false}catch(_){}T.prog=(u.i||0)/TU19.ws.length;
-    if(!u.wait&&(!u.e||!enemies.includes(u.e))&&!u.sp){u.sp=1;setTimeout(()=>{u.sp=0;const s2=tuCur();if(s2&&s2.id==='arms'&&!u.wait&&(!u.e||!enemies.includes(u.e)))u.e=tu19Drone(10,2.1)},900)}}
-  else if(s.id==='gren'){if((P.gren||0)<1&&!u.boom){P.gren=2;P.gi={m67:2};G.gsel='m67';try{grenHud()}catch(_){}}T.prog=u.boom?1:Math.min(.9,(3-(P.gren||0))/3);if(u.boom&&!u.adv){u.adv=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='gren')tutAdvance()},1500)}}
-  else if(s.id==='rkt'){if((P.rkt||0)<1&&!u.boom){P.rkt=1;try{rktHud()}catch(_){}}SUP.rcd=Math.min(SUP.rcd||0,.3);T.prog=u.boom?1:0;if(u.boom&&!u.adv){u.adv=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='rkt')tutAdvance()},1500)}}
-  else if(s.id==='shd'){if(SHD.on){u.on+=dt;T.prog=Math.min(1,.5+u.on/5);if(u.on>2.5)tutAdvance()}else{T.prog=0;if(!SHD.items.length&&!u.re){u.re=1;setTimeout(()=>{u.re=0;const s2=tuCur();if(s2&&s2.id==='shd'&&!SHD.on&&!SHD.items.length){const p=tuAhead(4);shdSpawn(p.x,p.z)}},1200)}}}
+    if(!u.wait&&(!u.e||!enemies.includes(u.e))&&!u.sp){u.sp=1;setTimeout(()=>{u.sp=0;const s2=tuCur();if(s2&&s2.id==='arms'&&!u.wait&&(!u.e||!enemies.includes(u.e)))u.e=tu19Drone(10,2.1)},450)}}
+  else if(s.id==='gren'){if((P.gren||0)<1&&!u.boom){P.gren=2;P.gi={m67:2};G.gsel='m67';try{grenHud()}catch(_){}}T.prog=u.boom?1:Math.min(.9,(3-(P.gren||0))/3);if(u.boom&&!u.adv){u.adv=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='gren')tutAdvance()},600)}}
+  else if(s.id==='rkt'){if((P.rkt||0)<1&&!u.boom){P.rkt=1;try{rktHud()}catch(_){}}SUP.rcd=Math.min(SUP.rcd||0,.3);T.prog=u.boom?1:0;if(u.boom&&!u.adv){u.adv=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='rkt')tutAdvance()},600)}}
+  else if(s.id==='shd'){if(SHD.on){u.on+=dt;T.prog=Math.min(1,.5+u.on/5);if(u.on>2.5)tutAdvance()}else{T.prog=0;if(!SHD.items.length&&!u.re){u.re=1;setTimeout(()=>{u.re=0;const s2=tuCur();if(s2&&s2.id==='shd'&&!SHD.on&&!SHD.items.length){const p=tuAhead(4);shdSpawn(p.x,p.z)}},500)}}}
   else if(s.id==='rob'){if(!u.e||!enemies.includes(u.e)){if(u.e&&u.e.dead){tutAdvance();return}
       if(!u.sp){u.sp=1;setTimeout(()=>{u.sp=0;const s2=tuCur();if(!s2||s2.id!=='rob'||(u.e&&enemies.includes(u.e)))return;const p=tuAhead(12);try{spawnBeam(p.x,p.z);u.e=spawnEnemy('robot',p.x,p.z,false);u.e.maxHp=u.e.hp=Math.round(u.e.hp*.8)}catch(e){console.warn('tu19 rob',e)}},u.tries++?1500:600)}}
     else T.prog=1-u.e.hp/u.e.maxHp}
@@ -14669,7 +14669,7 @@ Object.assign(STR,{
  TUT.forEach((s,i)=>{if(i>=8&&!s.info&&!['spr','cro','shd','roll'].includes(s.id))AIM_STEPS.add(i)})}
 {const _ts=tutStep;tutStep=function(n){const r=_ts.apply(this,arguments);const s=tuCur();if(s&&s.id==='roll'){const u=G.tut.tu;u.n=0;u.e=tu19Drone(11,2.2);RL26.c=0;try{const b=$('#tRoll');if(b)b.hidden=false;row8Layout()}catch(_){}}return r}}
 {let was=false;setInterval(()=>{const r=RL26.t>=0;if(was&&!r){try{const s=tuCur();if(s&&s.id==='roll'){const u=G.tut.tu;u.n=(u.n||0)+1;G.tut.prog=Math.min(1,u.n/2);
-   if(u.n>=2&&!u.adv){u.adv=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='roll')tutAdvance()},700)}}}catch(_){}}was=r},60)}
+   if(u.n>=2&&!u.adv){u.adv=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='roll')tutAdvance()},400)}}}catch(_){}}was=r},60)}
 {const _ut=updateTutorial;updateTutorial=function(dt){const s=tuCur();const r=_ut.apply(this,arguments);if(s&&s.id==='roll'){const u=G.tut.tu;G.tut.prog=Math.min(1,(u.n||0)/2);
    // keep a drone in the air that shoots at you, so the roll has something to dodge
    if(!u.e||u.e.dead){u.re=(u.re||0)-dt;if(u.re<=0){u.re=1.5;u.e=tu19Drone(11,2.2)}}}return r}}
@@ -14716,7 +14716,7 @@ STR.tuRlx=["The drone is firing at you. Tap the big green ROLL button: you dive 
   " Agachado no puedes esprintar: el botón SPRINT se pone rojo (SIN CARRERA). Levántate para volver a correr."," 蹲下时无法冲刺——冲刺按钮会变红（不可冲刺）。站起来才能再次奔跑。"];
  for(let i=0;i<6;i++)if(STR.tuCrx&&STR.tuCrx[i]&&!STR.tuCrx[i].includes(add[i].trim().slice(0,12)))STR.tuCrx[i]+=add[i]}
 /* the training roll step: one roll is enough (the 1-minute recharge would stop the lesson) and the recharge is cleared afterwards */
-{let was=false;setInterval(()=>{const r=RL26.t>=0;if(was&&!r){try{const s=tuCur();if(s&&s.id==='roll'){const u=G.tut.tu;if(!u.adv){u.adv=1;G.tut.prog=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='roll')tutAdvance()},900)}}}catch(_){}}
+{let was=false;setInterval(()=>{const r=RL26.t>=0;if(was&&!r){try{const s=tuCur();if(s&&s.id==='roll'){const u=G.tut.tu;if(!u.adv){u.adv=1;G.tut.prog=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='roll')tutAdvance()},400)}}}catch(_){}}
   try{if(G.tut&&RL26.t<0&&RL26.c>0){const s=tuCur();if(!s||s.id!=='roll'||G.tut.tu.adv)RL26.c=0}}catch(_){}was=r},60)}
 {const _ut=updateTutorial;updateTutorial=function(dt){const s=tuCur();const r=_ut.apply(this,arguments);if(s&&s.id==='roll'){const u=G.tut.tu;G.tut.prog=u.adv?1:0}return r}}
 /* guide texts */
@@ -14841,6 +14841,34 @@ async function tu39Chain(){if(tu39Chain.on)return;tu39Chain.on=1;try{for(const i
    if(d.rw&&!(WM[i]&&WM[i].ok)){try{await rwLoad(i)}catch(_){}}
    if(WANIM[id]){try{const st=waEnsure(id);if(st)await tu39Wait(()=>WA[id]&&WA[id].ok,20000)}catch(_){}}}}finally{tu39Chain.on=0}
   try{RBT.list=rbtIdsFor(0);for(const id of RBT.list){try{await rbtLoadOne(id)}catch(_){}}}catch(_){}}
+
+/* ================= v340: TRAINING flows without gaps and the guide never disappears.
+   • The guide panel stays on screen in every step. In aiming steps it only becomes a compact strip (step, title, two lines of
+     the instruction and the hint) so the targets stay visible – before, it faded out completely after a few seconds.
+   • Next step follows a finished one at once (about half a second instead of 1–2.6 s), with a short "✓ DONE" flash, so one
+     exercise clearly ends and the next clearly begins.
+   • Weapon tour: the next weapon is loaded with priority when you press WEAPON and taken as soon as it is ready (before it
+     gave up after 3 s and the old gun stayed), the drone for it appears right away and the guide tells you what to do.
+   • The closing text tells about the newest features: roll, rockets card, crouch/sprint rule and the two new-game choices. ================= */
+{const st=document.createElement('style');st.textContent=`
+#coach.away{opacity:1!important;visibility:visible!important;transform:none!important;transition:none!important}
+#coach.away #chText{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.84em;opacity:.88}
+#coach.away{background:rgba(6,9,13,.58)!important;backdrop-filter:blur(2px)}
+#coach .ch40{position:absolute;right:12px;top:10px;font:900 12px var(--f-num);letter-spacing:.16em;color:#4dff8e;opacity:0;transition:opacity .2s}
+#coach.ok40 .ch40{opacity:1}`;document.head.appendChild(st)}
+{const c=$('#coach');if(c&&!c.querySelector('.ch40')){const b=document.createElement('b');b.className='ch40';c.appendChild(b)}}
+{const _ta=tutAdvance;tutAdvance=function(){const T=G.tut;const was=T&&T.step;const r=_ta.apply(this,arguments);try{if(T&&!T.done&&T.wait>0)T.wait=Math.min(T.wait,.5);
+   const c=$('#coach'),b=c&&c.querySelector('.ch40');if(b){b.textContent='✓ '+({en:'DONE',de:'GESCHAFFT',el:'ΟΛΟΚΛΗΡΩΘΗΚΕ',fr:'RÉUSSI',es:'HECHO',zh:'完成'}[save.lang]||'DONE');c.classList.add('ok40');clearTimeout(tutAdvance.t);tutAdvance.t=setTimeout(()=>c.classList.remove('ok40'),900)}}catch(_){}return r}}
+/* the WEAPON tap in the tour: the drone for the new weapon appears at once and the hint says what to do */
+{const H={en:'Destroy the drone with your new weapon.',de:'Zerstöre die Drohne mit deiner neuen Waffe.',el:'Κατέστρεψε το drone με το νέο σου όπλο.',fr:'Détruis le drone avec ta nouvelle arme.',es:'Destruye el dron con tu nueva arma.',zh:'用新武器摧毁无人机。'};
+ addEventListener('pointerdown',ev=>{const s=tuCur();if(!s||s.id!=='arms'||!ev.target.closest||!ev.target.closest('#tSwap'))return;setTimeout(()=>{try{const s2=tuCur();if(!s2||s2.id!=='arms')return;G.tut.hint=H[save.lang]||H.en;renderCoach(true)}catch(_){}},60)},{capture:true})}
+{const add=[" PAUSE menu: NEW GAME starts from zero, NEW GAME+ starts again from Sector 1 and keeps your weapons and gains. Roll when rockets lock on you – it recharges in 1 minute.",
+  " PAUSE-Menü: NEUES SPIEL beginnt bei null, NEUES SPIEL+ beginnt wieder bei Sektor 1 und behält Waffen und Gewinne. Rolle dich, wenn Raketen dich erfassen – die Rolle lädt in 1 Minute nach.",
+  " Μενού ΠΑΥΣΗΣ: το ΝΕΟ ΠΑΙΧΝΙΔΙ ξεκινά από το μηδέν, το ΝΕΟ ΠΑΙΧΝΙΔΙ+ ξεκινά ξανά από τον Τομέα 1 και κρατάς όπλα και κέρδη. Κάνε κωλοτούμπα όταν σε κλειδώνουν ρουκέτες – ξαναγεμίζει σε 1 λεπτό.",
+  " Menu PAUSE : NOUVELLE PARTIE repart de zéro, NOUVELLE PARTIE+ repart du Secteur 1 en gardant armes et gains. Fais une roulade quand des roquettes te verrouillent – elle se recharge en 1 minute.",
+  " Menú PAUSA: NUEVA PARTIDA empieza de cero, NUEVA PARTIDA+ vuelve al Sector 1 conservando armas y ganancias. Haz una voltereta cuando te fijen cohetes: se recarga en 1 minuto.",
+  " 暂停菜单：“新游戏”从零开始，“新游戏+”从第1区重新开始并保留武器和收获。被火箭锁定时翻滚——翻滚1分钟充能一次。"];
+ for(let i=0;i<6;i++)if(STR.tutDoneText&&STR.tutDoneText[i]&&!STR.tutDoneText[i].includes(add[i].slice(1,12)))STR.tutDoneText[i]+=add[i]}
 
 frame();
 })();
