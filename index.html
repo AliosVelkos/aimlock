@@ -14800,6 +14800,34 @@ function ng36ResetPlus(){const fresh=JSON.parse(JSON.stringify(save));fresh.unlo
   setInterval(()=>{if(old.textContent!==t('ng36'))old.textContent=t('ng36')},500)}}
 {const st=document.createElement('style');st.textContent=`#bNew36,#bNew36p{letter-spacing:.08em!important;font-size:min(15px,3.6vh)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ng36 .yes{letter-spacing:.06em;white-space:nowrap;font-size:14px}`;document.head.appendChild(st)}
 
+/* ================= v337: FIGHT tab loads properly. Before, each picture was only requested a moment before its card played, so on a
+   phone connection some cards showed with empty panels and the start was slow. Now FIGHT opens at once with a short loading screen,
+   every picture (fighters, backgrounds, machines) is downloaded and decoded first, together with the music and the first clips;
+   then the show starts with nothing missing. A second opening starts instantly. ================= */
+const FT37={imgs:[],ok:false,busy:false};
+function ft37List(){const SN=['s01.jpg','s02.jpg','s03.jpg','s04.jpg','s05.jpg','s06.jpg','s07.jpg','s08.jpg'];const MC=[...Array(12)].map((_,k)=>'g3_m'+String(k+1).padStart(2,'0')+'.webp');
+  const BG=[...Array(20)].map((_,k)=>'b'+String(k+1).padStart(2,'0')+'.jpg');return [...SN,...MC,...BG].map(f=>'media/fight/'+f)}
+function ft37Img(u){return new Promise(ok=>{const im=new Image();im.decoding='async';FT37.imgs.push(im);let d=false;const fin=()=>{if(!d){d=true;ok()}};
+  im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(fin,fin)};im.onerror=()=>{// one retry, the phone network sometimes drops a request
+    if(!im.__r){im.__r=1;setTimeout(()=>{im.src=u+(u.includes('?')?'&':'?')+'r=1'},300)}else fin()};im.src=u})}
+function ft37Fetch(u){return fetch(u,{cache:'force-cache'}).then(r=>r.blob()).catch(()=>{})}
+{const st=document.createElement('style');st.textContent=`#ft37{position:fixed;inset:0;z-index:960;background:radial-gradient(80% 70% at 50% 45%,#1a1208,#05070a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;transition:opacity .2s}
+#ft37.on{opacity:1}#ft37 .lg{font:400 clamp(28px,7vh,54px) var(--f-logo);letter-spacing:.08em;color:#fff;text-shadow:0 0 24px rgba(255,150,40,.45)}
+#ft37 .lg b{color:#ffb547;font-weight:400}#ft37 .bar{width:min(340px,60vw);height:4px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+#ft37 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a1f,#ffd36a);box-shadow:0 0 10px #ff9a2c;transition:width .2s}
+#ft37 .pc{font:700 10px var(--f-num);letter-spacing:.3em;color:#ffcf8a}
+#ft37 .x{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.4);color:#fff;font-size:18px}`;document.head.appendChild(st)}
+proPlay=window.proPlay=function(done){if(FT||PRO||FT37.busy)return;if(FT37.ok)return fightPlay(done);
+  FT37.busy=true;let cancel=false;const ov=document.createElement('div');ov.id='ft37';
+  ov.innerHTML=`<button class="x" type="button" aria-label="close">✕</button><div class="lg">AIMLOCK · <b>${L(PRO_UI.btn)}</b></div><div class="bar"><i></i></div><div class="pc">0%</div>`;document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+  ov.querySelector('.x').addEventListener('click',e=>{e.stopPropagation();cancel=true;FT37.busy=false;ov.remove()});['pointerdown','touchstart'].forEach(k=>ov.addEventListener(k,e=>e.stopPropagation()));
+  const jobs=[...ft37List().map(ft37Img),ft37Fetch('media/fight/fight_music4.mp3'),ft37Fetch('media/fight/q01.mp4?v=312'),ft37Fetch('media/fight/q02.mp4?v=312')];
+  let n=0;const bar=ov.querySelector('.bar i'),pc=ov.querySelector('.pc');jobs.forEach(p=>p.then(()=>{n++;const k=Math.round(n/jobs.length*100);bar.style.width=k+'%';pc.textContent=k+'%'}));
+  const go=()=>{if(cancel)return;cancel=true;FT37.busy=false;FT37.ok=true;fightPlay(done);setTimeout(()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),220)},120)};
+  Promise.all(jobs).then(go);setTimeout(go,15000)};
+/* the rest of the clips are fetched in the background while the first cards play */
+{const _fp=fightPlay;fightPlay=function(){const r=_fp.apply(this,arguments);try{for(let i=3;i<=12;i++)setTimeout(()=>ft37Fetch('media/fight/q'+String(i).padStart(2,'0')+'.mp4?v=312'),i*400)}catch(_){}return r};proPlay=window.proPlay}
+
 frame();
 })();
 
