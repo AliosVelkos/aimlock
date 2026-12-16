@@ -14731,6 +14731,75 @@ STR.tuRlx=["The drone is firing at you. Tap the big green ROLL button: you dive 
    the stick and the look area underneath; only its SKIP button stays tappable. ================= */
 {const st=document.createElement('style');st.textContent=`#coach{pointer-events:none!important}#coach button,#coach a,#coach [role=button]{pointer-events:auto!important}`;document.head.appendChild(st)}
 
+/* ================= v336: PAUSED → NEW GAME. Starts the whole game again from the beginning, like the first launch:
+   sectors, stars, records, credits, XP, weapons and upgrades earned in play, base, assets, achievements and statistics are cleared.
+   Kept: purchases made with real money and your settings (language, sound, controls, graphics). Asks for confirmation first. ================= */
+Object.assign(STR,{
+ ng36:["NEW GAME","NEUES SPIEL","ΝΕΟ ΠΑΙΧΝΙΔΙ","NOUVELLE PARTIE","NUEVA PARTIDA","新游戏"],
+ ng36t:["START A NEW GAME?","NEUES SPIEL STARTEN?","ΝΕΟ ΠΑΙΧΝΙΔΙ ΑΠΟ ΤΗΝ ΑΡΧΗ;","COMMENCER UNE NOUVELLE PARTIE ?","¿EMPEZAR UNA NUEVA PARTIDA?","开始新游戏？"],
+ ng36x:["You start again from Sector 1, like the first time. All progress is erased: sectors, stars, records, credits, XP, weapons and upgrades won in play, base, assets and achievements. Purchases made with real money and your settings stay. This cannot be undone.",
+  "Du beginnst wieder bei Sektor 1, wie beim ersten Mal. Der ganze Fortschritt wird gelöscht: Sektoren, Sterne, Rekorde, Credits, XP, im Spiel gewonnene Waffen und Upgrades, Basis, Ausrüstung und Erfolge. Mit echtem Geld gekaufte Inhalte und deine Einstellungen bleiben. Das kann nicht rückgängig gemacht werden.",
+  "Ξεκινάς ξανά από τον Τομέα 1, όπως την πρώτη φορά. Σβήνεται όλη η πρόοδος: τομείς, αστέρια, ρεκόρ, πόντοι, XP, όπλα και αναβαθμίσεις που κέρδισες παίζοντας, βάση, αποκτήματα και επιτεύγματα. Οι αγορές με πραγματικά χρήματα και οι ρυθμίσεις σου μένουν. Δεν αναιρείται.",
+  "Tu recommences au Secteur 1, comme la première fois. Toute la progression est effacée : secteurs, étoiles, records, crédits, XP, armes et améliorations gagnées en jeu, base, équipements et succès. Les achats faits avec de l’argent réel et tes réglages restent. C’est irréversible.",
+  "Empiezas de nuevo en el Sector 1, como la primera vez. Se borra todo el progreso: sectores, estrellas, récords, créditos, XP, armas y mejoras ganadas jugando, base, equipamiento y logros. Las compras con dinero real y tus ajustes se mantienen. No se puede deshacer.",
+  "你将像第一次一样从第1区重新开始。所有进度都会被清除：区域、星级、纪录、积分、经验、游戏中获得的武器和升级、基地、资产和成就。真实货币购买的内容和你的设置会保留。此操作无法撤销。"],
+ ng36n:["CANCEL","ABBRECHEN","ΑΚΥΡΟ","ANNULER","CANCELAR","取消"]});
+const NG36={keep:['sens','vol','quality','hap','cv','big','shk','gyro','lay','mus','voice','autofire','lang','qAuto','assist','noAuto180','iap','trc']};
+function ng36Reset(){const old=JSON.parse(JSON.stringify(save)),fresh={unlocked:1,best:{}};
+  for(const k of NG36.keep)if(old[k]!==undefined)fresh[k]=old[k];
+  // weapons bought with real money stay owned through save.iap; nothing else carries over
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(fresh))}catch(_){}
+  try{for(const k of Object.keys(save))delete save[k];Object.assign(save,fresh)}catch(_){}
+  // fresh launch, as the very first time
+  try{sessionStorage.clear()}catch(_){}
+  const u=location.href.split('#')[0];setTimeout(()=>{try{location.replace(u)}catch(_){location.reload()}},60)}
+function ng36Ask(){let d=$('#ng36');if(!d){d=document.createElement('div');d.id='ng36';d.innerHTML=`<div class="bx plate"><button type="button" class="x" aria-label="close">✕</button><h3></h3><p></p><div class="row"><button type="button" class="btn no"></button><button type="button" class="btn yes"></button></div></div>`;
+   document.body.appendChild(d);const close=()=>{d.hidden=true};d.querySelector('.x').onclick=close;d.querySelector('.no').onclick=close;d.addEventListener('pointerdown',e=>{if(e.target===d)close()});
+   d.querySelector('.yes').onclick=()=>{d.querySelector('.yes').disabled=true;try{SFX.ui()}catch(_){}ng36Reset()}}
+  d.querySelector('h3').textContent=t('ng36t');d.querySelector('p').textContent=t('ng36x');d.querySelector('.no').textContent=t('ng36n');d.querySelector('.yes').textContent=t('ng36');d.querySelector('.yes').disabled=false;d.hidden=false}
+{const st=document.createElement('style');st.textContent=`
+#bNew36{border-color:rgba(255,90,70,.55)!important;color:#ffb3a6!important;background:linear-gradient(90deg,rgba(255,70,50,.16),rgba(255,70,50,.04))!important}
+#bNew36{justify-content:flex-start!important;text-align:left!important;gap:8px}#bNew36::before{content:'⟲';color:#ff6a52;margin-right:8px}
+#ng36{position:fixed;inset:0;z-index:950;background:rgba(3,5,8,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+#ng36[hidden]{display:none}
+#ng36 .bx{position:relative;max-width:min(560px,92vw);padding:22px 24px 18px;border:1px solid rgba(255,90,70,.45);background:linear-gradient(180deg,#141a22,#0b0f14);box-shadow:0 0 40px rgba(255,70,50,.18)}
+#ng36 h3{margin:0 30px 10px 0;font:400 24px/1.1 var(--f-logo);letter-spacing:.04em;color:#fff}
+#ng36 p{margin:0 0 16px;font-size:14px;line-height:1.45;color:#c6d0db}
+#ng36 .row{display:flex;gap:10px;justify-content:flex-end}
+#ng36 .btn{min-width:130px}
+#ng36 .yes{background:#e8452f!important;border-color:#ff7a62!important;color:#fff!important}
+#ng36 .x{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;font-size:16px}`;document.head.appendChild(st)}
+{const r=$('#bRestart');if(r&&!$('#bNew36')){const b=document.createElement('button');b.className='btn';b.id='bNew36';b.type='button';r.insertAdjacentElement('afterend',b);
+  const lab=()=>{b.textContent=t('ng36')};lab();setInterval(()=>{if(b.textContent!==t('ng36'))lab()},500);
+  b.addEventListener('click',e=>{e.stopPropagation();try{SFX.ui()}catch(_){}ng36Ask()})}}
+
+/* v336b: two separate choices in PAUSED – NEW GAME (from zero, as above) and NEW GAME+ (back to Sector 1 but you keep your
+   settings, weapons, upgrades, credits, XP, base, assets, skills and achievements – only the sector progress starts over). */
+Object.assign(STR,{
+ ng36:["NEW GAME · FROM ZERO","NEUES SPIEL · BEI NULL","ΝΕΟ ΠΑΙΧΝΙΔΙ · ΑΠΟ ΤΟ ΜΗΔΕΝ","NOUVELLE PARTIE · DE ZÉRO","NUEVA PARTIDA · DESDE CERO","新游戏 · 从零开始"],
+ ng36p:["NEW GAME+ · KEEP WEAPONS","NEUES SPIEL+ · WAFFEN BEHALTEN","ΝΕΟ ΠΑΙΧΝΙΔΙ+ · ΚΡΑΤΑΣ ΤΑ ΟΠΛΑ","NOUVELLE PARTIE+ · GARDER LES ARMES","NUEVA PARTIDA+ · CONSERVAR ARMAS","新游戏+ · 保留武器"],
+ ng36pt:["NEW GAME+ – KEEP EVERYTHING YOU WON?","NEUES SPIEL+ – ALLES GEWONNENE BEHALTEN?","ΝΕΟ ΠΑΙΧΝΙΔΙ+ ΜΕ ΟΣΑ ΚΕΡΔΙΣΕΣ;","NOUVELLE PARTIE+ – GARDER TOUT CE QUE TU AS GAGNÉ ?","¿NUEVA PARTIDA+ CONSERVANDO LO GANADO?","新游戏+ – 保留所有已获得内容？"],
+ ng36px:["You start again from Sector 1 and play every sector again. You keep your weapons, upgrades, credits, XP, base, assets, skills, achievements and settings. Only the sector progress, stars and records start over.",
+  "Du beginnst wieder bei Sektor 1 und spielst alle Sektoren erneut. Du behältst Waffen, Upgrades, Credits, XP, Basis, Ausrüstung, Fähigkeiten, Erfolge und Einstellungen. Nur Sektor-Fortschritt, Sterne und Rekorde beginnen neu.",
+  "Ξεκινάς ξανά από τον Τομέα 1 και παίζεις όλους τους τομείς από την αρχή. Κρατάς τα όπλα, τις αναβαθμίσεις, τους πόντους, το XP, τη βάση, τα αποκτήματα, τις ικανότητες, τα επιτεύγματα και τις ρυθμίσεις σου. Από την αρχή ξεκινούν μόνο οι τομείς, τα αστέρια και τα ρεκόρ.",
+  "Tu recommences au Secteur 1 et rejoues tous les secteurs. Tu gardes armes, améliorations, crédits, XP, base, équipements, compétences, succès et réglages. Seuls la progression des secteurs, les étoiles et les records repartent de zéro.",
+  "Empiezas de nuevo en el Sector 1 y juegas todos los sectores otra vez. Conservas armas, mejoras, créditos, XP, base, equipamiento, habilidades, logros y ajustes. Solo el progreso de sectores, las estrellas y los récords empiezan de nuevo.",
+  "你将从第1区重新开始，再次挑战所有区域。武器、升级、积分、经验、基地、资产、技能、成就和设置全部保留，只有区域进度、星级和纪录重新开始。"]});
+function ng36ResetPlus(){const fresh=JSON.parse(JSON.stringify(save));fresh.unlocked=1;fresh.best={};fresh.stars={};fresh.risk={};fresh.att={};fresh.dailyCount=0;
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(fresh))}catch(_){}try{sessionStorage.clear()}catch(_){}
+  const u=location.href.split('#')[0];setTimeout(()=>{try{location.replace(u)}catch(_){location.reload()}},60)}
+{const _a=ng36Ask;ng36Ask=function(plus){_a();const d=$('#ng36');d.dataset.plus=plus?'1':'';d.querySelector('.bx').classList.toggle('plus',!!plus);
+   d.querySelector('h3').textContent=t(plus?'ng36pt':'ng36t');d.querySelector('p').textContent=t(plus?'ng36px':'ng36x');d.querySelector('.yes').textContent=t(plus?'ng36p':'ng36');
+   d.querySelector('.yes').onclick=()=>{d.querySelector('.yes').disabled=true;try{SFX.ui()}catch(_){}(d.dataset.plus?ng36ResetPlus:ng36Reset)()}}}
+{const st=document.createElement('style');st.textContent=`#bNew36p{justify-content:flex-start!important;text-align:left!important;border-color:rgba(80,220,150,.55)!important;color:#b8f5d6!important;background:linear-gradient(90deg,rgba(60,220,140,.16),rgba(60,220,140,.04))!important}
+#bNew36p::before{content:'⟲+';color:#4fe39a;margin-right:8px}#ng36 .bx.plus{border-color:rgba(80,220,150,.5);box-shadow:0 0 40px rgba(60,220,140,.16)}#ng36 .bx.plus .yes{background:#1fa866!important;border-color:#4fe39a!important}`;document.head.appendChild(st)}
+{const a=$('#bNew36');if(a&&!$('#bNew36p')){const b=document.createElement('button');b.className='btn';b.id='bNew36p';b.type='button';a.insertAdjacentElement('afterend',b);
+  const lab=()=>{b.textContent=t('ng36p')};lab();setInterval(()=>{if(b.textContent!==t('ng36p'))lab()},500);
+  b.addEventListener('click',e=>{e.stopPropagation();try{SFX.ui()}catch(_){}ng36Ask(true)});
+  const old=a.cloneNode(true);a.replaceWith(old);old.addEventListener('click',e=>{e.stopPropagation();try{SFX.ui()}catch(_){}ng36Ask(false)});
+  setInterval(()=>{if(old.textContent!==t('ng36'))old.textContent=t('ng36')},500)}}
+{const st=document.createElement('style');st.textContent=`#bNew36,#bNew36p{letter-spacing:.08em!important;font-size:min(15px,3.6vh)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ng36 .yes{letter-spacing:.06em;white-space:nowrap;font-size:14px}`;document.head.appendChild(st)}
+
 frame();
 })();
 
