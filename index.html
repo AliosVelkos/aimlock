@@ -14727,6 +14727,10 @@ STR.tuRlx=["The drone is firing at you. Tap the big green ROLL button: you dive 
  const NS={en:' You cannot sprint while crouched.',el:' Όσο είσαι σκυμμένος δεν μπορείς να τρέξεις.',de:' In der Hocke kein Sprint.',fr:' Pas de sprint accroupi.',es:' Agachado no puedes esprintar.',zh:'蹲下时无法冲刺。'};
  add(Cr,NS);add(S,{en:' Not possible while crouched – the button turns red (NO SPRINT).',el:' Δεν γίνεται όσο είσαι σκυμμένος – το κουμπί γίνεται κόκκινο (ΟΧΙ ΤΡΕΞΙΜΟ).',de:' Nicht in der Hocke – der Knopf wird rot (KEIN SPRINT).',fr:' Impossible accroupi – le bouton devient rouge (PAS DE SPRINT).',es:' No es posible agachado: el botón se pone rojo (SIN CARRERA).',zh:'蹲下时不可用——按钮变红（不可冲刺）。'})}
 
+/* ================= v335: TRAINING text never blocks the controls – the text panel lets every touch through to the buttons,
+   the stick and the look area underneath; only its SKIP button stays tappable. ================= */
+{const st=document.createElement('style');st.textContent=`#coach{pointer-events:none!important}#coach button,#coach a,#coach [role=button]{pointer-events:auto!important}`;document.head.appendChild(st)}
+
 frame();
 })();
 
