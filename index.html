@@ -14974,6 +14974,22 @@ function ck43Show(){const c=$('#coach'),k=$('#ck43');if(!c||!k)return;const r=c.
 {const _f=co41Fit;co41Fit=function(){const r=_f.apply(this,arguments);try{const c=$('#coach');if(!c||!c.classList.contains('co41'))return r;const cr=c.getBoundingClientRect();
    const need=cr.right+10+56+6-innerWidth;if(need>0){const cur=parseFloat(getComputedStyle(c).right)||14;c.style.setProperty('right',(cur+need)+'px','important')}}catch(_){}return r}}
 
+/* ================= v344: health crosses are GREEN (before the colour was so bright that it burned out to white on screen),
+   and TRAINING has a new step: pick up a health cross – you take the first-aid kit and get +25 % health. ================= */
+try{pickMat.color.setRGB(.06,.92,.28)}catch(_){}
+{const _dp=dropPickup;dropPickup=function(){const r=_dp.apply(this,arguments);try{const g=pickups[pickups.length-1];g.traverse(o=>{if(o.isSprite)o.material.color.setRGB(.05,.85,.25)})}catch(_){}return r}}
+Object.assign(STR,{
+ tuHp:["FIRST AID","ERSTE HILFE","ΠΡΩΤΕΣ ΒΟΗΘΕΙΕΣ","PREMIERS SECOURS","PRIMEROS AUXILIOS","急救"],
+ tuHpx:["You are hurt. Walk to the green cross: you pick up the first-aid kit and get +25% health.","Du bist verletzt. Geh zum grünen Kreuz: Du nimmst den Erste-Hilfe-Kasten und bekommst +25 % Leben.","Τραυματίστηκες. Πήγαινε στον πράσινο σταυρό: παίρνεις το κουτί πρώτων βοηθειών και +25% ζωή.","Tu es blessé. Va vers la croix verte : tu prends la trousse de secours et gagnes +25 % de vie.","Estás herido. Ve a la cruz verde: coges el botiquín y recibes +25 % de vida.","你受伤了。走向绿色十字：拾取急救包，生命值+25%。"]});
+{const at=TUT.findIndex(s=>s.id==='shd')+1;if(at>0&&!TUT.some(s=>s.id==='heal'))TUT.splice(at,0,{k:'tuHp',x:'tuHpx',id:'heal'});
+ for(const i of [...AIM_STEPS])if(i>=8)AIM_STEPS.delete(i);
+ TUT.forEach((s,i)=>{if(i>=8&&!s.info&&!['spr','cro','shd','roll','heal'].includes(s.id))AIM_STEPS.add(i)})}
+function hp44Drop(){const p=tuAhead(3.2);dropPickup(new THREE.Vector3(p.x,.7,p.z));const g=pickups[pickups.length-1];if(g)g.userData.t=9999;return g}
+{const _ts=tutStep;tutStep=function(n){const r=_ts.apply(this,arguments);const s=tuCur();if(s&&s.id==='heal'){const u=G.tut.tu;P.hp=Math.min(P.hp,60);try{updateHud()}catch(_){}u.hp0=P.hp;u.pk=hp44Drop()}return r}}
+{const _ut=updateTutorial;updateTutorial=function(dt){const s=tuCur();const r=_ut.apply(this,arguments);if(s&&s.id==='heal'){const u=G.tut.tu,T=G.tut;
+   if(u.pk&&!pickups.includes(u.pk)){T.prog=1;if(!u.adv){u.adv=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='heal')tutAdvance()},500)}}
+   else{T.prog=0;if(!u.pk||!u.pk.parent){if(P.hp>=100)P.hp=60;u.pk=hp44Drop()}if(P.hp>=100){P.hp=60;try{updateHud()}catch(_){}}}}return r}}
+
 frame();
 })();
 
