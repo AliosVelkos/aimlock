@@ -15353,6 +15353,60 @@ MISSIONS.forEach(m=>{if(m.preview&&OLD_LIGHT[m.preview])m.preview=OLD_LIGHT[m.pr
  TRL.threat={en:w('en')+' KINDS OF THREAT',de:w('de')+' ARTEN VON BEDROHUNG',el:w('el')+' ΕΙΔΗ ΑΠΕΙΛΗΣ',fr:w('fr')+' TYPES DE MENACES',es:w('es')+' TIPOS DE AMENAZA',zh:w('zh')+'种威胁'}}
 TRL.mech={en:'COMBAT ROBOTS',de:'KAMPFROBOTER',el:'ΡΟΜΠΟΤ ΜΑΧΗΣ',fr:'ROBOTS DE COMBAT',es:'ROBOTS DE COMBATE',zh:'战斗机器人'};
 
+/* ================= v358: real explosions – no flying polygons at all.
+   A machine destroyed by your fire turns into a fireball, a cloud of dust and smoke and a spray of fine fragments
+   (tiny dark specks and hot sparks thrown from the machine's own shape), never boxes or triangles.
+   The same for hits (shatter), grenade/rocket blasts on floor, walls and crates, and crater stones; the crater keeps its
+   scorched pit and torn rim, but without the angular floor slabs. ================= */
+const DST=new Particles(2200);DST.mat.blending=THREE.NormalBlending;DST.mat.uniforms.uNear.value=1.2;DST.points.renderOrder=2;scene.add(DST.points);
+try{DST.mat.uniforms.uMaxPt.value=SMK.mat.uniforms.uMaxPt.value;DST.mat.uniforms.uScale.value=SMK.mat.uniforms.uScale.value}catch(_){}
+{const _uf=updateFeel;updateFeel=function(dt){const r=_uf.apply(this,arguments);try{DST.mat.uniforms.uScale.value=SMK.mat.uniforms.uScale.value;DST.update(dt)}catch(_){}return r}}
+{const _sm=startMission;startMission=function(){try{DST.clear()}catch(_){}return _sm.apply(this,arguments)}}
+// fine fragments: n tiny specks from point p (or from the given list of points), thrown outward from c
+function dst58Spray(c,pts,n,power,col){const base=col||[.05,.048,.045];
+  for(let i=0;i<n;i++){const q=pts&&pts.length?pts[(Math.random()*pts.length)|0]:c;const d=_v1.set(q.x-c.x+rand(-.15,.15),q.y-c.y+rand(-.05,.25),q.z-c.z+rand(-.15,.15));if(d.lengthSq()<1e-4)d.set(rand(-1,1),rand(0,1),rand(-1,1));d.normalize();
+    const sp=rand(2.5,9)*power,sh=rand(.7,1.3);DST.spawn(q.x,q.y,q.z,d.x*sp,d.y*sp+rand(.5,3)*power,d.z*sp,base[0]*sh,base[1]*sh,base[2]*sh,rand(.018,.05),rand(.9,2.2),9.8,.9,0)}}
+// dust: grey-brown powder that hangs and spreads
+function dst58Dust(c,k,col){const b=col||[.2,.19,.17];for(let i=0;i<Math.round(16*k);i++){const a=Math.random()*6.283,r=rand(.1,.6)*k;
+  SMK.spawn(c.x+Math.cos(a)*r,c.y+rand(-.2,.5)*k,c.z+Math.sin(a)*r,Math.cos(a)*rand(.6,1.8)*k,rand(.1,.9),Math.sin(a)*rand(.6,1.8)*k,b[0]*rand(.8,1.15),b[1]*rand(.8,1.15),b[2]*rand(.8,1.15),rand(.35,.6)*k,rand(2.2,3.6),-.08,1.4,2.8)}}
+// points on the machine's own surface, so the fragments come from its real shape
+function dst58Pts(g,max){const out=[];try{g.updateMatrixWorld(true);const ms=[];g.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position)ms.push(o)});
+  for(let i=0;i<max&&ms.length;i++){const o=ms[(Math.random()*ms.length)|0],a=o.geometry.attributes.position,j=(Math.random()*a.count)|0;const v=new THREE.Vector3(a.getX(j),a.getY(j),a.getZ(j));
+    if(o.isSkinnedMesh)try{o.boneTransform(j,v)}catch(_){}v.applyMatrix4(o.matrixWorld);if(isFinite(v.x))out.push(v)}}catch(_){}return out}
+cr14Break=function(e,c,power,maxN){const g=e.group;const pts=dst58Pts(g,60);
+  const gs=new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()).length()*.5||1,k=Math.min(2.2,Math.max(1,gs*.9))*power;
+  dst58Spray(c,pts,Math.round(70*k),power);                                   // dark fragments
+  dst58Spray(c,pts,Math.round(22*k),power*1.2,[.32,.33,.35]);                 // bright bare-metal flecks
+  burst(c,Math.round(30*k),[3,1.5,.5],10*power,.03,.6,7);                     // hot sparks
+  burst(c,Math.round(12*k),[2.4,2,1.6],15*power,.02,.3,5);
+  dst58Dust(c,Math.min(k,1.6));
+  g.visible=false;scene.remove(g);try{if(e.blob)scene.remove(e.blob)}catch(_){}};
+cr14Scrap=function(){return []};
+// hits and the old debris pools: specks and sparks instead of shard meshes
+shatter=function(p,n,scale=1){dst58Spray(p,null,Math.ceil(n*1.4),.55*scale);burst(p,Math.ceil(n*.6),[3,1.6,.6],5*scale,.025,.25,6)};
+debrisFrom=function(c,mat,n){dst58Spray(c,null,n*6,.8)};
+// grenade / rocket blasts: chips of concrete, metal and wood become fine debris and dust
+gdChunk=function(p,dir,sp,size,mat,life){const col=mat===GD.mats.wood?[.16,.12,.08]:mat===GD.mats.metal?[.12,.13,.14]:[.13,.125,.12];
+  for(let i=0;i<4;i++){const d=dir.clone().add(new THREE.Vector3(rand(-.25,.25),rand(-.1,.3),rand(-.25,.25))).normalize(),s=sp*rand(.6,1.1);DST.spawn(p.x,p.y,p.z,d.x*s,d.y*s,d.z*s,col[0],col[1],col[2],rand(.02,.045),rand(1,2),9.8,.8,0)}
+  if(Math.random()<.35)SMK.spawn(p.x,p.y,p.z,dir.x*.8,dir.y*.8+.3,dir.z*.8,col[0]*1.6,col[1]*1.6,col[2]*1.6,rand(.2,.35),rand(1.4,2.2),-.05,1.6,2.4);
+  return {m:new THREE.Object3D(),v:new THREE.Vector3(),w:new THREE.Vector3(),life:0,rest:true,s0:new THREE.Vector3(1,1,1)}};
+// crater: thrown earth is dust and fine grit, no stone meshes; no angular floor slabs
+cr12Stones=function(p,size){const c=new THREE.Vector3(p.x,.15,p.z);dst58Spray(c,null,Math.round(40*size/2.6),.9,[.11,.1,.09]);dst58Dust(c.setY(.3),size/2.6,[.22,.2,.17])};
+try{if(typeof cr13Init==='function'){cr13Init();CR13.slabGeo.forEach((g,i)=>{CR13.slabGeo[i]=new THREE.BufferGeometry()})}}catch(_){}
+/* ================= v358b: pick-up without an empty shoulder – the player goes lower (kneels) and the item lies closer
+   to the feet, so the left arm reaches it with the shoulder in place; the shoulder may slide only a few centimetres ================= */
+const PK58={slide:0};
+{const _pn=pkNext;pkNext=function(){const r=_pn.apply(this,arguments);try{if(PK.on&&PK.item&&PK.floorW){camera.updateMatrixWorld(true);const cp=camera.getWorldPosition(new THREE.Vector3()),f=camera.getWorldDirection(new THREE.Vector3());f.y=0;f.normalize();const l=new THREE.Vector3(f.z,0,-f.x);
+   PK.floorW.set(cp.x+f.x*.5+l.x*.1,PK.floorW.y,cp.z+f.z*.5+l.z*.1)}}catch(_){}return r}}
+{const _pt=pkTick;pkTick=function(){const r=_pt.apply(this,arguments);try{if(PK.on&&PK.item&&FA.ok)camera.position.y*=.9/.68}catch(_){}return r}}
+{const _fs=faSolve;faSolve=function(A,grp,pose){
+  let cw=null;if(PK.on&&grp===PK.grpL){try{if(PK.corr&&PK.corrW>0){grp.position.addScaledVector(PK.corr,PK.corrW);cw=PK.corrW;PK.corrW=0}grp.updateMatrixWorld(true);const Wd=_fv4.fromArray(pose.w).applyMatrix4(grp.matrixWorld);const S=FA_SH[A.side];const L=(A.la+A.lb)*FA_STRETCH*.97;const d=S.distanceTo(Wd);
+    // keep the hand inside the arm's reach (max 4 cm of shoulder slide): pull the hand group toward the shoulder
+    const over=d-L-.04;PK58.slide=Math.max(PK58.slide,d-L);if(over>0){const dir=_fv1.copy(S).sub(Wd).normalize();grp.position.addScaledVector(dir,over);grp.updateMatrixWorld(true)}}catch(_){}}
+  try{return _fs.apply(this,arguments)}finally{if(cw!=null)PK.corrW=cw}}}
+// the sleeve is solid from inside too, so its cut edge never shows as a hollow
+{const t=setInterval(()=>{try{if(FA.ok&&FA.root){FA.root.traverse(n=>{if(n.isMesh&&n.material&&!/glove/i.test(n.name)){n.material.side=THREE.DoubleSide;n.material.needsUpdate=true}});clearInterval(t)}}catch(_){}},500)}
+
 frame();
 })();
 
