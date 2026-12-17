@@ -5749,7 +5749,7 @@ function handleShooting(e,dt,diff,dist,tele,speed,dmg,burstN){
 function shootAt(e,speed,dmg){
   muzzlePos(e,_mz,true);
   const lead=_mz.distanceTo(_head)/speed*.55;
-  {const ot=objTargetFor(e);if(ot)_tgt.set(ot.x+rand(-.5,.5),ot.y+rand(-.6,.6),ot.z+rand(-.5,.5));else _tgt.set(P.pos.x+P.vel.x*lead+rand(-.45,.45),1.35+rand(-.3,.3),P.pos.z+P.vel.z*lead+rand(-.45,.45))}
+  {const ot=objTargetFor(e);if(ot)_tgt.set(ot.x+rand(-.5,.5),ot.y+rand(-.6,.6),ot.z+rand(-.5,.5));else _tgt.set(P.pos.x+P.vel.x*lead+rand(-.45,.45),1.35-(P.crouch||0)*.5+rand(-.3,.3),P.pos.z+P.vel.z*lead+rand(-.45,.45))}
   fireProjectile(_mz,_tgt,speed,dmg);
   burst(_mz,7,[3,1.7,.6],3,.05,.18,0);
   const [pan,d]=spatial(_mz);SFX.eShot(pan,d);
@@ -5761,7 +5761,7 @@ function updateProjectiles(dt){
     if(Math.random()<.7)FX.spawn(pos.x,pos.y,pos.z,0,0,0,2.2,.3,.45,.16,.22,0,0,-.6);
     if(G.obj&&G.obj.aim&&G.obj.hp>0&&G.state==='play'){const a=G.obj.aim,dx=pos.x-a.x,dz=pos.z-a.z,esc=G.obj.type==='escort';if(dx*dx+dz*dz<(esc?1.8:.9)&&pos.y<(esc?2.3:6.2)){hurtObjective(2,pos);killProj(p,true);continue}}
     if(p.t<=0||pos.y<.02||pos.y>level.H||Math.abs(pos.x)>level.half||Math.abs(pos.z)>level.half||insideCollider(pos)){killProj(p,true);continue}
-    if(G.state==='play'){const dx=pos.x-P.pos.x,dz=pos.z-P.pos.z;if(dx*dx+dz*dz<.36&&pos.y>.1&&pos.y<1.85-(P.crouch||0)*1.15){hurtPlayer(p.dmg,_v3.copy(pos).sub(_v1.copy(p.vel).multiplyScalar(.3)));killProj(p,true)}}
+    if(G.state==='play'){const dx=pos.x-P.pos.x,dz=pos.z-P.pos.z;if(dx*dx+dz*dz<.36&&pos.y>.1&&pos.y<1.85-(P.crouch||0)*.65){hurtPlayer(p.dmg,_v3.copy(pos).sub(_v1.copy(p.vel).multiplyScalar(.3)));killProj(p,true)}}
   }
 }
 function updateFx(dt){
@@ -15013,6 +15013,24 @@ drnPreload=function(){if(DRN.busy)return;DRN.busy=true;let k=0;const next=async(
 {const _pw=pkWarm;pkWarm=function(){const _gm=grenMesh;const sel=(G.gsel||window.__gtype||'m67');grenMesh=function(k){if(k&&k!==sel&&!(P.gi&&P.gi[k]>0))return new THREE.Group();return _gm.apply(this,arguments)};try{return _pw.apply(this,arguments)}finally{grenMesh=_gm}}}
 /* rocket launchers: loaded at quiet moments */
 setInterval(()=>{try{if(!q45())return;if(G.state!=='menu'&&G.state!=='play')return;for(const id of LS20.ids){const i=WEAPONS.findIndex(w=>w.id===id);if(i>=0&&WEAPONS[i].rw&&!(WM[i]&&WM[i].ok)&&!(WM[i]&&WM[i].busy)){rwLoad(i);break}}}catch(_){}},2500);
+
+/* v346: crouching no longer makes you untouchable. Shots of drones and robots aim at your body in the stance you are in and hit a
+   crouched body (up to about 1.2 m). Crouching protects only when something solid (crates, walls) is between you and the machine.
+   The tag under the crosshair now says CROUCHED instead of IN COVER. */
+try{if(typeof CRT!=='undefined'&&CRT.cov)Object.assign(CRT.cov,{en:'CROUCHED',el:'ΣΚΥΜΜΕΝΟΣ',de:'GEDUCKT',fr:'ACCROUPI',es:'AGACHADO',zh:'蹲伏'})}catch(_){}
+
+/* ================= v346: crouching no longer makes you untouchable. Machines aim at the part of you they can actually SEE:
+   standing or crouched, each shot picks the highest visible point of your body (head, shoulders, chest…) from the gun's position,
+   so drones above you and robots beside a crate still hit you. Real cover still works: if your whole body is hidden behind a
+   crate, the shot hits the crate. ================= */
+const V46={on:false,lr:{t:0,n:new THREE.Vector3()},d:new THREE.Vector3(),q:new THREE.Vector3()};
+function v46Visible(from,to){const d=V46.d.copy(to).sub(from),L=d.length();if(L<.01)return true;d.divideScalar(L);rayLevel(from,d,L,V46.lr);return V46.lr.t>=L-.15}
+{const _sa=shootAt;shootAt=function(e){V46.on=!(typeof objTargetFor==='function'&&objTargetFor(e));try{return _sa.apply(this,arguments)}finally{V46.on=false}}}
+{const _fp=fireProjectile;fireProjectile=function(from,to){try{if(V46.on&&from&&to&&G.state==='play'){const cr=Math.min(1,P.crouch||0);
+   // body points from the top of the head down: standing ≈1.75 m, crouched ≈1.15 m
+   const top=1.75-.6*cr,ys=[top-.08,top-.3,top-.55,top-.8].filter(y=>y>.35);const ox=to.x-P.pos.x,oz=to.z-P.pos.z;let pick=null;
+   for(const y of ys){V46.q.set(P.pos.x+ox*.35,y,P.pos.z+oz*.35);if(v46Visible(from,V46.q)){pick=y;break}}
+   if(pick!=null){to.y=pick+rand(-.12,.12)}}}catch(_){}return _fp.apply(this,arguments)}}
 
 frame();
 })();
