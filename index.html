@@ -15032,6 +15032,15 @@ function v46Visible(from,to){const d=V46.d.copy(to).sub(from),L=d.length();if(L<
    for(const y of ys){V46.q.set(P.pos.x+ox*.35,y,P.pos.z+oz*.35);if(v46Visible(from,V46.q)){pick=y;break}}
    if(pick!=null){to.y=pick+rand(-.12,.12)}}}catch(_){}return _fp.apply(this,arguments)}}
 
+/* ================= v347: FIGHT pictures stay visible on the phone. v337/v338 kept all 40 FIGHT pictures DECODED in memory the whole
+   time (about 130 MB on top of the game) – iOS then quietly drops pictures and the cards show empty. Now the files are only
+   downloaded ahead (no decoding, nothing held), each card decodes just its own pictures when it plays, and a picture that fails
+   to load is requested again and put back on its card. ================= */
+ft37Img=function(u){return ft37Fetch(u)};try{FT37.imgs.length=0}catch(_){}
+function ft47Fix(el){const m=/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||'');if(!m||el.__ft47)return;el.__ft47=1;const u=m[1];
+  const im=new Image();im.onerror=()=>{const u2=u+(u.includes('?')?'&':'?')+'r='+Date.now();const im2=new Image();im2.onload=()=>{el.style.backgroundImage=`url(${u2})`};im2.src=u2};im.src=u}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.classList&&n.classList.contains('fimg'))ft47Fix(n);n.querySelectorAll&&n.querySelectorAll('.fimg').forEach(ft47Fix)}}).observe(document.body,{childList:true,subtree:true});
+
 frame();
 })();
 
