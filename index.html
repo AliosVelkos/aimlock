@@ -15342,6 +15342,16 @@ const HUD54={hp:T53('HEALTH','GESUNDHEIT','ΖΩΗ','SANTÉ','SALUD','生命'),wa
  if(STR.abFocusD){STR.abFocusD[0]=STR.abFocusD[0].replace('Perfect for headshots.','Perfect for weak points.');STR.abFocusD[2]=STR.abFocusD[2].replace('Ιδανικό για βολές στο κεφάλι.','Ιδανικό για αδύναμα σημεία.')}}
 STR.oBoss=["BOSS","BOSS","ΑΡΧΗΓΟΣ","BOSS","JEFE","首领"];
 MISSIONS.forEach(m=>{if(m.preview&&OLD_LIGHT[m.preview])m.preview=OLD_LIGHT[m.preview]});
+/* ================= v357: more that updates by itself – the trailer's threat count is the real number of machine kinds ================= */
+{const NUM={en:['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN','ELEVEN','TWELVE','THIRTEEN','FOURTEEN','FIFTEEN','SIXTEEN'],
+  de:['NULL','EINE','ZWEI','DREI','VIER','FÜNF','SECHS','SIEBEN','ACHT','NEUN','ZEHN','ELF','ZWÖLF','DREIZEHN','VIERZEHN','FÜNFZEHN','SECHZEHN'],
+  el:['ΜΗΔΕΝ','ΕΝΑ','ΔΥΟ','ΤΡΙΑ','ΤΕΣΣΕΡΑ','ΠΕΝΤΕ','ΕΞΙ','ΕΠΤΑ','ΟΚΤΩ','ΕΝΝΕΑ','ΔΕΚΑ','ΕΝΤΕΚΑ','ΔΩΔΕΚΑ','ΔΕΚΑΤΡΙΑ','ΔΕΚΑΤΕΣΣΕΡΑ','ΔΕΚΑΠΕΝΤΕ','ΔΕΚΑΕΞΙ'],
+  fr:['ZÉRO','UN','DEUX','TROIS','QUATRE','CINQ','SIX','SEPT','HUIT','NEUF','DIX','ONZE','DOUZE','TREIZE','QUATORZE','QUINZE','SEIZE'],
+  es:['CERO','UN','DOS','TRES','CUATRO','CINCO','SEIS','SIETE','OCHO','NUEVE','DIEZ','ONCE','DOCE','TRECE','CATORCE','QUINCE','DIECISÉIS'],
+  zh:['零','一','两','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六']};
+ const n=roster53().length,w=l=>NUM[l][n]||String(n);
+ TRL.threat={en:w('en')+' KINDS OF THREAT',de:w('de')+' ARTEN VON BEDROHUNG',el:w('el')+' ΕΙΔΗ ΑΠΕΙΛΗΣ',fr:w('fr')+' TYPES DE MENACES',es:w('es')+' TIPOS DE AMENAZA',zh:w('zh')+'种威胁'}}
+TRL.mech={en:'COMBAT ROBOTS',de:'KAMPFROBOTER',el:'ΡΟΜΠΟΤ ΜΑΧΗΣ',fr:'ROBOTS DE COMBAT',es:'ROBOTS DE COMBATE',zh:'战斗机器人'};
 
 frame();
 })();
