@@ -15058,6 +15058,16 @@ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.no
     ft48Prep([SN[i%8],'g3_m'+String(i%12+1).padStart(2,'0')+'.webp',bg(2*i),bg(2*i+1)])}}}).observe(document.body,{childList:true,subtree:true});
 {const _fp=fightPlay;fightPlay=function(){FT48.card=0;try{const SN0=['s01.jpg','g3_m01.webp','b01.jpg','b02.jpg','s02.jpg','g3_m02.webp','b03.jpg','b04.jpg'];ft48Prep(SN0)}catch(_){}return _fp.apply(this,arguments)};proPlay=window.proPlay=function(done){if(FT||PRO)return;return fightPlay(done)}}
 
+/* ================= v350: FIGHT never waits for the network, even on a slow connection. One small "preview pack" (all 40 pictures in a
+   light 400-px version, one single download of ~350 KB) is requested the moment the game opens. Every card shows the light
+   version instantly; the full-quality picture replaces it on the same spot as soon as it has arrived. ================= */
+const FT49={pv:null};
+(function pv(n){fetch('media/fight/pv.json?v=350',{cache:'force-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j)FT49.pv=j;else if(n<3)setTimeout(()=>pv(n+1),1500)}).catch(()=>{if(n<3)setTimeout(()=>pv(n+1),1500)})})(0);
+ft48Use=function(el){const m=/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||'');if(!m||el.__f49)return;const k=ft48Key(m[1]);if(!k)return;el.__f49=1;
+  const full=FT48.b[k]||m[1],pv=FT49.pv&&FT49.pv[k];el.style.backgroundImage=pv?`url(${full}),url(${pv})`:`url(${full})`;
+  // if the full picture is not stored yet, swap to the stored copy as soon as it is
+  if(!FT48.b[k]){let n=0;const iv=setInterval(()=>{if(!el.isConnected||++n>60){clearInterval(iv);return}if(FT48.b[k]){clearInterval(iv);el.style.backgroundImage=pv?`url(${FT48.b[k]}),url(${pv})`:`url(${FT48.b[k]})`}},250)}};
+
 frame();
 })();
 
