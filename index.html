@@ -15041,6 +15041,23 @@ function ft47Fix(el){const m=/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgrou
   const im=new Image();im.onerror=()=>{const u2=u+(u.includes('?')?'&':'?')+'r='+Date.now();const im2=new Image();im2.onload=()=>{el.style.backgroundImage=`url(${u2})`};im2.src=u2};im.src=u}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.classList&&n.classList.contains('fimg'))ft47Fix(n);n.querySelectorAll&&n.querySelectorAll('.fimg').forEach(ft47Fix)}}).observe(document.body,{childList:true,subtree:true});
 
+/* ================= v349: FIGHT pictures appear instantly, without holding them all in memory. Every picture is downloaded once in
+   the background and kept as a small compressed copy inside the game (about 5 MB in total). Each card shows its pictures from
+   that copy – no waiting for the network – and the pictures of the NEXT card are prepared (decoded) while the current one
+   plays; older ones are released, so memory stays low. ================= */
+const FT48={b:{},dec:[]};
+function ft48Key(u){const m=/media\/fight\/([^?"')]+)/.exec(u||'');return m?m[1]:null}
+ft37Img=function(u){const k=ft48Key(u);return fetch(u,{cache:'force-cache'}).then(r=>r.ok?r.blob():null).then(b=>{if(b&&k&&!FT48.b[k])FT48.b[k]=URL.createObjectURL(b)}).catch(()=>{})};
+function ft48Use(el){const m=/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||'');if(!m)return;const k=ft48Key(m[1]);if(k&&FT48.b[k]&&m[1]!==FT48.b[k])el.style.backgroundImage=`url(${FT48.b[k]})`}
+function ft48Prep(list){for(const f of list){const u=FT48.b[f]||('media/fight/'+f);const im=new Image();im.src=u;(im.decode?im.decode():Promise.resolve()).catch(()=>{});FT48.dec.push(im)}while(FT48.dec.length>10)FT48.dec.shift()}
+FT48.card=0;
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;const fs=n.classList&&n.classList.contains('fimg')?[n]:(n.querySelectorAll?[...n.querySelectorAll('.fimg')]:[]);if(!fs.length)continue;
+  fs.forEach(ft48Use);
+  // prepare the next card: fighter, machine and its two backgrounds
+  if(document.getElementById('fightv')&&fs.length>=2){const i=++FT48.card;const SN=['s01.jpg','s02.jpg','s03.jpg','s04.jpg','s05.jpg','s06.jpg','s07.jpg','s08.jpg'];const bg=k=>'b'+String(k%20+1).padStart(2,'0')+'.jpg';
+    ft48Prep([SN[i%8],'g3_m'+String(i%12+1).padStart(2,'0')+'.webp',bg(2*i),bg(2*i+1)])}}}).observe(document.body,{childList:true,subtree:true});
+{const _fp=fightPlay;fightPlay=function(){FT48.card=0;try{const SN0=['s01.jpg','g3_m01.webp','b01.jpg','b02.jpg','s02.jpg','g3_m02.webp','b03.jpg','b04.jpg'];ft48Prep(SN0)}catch(_){}return _fp.apply(this,arguments)};proPlay=window.proPlay=function(done){if(FT||PRO)return;return fightPlay(done)}}
+
 frame();
 })();
 
