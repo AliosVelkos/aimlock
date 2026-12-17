@@ -15081,6 +15081,27 @@ setInterval(()=>{try{if(AU.ctx&&!RV51.ld)rv51Load()}catch(_){}},1000);
    if(buf){const s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1.3;s.connect(g);g.connect(AU.sfx||AU.master);s.start(c.currentTime+.03);
      RV51.i=(k+1)%4;try{localStorage.setItem('rv51',RV51.i)}catch(_){}}}}}
 
+/* ================= v352: the player's pain voice is the player's own 8 recordings (hv_1..8), one per hit in turn 1→8→1.
+   Each recording holds 3–4 groans; the hit picks the one that fits it: a light graze gets the short soft groan, a hard hit
+   the long loud one, an explosion or a hit at low health the strongest. Loudness and pitch follow the hit too. A new hit
+   does not cut a groan that is still sounding unless it is harder. The old synthetic voices are no longer used. ================= */
+const HV52={b:[],m:[[[0.1, 0.5, 0.05], [0.9, 0.46, 0.0], [1.66, 0.5, 1.0]], [[0.1, 0.58, 1.0], [0.98, 0.46, 0.17], [1.74, 0.52, 0.0]], [[0.1, 0.44, 0.11], [0.84, 0.46, 1.0], [1.6, 0.8, 0.0], [2.7, 0.46, 0.58]], [[0.1, 0.58, 1.0], [0.98, 0.48, 0.0], [1.76, 1.12, 0.71], [3.18, 0.86, 0.48]], [[0.1, 0.54, 0.17], [0.94, 0.62, 0.0], [1.86, 0.54, 0.56], [2.7, 0.74, 1.0]], [[0.1, 0.38, 0.0], [0.78, 0.44, 0.7], [1.52, 1.06, 1.0]], [[0.1, 0.46, 0.85], [0.86, 0.38, 0.27], [1.54, 0.76, 1.0], [2.6, 0.62, 0.0]], [[0.1, 0.5, 1.0], [0.9, 0.46, 0.0], [1.66, 0.52, 0.23], [2.48, 0.88, 0.62]]],i:0,ld:0,src:null,end:0,lvl:0};
+try{HV52.i=(+localStorage.getItem('hv52')||0)%8}catch(_){}
+function hv52Load(){if(HV52.ld||!AU.ctx)return;HV52.ld=1;for(let n=1;n<=8;n++)(function get(k){fetch('media/sfx/hv_'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AU.ctx.decodeAudioData(a,ok,no))).then(buf=>{HV52.b[n-1]=buf}).catch(()=>{if(k<3)setTimeout(()=>get(k+1),2000)})})(0)}
+setInterval(()=>{try{if(AU.ctx&&!HV52.ld)hv52Load()}catch(_){}},1000);
+function hv52Play(s){const c=AU.ctx;if(!c)return false;let k=-1;for(let j=0;j<8;j++){const q=(HV52.i+j)%8;if(HV52.b[q]){k=q;break}}if(k<0)return false;
+  const now=c.currentTime;if(now<HV52.end&&s<=HV52.lvl+.15)return true;           // still groaning from a hit as hard or harder
+  if(HV52.src&&now<HV52.end){try{HV52.g.gain.setTargetAtTime(0,now,.03);HV52.src.stop(now+.12)}catch(_){}}
+  const L=HV52.m[k];let best=L[0],bd=9;for(const q of L){const d=Math.abs(q[2]-s);if(d<bd){bd=d;best=q}}
+  const src=c.createBufferSource();src.buffer=HV52.b[k];src.playbackRate.value=1.03-.07*s+rand(-.015,.015);
+  const g=c.createGain();g.gain.value=.95+.55*s;src.connect(g);g.connect(AU.sfx||AU.master);
+  const dur=best[1]/src.playbackRate.value;src.start(now+.01,Math.max(0,best[0]-.02),best[1]+.04);
+  HV52.src=src;HV52.g=g;HV52.end=now+dur;HV52.lvl=s;HV52.i=(k+1)%8;try{localStorage.setItem('hv52',HV52.i)}catch(_){}return true}
+{const _pv=painVoice;painVoice=function(dmg,kind){try{let s;
+   if(kind==='death')s=1;else if(kind==='rocket'||kind==='pounce')s=1;
+   else{s=clamp(((dmg||1)-1)/7,0,1);if(P.hp<35)s=Math.min(1,s+.25)}
+   if(hv52Play(s))return}catch(_){}return _pv.apply(this,arguments)}}
+
 frame();
 })();
 
