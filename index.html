@@ -10551,7 +10551,7 @@ function pkDetect(){if(!PKS.ok||G.state!=='play')return;PK.chk=true;setTimeout((
 // LOCK also follows a moving machine with a little lead so the crosshair sits on it, not behind it
 {const _aa5=aimAssist;aimAssist=function(dt){const e=P.lock;let pv=null;if(e&&!e.dead&&e.group){pv=e._lp?e.group.position.clone().sub(e._lp):null;e._lp=e.group.position.clone()}
   const r=_aa5.apply(this,arguments);
-  try{if(e&&!e.dead&&pv&&dt>0&&P.lockSnap<=0&&!PZA.it){const vel=pv.divideScalar(dt),tp=new THREE.Vector3();aimPtOf(e,tp);const c=new THREE.Vector3(P.pos.x,yawObj.position.y,P.pos.z);const lead=Math.min(.12,c.distanceTo(tp)/400);
+  try{if(e&&!e.dead&&pv&&dt>0&&P.lockSnap<=0&&!PZA.it){const vel=pv.divideScalar(dt),tp=new THREE.Vector3();aimPtOf(e,tp);const c=new THREE.Vector3(P.pos.x,yawObj.position.y,P.pos.z);const lead=0;
     tp.addScaledVector(vel,lead);const dx=tp.x-c.x,dy=tp.y-c.y,dz=tp.z-c.z,hd=Math.hypot(dx,dz)||1;let ay=Math.atan2(-dx,-dz)-(P.yaw+P.recoilYaw);ay=Math.atan2(Math.sin(ay),Math.cos(ay));const ap=Math.atan2(dy,hd)-(P.pitch+P.recoil);
     const k=1-Math.exp(-18*dt);P.yaw+=ay*k;P.pitch=clamp(P.pitch+ap*k,-1.45,1.45)}}catch(err){}return r}}
 
@@ -11683,7 +11683,7 @@ function drnAttach(e){const D=DRN.M[e.drnId];if(!D||!D.ok||e.drnOn||!e.body||e.d
     e.body.children.forEach(o=>{if(o.isSprite&&o.material===glowMatRed){o.visible=false;o.scale.setScalar(.0001)}})}
   // muzzles at the front sides of the model
   (e.muzzles||[]).forEach((o,i)=>{const x=(i%2?1:-1)*D.size.x*s*.22,z=D.size.z*s*.48;o.position.set(x,-D.size.y*s*.15,z);if(e.mfx&&e.mfx[i])e.mfx[i].position.copy(o.position)})}
-{const _bd=buildDroneModel;buildDroneModel=function(e){const r=_bd.apply(this,arguments);try{if(window.__DRNOFF!==1){e.drnId=DRN.ids[DRN.idx%DRN.ids.length];DRN.idx++;const D=DRN.M[e.drnId];if(D&&D.ok)drnAttach(e);else{drnLoadOne(e.drnId)}}}catch(err){console.warn('drn',err)}return r}}
+{const _bd=buildDroneModel;buildDroneModel=function(e){const r=_bd.apply(this,arguments);try{if(window.__DRNOFF!==1){{/* v345: in a fight only models that are already loaded are used – a new model never freezes the game mid-fight */const okI=DRN.ids.filter(i=>DRN.M[i]&&DRN.M[i].ok);const pool=okI.length?okI:DRN.ids.slice(0,1);e.drnId=pool[DRN.idx%pool.length];DRN.idx++}const D=DRN.M[e.drnId];if(D&&D.ok)drnAttach(e);else{drnLoadOne(e.drnId)}}}catch(err){console.warn('drn',err)}return r}}
 {const _sm2=startMission;startMission=function(){DRN.idx=0;drnPreload();return _sm2.apply(this,arguments)}}
 setTimeout(()=>{try{drnPreload()}catch(e){}},9000);
 
@@ -14096,7 +14096,7 @@ const LS20={ids:['rpg7','at4','cg'],n:0,cur:-1};
   if(!wasOn&&LS.on){LS20.cur=pick;LS20.n++;try{const w=WEAPONS[pick];setTimeout(()=>{if(LS.on)callout(w.name,'')},250)}catch(_){}}return r}}
 {let pv=false;setInterval(()=>{if(!LS.on&&LS20.cur>=0)LS20.cur=-1;
   // keep all three launchers loaded during play
-  if((G.state==='play'||G.state==='count')&&!pv){pv=true;setTimeout(()=>{try{LS20.ids.forEach(id=>{const i=WEAPONS.findIndex(w=>w.id===id);if(i>=0&&WEAPONS[i].rw&&!(WM[i]&&WM[i].ok))rwLoad(i)})}catch(_){}},4000)}
+  if(false&&(G.state==='play'||G.state==='count')&&!pv){pv=true;setTimeout(()=>{try{LS20.ids.forEach(id=>{const i=WEAPONS.findIndex(w=>w.id===id);if(i>=0&&WEAPONS[i].rw&&!(WM[i]&&WM[i].ok))rwLoad(i)})}catch(_){}},4000)}
   if(G.state!=='play'&&G.state!=='count'&&G.state!=='paused')pv=false},300)}
 
 /* v321: TRAINING – the ROCKET step now shows the launcher function: three drones, three rockets, and each rocket is fired
@@ -14989,6 +14989,30 @@ function hp44Drop(){const p=tuAhead(3.2);dropPickup(new THREE.Vector3(p.x,.7,p.z
 {const _ut=updateTutorial;updateTutorial=function(dt){const s=tuCur();const r=_ut.apply(this,arguments);if(s&&s.id==='heal'){const u=G.tut.tu,T=G.tut;
    if(u.pk&&!pickups.includes(u.pk)){T.prog=1;if(!u.adv){u.adv=1;setTimeout(()=>{const s2=tuCur();if(s2&&s2.id==='heal')tutAdvance()},500)}}
    else{T.prog=0;if(!u.pk||!u.pk.parent){if(P.hp>=100)P.hp=60;u.pk=hp44Drop()}if(P.hp>=100){P.hp=60;try{updateHud()}catch(_){}}}}return r}}
+
+
+/* ================= v345: LOCK sits exactly on the machine, and no more stutters from background loading.
+   • LOCK aimed at a point a little AHEAD of a moving drone (a "lead" meant for slow bullets – but the shots are instant), and from
+     the body's position instead of the real eye position (crouch / cover / bob moved the eye). Now the crosshair is put on the
+     centre of the machine you see, measured from the real camera, every frame.
+   • Models that are not needed yet (other drone types, all grenade types, the three rocket launchers) were loaded and decoded in
+     the middle of the fight – each one froze the phone for a moment. They now load only at quiet moments: in the menu, during
+     pause, between waves or when no machine is alive. Anything a machine needs right now still loads at once. ================= */
+const V45=new THREE.Vector3(),B45=new THREE.Box3(),C45=new THREE.Vector3();
+function lk45Center(e,out){try{const m=e.drnMesh||null;if(m&&m.visible!==false){B45.setFromObject(m);if(!B45.isEmpty())return B45.getCenter(out)}}catch(_){}aimPtOf(e,out);return out}
+{const _aa=aimAssist;aimAssist=function(dt){const r=_aa.apply(this,arguments);try{const e=P.lock;if(e&&!e.dead&&!P.lockObj&&G.state==='play'&&P.lockSnap<=0&&!(typeof PZA!=='undefined'&&PZA.it)&&!isBossE(e)&&!(e.ground&&e.hit&&e.hit.length)){
+   lk45Center(e,V45);camera.getWorldPosition(C45);const dx=V45.x-C45.x,dy=V45.y-C45.y,dz=V45.z-C45.z,hd=Math.hypot(dx,dz)||1;
+   let ay=Math.atan2(-dx,-dz)-(P.yaw+P.recoilYaw);ay=Math.atan2(Math.sin(ay),Math.cos(ay));const ap=Math.atan2(dy,hd)-(P.pitch+P.recoil);
+   const k=1-Math.exp(-30*dt);P.yaw+=ay*k;P.pitch=clamp(P.pitch+ap*k,-1.45,1.45)}}catch(_){}return r}}
+/* quiet = nothing is fighting you right now */
+function q45(){try{if(G.state!=='play'&&G.state!=='count')return true;if(G.paused)return true;if(G.state==='count')return false;return !enemies.some(e=>!e.dead&&!e.dummy)}catch(_){return true}}
+function q45Wait(){return new Promise(ok=>{(function w(){if(q45())return ok();setTimeout(w,400)})()})}
+/* drone types: the ones of this mission load at once (when a machine appears), the rest only at quiet moments */
+drnPreload=function(){if(DRN.busy)return;DRN.busy=true;let k=0;const next=async()=>{if(k>=DRN.ids.length)return;const id=DRN.ids[k++];if(!DRN.M[id]){await q45Wait();try{await drnLoadOne(id)}catch(_){}}setTimeout(next,120)};next()};
+/* the countdown warm-up compiles the grenade you carry, not all eleven types (they load when you open the grenade card or pick one up) */
+{const _pw=pkWarm;pkWarm=function(){const _gm=grenMesh;const sel=(G.gsel||window.__gtype||'m67');grenMesh=function(k){if(k&&k!==sel&&!(P.gi&&P.gi[k]>0))return new THREE.Group();return _gm.apply(this,arguments)};try{return _pw.apply(this,arguments)}finally{grenMesh=_gm}}}
+/* rocket launchers: loaded at quiet moments */
+setInterval(()=>{try{if(!q45())return;if(G.state!=='menu'&&G.state!=='play')return;for(const id of LS20.ids){const i=WEAPONS.findIndex(w=>w.id===id);if(i>=0&&WEAPONS[i].rw&&!(WM[i]&&WM[i].ok)&&!(WM[i]&&WM[i].busy)){rwLoad(i);break}}}catch(_){}},2500);
 
 frame();
 })();
