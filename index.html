@@ -15068,6 +15068,19 @@ ft48Use=function(el){const m=/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgrou
   // if the full picture is not stored yet, swap to the stored copy as soon as it is
   if(!FT48.b[k]){let n=0;const iv=setInterval(()=>{if(!el.isConnected||++n>60){clearInterval(iv);return}if(FT48.b[k]){clearInterval(iv);el.style.backgroundImage=pv?`url(${FT48.b[k]}),url(${pv})`:`url(${FT48.b[k]})`}},250)}};
 
+/* ================= v351: the roll groan is the player's own 4 recordings (rg_v1..4), one per roll in turn 1→2→3→4→1.
+   Each recording is tightened so its groans fall on the dive, the landing and getting up. The old voices are no longer used. ================= */
+const RV51={b:[],i:0,ld:0};RG32.ld=1;
+try{RV51.i=(+localStorage.getItem('rv51')||0)%4}catch(_){}
+function rv51Load(){if(RV51.ld||!AU.ctx)return;RV51.ld=1;for(let n=1;n<=4;n++)(function get(k){fetch('media/sfx/rg_v'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AU.ctx.decodeAudioData(a,ok,no))).then(buf=>{RV51.b[n-1]=buf}).catch(e=>{if(k<3)setTimeout(()=>get(k+1),2000)})})(0)}
+setInterval(()=>{try{if(AU.ctx&&!RV51.ld)rv51Load()}catch(_){}},1000);
+{const _g=s29Groan;s29Groan=function(){if(RV51.on)return;return _g.apply(this,arguments)}}
+{const _rs=rl26Sound;rl26Sound=function(){const c=AU.ctx;let buf=null,k=RV51.i;
+  if(c){for(let j=0;j<4&&!buf;j++){buf=RV51.b[(RV51.i+j)%4];k=(RV51.i+j)%4}}
+  RV51.on=!!buf;try{return _rs.apply(this,arguments)}finally{RV51.on=false;
+   if(buf){const s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1.3;s.connect(g);g.connect(AU.sfx||AU.master);s.start(c.currentTime+.03);
+     RV51.i=(k+1)%4;try{localStorage.setItem('rv51',RV51.i)}catch(_){}}}}}
+
 frame();
 })();
 
