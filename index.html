@@ -14870,6 +14870,44 @@ async function tu39Chain(){if(tu39Chain.on)return;tu39Chain.on=1;try{for(const i
   " 暂停菜单：“新游戏”从零开始，“新游戏+”从第1区重新开始并保留武器和收获。被火箭锁定时翻滚——翻滚1分钟充能一次。"];
  for(let i=0;i<6;i++)if(STR.tutDoneText&&STR.tutDoneText[i]&&!STR.tutDoneText[i].includes(add[i].slice(1,12)))STR.tutDoneText[i]+=add[i]}
 
+/* ================= v341: the TRAINING guide never covers the top HUD (ASSETS, grenade and rocket icons) or the side buttons.
+   It sits just below the top row, inside the free space above the WEAPON / LOCK buttons, and when a long text would not fit
+   there it is scaled down to fit instead of spilling over the controls. ================= */
+{const st=document.createElement('style');st.textContent=`
+#coach.co41{padding:7px 12px 7px 14px!important;max-height:none!important;overflow:hidden!important}
+#coach.co41 .ch-head{height:auto!important;min-height:0!important;margin-bottom:1px!important}
+#coach.co41 #chSkip{height:24px!important;min-height:0!important;padding:0 10px!important;font-size:11px!important}
+#coach.co41 #chStep{font-size:10px!important}
+#coach.co41 #chTitle{font-size:var(--co-t,21px)!important;line-height:1.1!important;margin:1px 0 3px!important}
+#coach.co41 #chText,#coach.co41 #chHint{font-size:var(--co-x,15px)!important;line-height:1.32!important;margin:0!important;-webkit-line-clamp:unset!important;display:block!important}
+#coach.co41 #chHint:empty{display:none!important}
+#coach.co41 .ch-bar,#coach.co41 #chDots{margin-top:4px!important}
+#coach.co41.aim .ch-head{position:absolute!important;right:8px;top:6px;margin:0!important;z-index:2}#coach.co41.aim #chStep{display:none!important}#coach.co41.aim .ch-bar,#coach.co41.aim #chDots{display:none!important}#coach.co41.aim #chTitle{padding-right:70px}
+#coach.co41.away #chText{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}`;document.head.appendChild(st)}
+function co41Fit(){const c=$('#coach');if(!c||!G.tut)return;if(c.hidden||getComputedStyle(c).display==='none')return;
+  const vis=e=>{if(!e)return null;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.05||e.hidden)return null;const r=e.getBoundingClientRect();return r.width>4?r:null};
+  c.classList.add('co41');c.style.removeProperty('zoom');
+  // the free band: right of the health panel / abilities, down to the first control under it
+  let lx=14;for(const q of ['.vitals','#vitals','.abil']){document.querySelectorAll(q).forEach(e=>{const r=vis(e);if(r&&r.left<innerWidth*.3)lx=Math.max(lx,r.right+10)})}
+  c.style.setProperty('left',lx+'px','important');c.style.setProperty('right','calc(env(safe-area-inset-right,0px) + 14px)','important');c.style.setProperty('width','auto','important');c.style.setProperty('max-width','none','important');c.style.setProperty('transform','none','important');
+  const S=[[21,15],[19,14],[17,13],[16,12.5],[15,12],[14,11.5],[13,11],[12.5,10.5],[12,10]];
+  const CTL=['#tSwap','#tLock','#tReload','#tScope','#tFire','#tRoll','#tCrouch','#tSprint','#tGrenF','#tRktF','#ammo'];
+  const region=(rightPx)=>{c.style.setProperty('right',rightPx,'important');const r0=c.getBoundingClientRect(),L=r0.left,R=r0.right;
+    let top=12;for(const q of ['#tAst8','#tGren','#tRkt','.abil']){document.querySelectorAll(q).forEach(e=>{const r=vis(e);if(r&&r.right>L&&r.left<R&&r.top<innerHeight*.3)top=Math.max(top,r.bottom+6)})}
+    let bot=innerHeight-8;for(const q of CTL){document.querySelectorAll(q).forEach(e=>{const r=vis(e);if(!r||e.closest('#coach'))return;if(r.right>L+4&&r.left<R-4&&r.top>top+10)bot=Math.min(bot,r.top-(q==='#tRoll'?20:6))})}
+    {/* keep the aiming point and the target around it clear */const x=vis($('#xhair'));const cx=x?(x.left+x.right)/2:innerWidth/2,cy=x?(x.top+x.bottom)/2:innerHeight/2;if(cx>L&&cx<R&&(c.classList.contains('away')||c.classList.contains('aim')))bot=Math.min(bot,cy-22)}
+    c.style.setProperty('top',top+'px','important');c.style.setProperty('bottom','auto','important');
+    let k=0;for(;k<S.length;k++){c.style.setProperty('--co-t',S[k][0]+'px');c.style.setProperty('--co-x',S[k][1]+'px');if(c.scrollHeight<=bot-top)break}
+    return {k,over:c.scrollHeight-(bot-top),right:rightPx}};
+  // A: the whole band to the right edge; B: narrower, stopping left of the WEAPON / LOCK column, but taller
+  const A=region('calc(env(safe-area-inset-right,0px) + 14px)');let best=A;
+  const sw=vis($('#tSwap'));if(sw){const B=region((innerWidth-sw.left+8)+'px');if(B.k<A.k||(B.k===A.k&&B.over<A.over))best=B}
+  if(best!==A||sw)region(best.right);
+  {const t=$('#chText');if(t){t.style.removeProperty('max-height');t.style.removeProperty('overflow');const cr=c.getBoundingClientRect();const lim=parseFloat(c.style.top)+(c.__bot||9999);}}}
+
+setInterval(()=>{try{if(G.tut&&!G.tut.done)co41Fit();}catch(_){}},250);
+addEventListener('resize',()=>setTimeout(()=>{try{co41Fit()}catch(_){}},200));
+
 frame();
 })();
 
