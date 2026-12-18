@@ -15440,7 +15440,7 @@ body:not(.touch) #tKnife{display:none}`;document.head.appendChild(st);
   // inactive: a touch on it does nothing (and does not turn the view)
   addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.closest('#tKnife')&&!document.body.classList.contains('layEdit')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
   const lay=()=>{try{const a=$('#tAds');if(!a)return;const r=a.getBoundingClientRect();if(r.width<5)return;b.style.left=Math.round(r.left-64)+'px';b.style.top=Math.round(r.top-(window.__KTO!=null?window.__KTO:22))+'px';
-    const l=$('#tKnifeL');if(l)l.textContent=L(QK.lb)}catch(_){}};setInterval(lay,700);lay()}}
+    const l=$('#tKnifeL');if(l)l.textContent=L(QK.lb)}catch(_){}};window.__knLay=lay;setInterval(lay,700);lay()}}
 HT53.ctl.tKnife=[T53('KNIFE','MESSER','ΜΑΧΑΙΡΙ','COUTEAU','CUCHILLO','匕首'),T53('A tool, not a weapon: the knife will be used for special jobs such as cutting ropes and cables. Not active yet.',
  'Ein Werkzeug, keine Waffe: Das Messer wird für besondere Aufgaben gebraucht, etwa um Seile und Kabel zu durchtrennen. Noch nicht aktiv.',
  'Εργαλείο, όχι όπλο: το μαχαίρι θα χρησιμοποιείται για ειδικές δουλειές, όπως κόψιμο σχοινιών και καλωδίων. Δεν είναι ακόμα ενεργό.',
@@ -15523,6 +15523,26 @@ cap53=(function(_c){return function(){try{const gt=G.tut,gp=G.paused;if(G.state=
 #tSwap::before{content:'';position:absolute;inset:4px;border-radius:50%;border:1px solid rgba(255,225,170,.35);pointer-events:none}
 #tSwap svg.ws64{width:88%;height:88%;fill:none;stroke:none;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.85)) drop-shadow(0 0 2px rgba(255,190,90,.35))}
 #tSwap:active{transform:translateY(3px) scale(.97);box-shadow:0 2px 0 #2a1f0c,0 4px 8px rgba(0,0,0,.6),inset 0 3px 3px rgba(255,235,200,.4),0 0 0 2.5px #ffb547!important}`;document.head.appendChild(st)}
+
+/* ================= v365: PUZZLE button carries its name under it (6 languages), always filled in.
+   HOW TO PLAY › CONTROLS is measured from the game itself each time it opens: every battle button is laid out
+   (invisibly, in the same instant) exactly as in battle – your Customize changes included – and its real place is
+   used. A button that is hidden at that moment (PUZZLE appears only while a puzzle is open) is measured too, so an
+   old remembered place can never be shown again after an upgrade. ================= */
+{const st=document.createElement('style');st.textContent=`#tPz .tl{top:100%!important;bottom:auto!important;margin:5px 0 0!important;font-size:10px;letter-spacing:.12em;color:#bfefff;text-shadow:0 1px 3px #000,0 0 4px rgba(79,210,255,.5)}`;document.head.appendChild(st);
+ const lb=()=>{try{const l=$('#tPzL');if(l){const t=L(PZA_T.b);if(l.textContent!==t)l.textContent=t;l.dataset.l=save.lang}}catch(_){}};lb();setInterval(lb,700)}
+function live53(){const tc=$('#touch');if(!tc||!document.body.classList.contains('touch'))return null;const B=document.body.classList,un=[],it={};
+  const gs=G.state,tH=tc.hidden,pk=B.contains('pksheet'),hud=$('#hud'),hH=hud&&hud.hidden,r8=B.contains('row8'),inB=G.state==='play';
+  try{tc.hidden=false;if(pk)B.remove('pksheet');if(!inB){if(hud)hud.hidden=false;G.state='paused';B.add('row8')}const known=new Set([...CTL53.ord,...Object.keys(CTL53.def.it),...Object.keys((save.ctl53&&save.ctl53.it)||{})]);for(const e of tc.children)if(e.id&&e.hidden&&!CTL53.skip.has(e.id)&&known.has(e.id)){e.hidden=false;un.push(e)}
+    if(!inB)try{row8Layout()}catch(_){}try{lg8All()}catch(_){}try{const p=$('#tPz');if(p){delete p.dataset.pz;pzPlace()}}catch(_){}try{window.__knLay&&__knLay()}catch(_){}
+    for(const e of tc.children){if(!e.id||CTL53.skip.has(e.id))continue;if(e.hidden)continue;const s=getComputedStyle(e);if(s.display==='none')continue;const r=e.getBoundingClientRect();if(r.width<5||r.height<5||(r.left<2&&r.top<2))continue;
+      const br=parseFloat(s.borderTopLeftRadius)||0;it[e.id]=[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height),br>=r.width*.4?1:0]}}
+  finally{un.forEach(e=>e.hidden=true);tc.hidden=tH;if(pk)B.add('pksheet');if(!inB){G.state=gs;if(hud)hud.hidden=hH;if(!r8)B.remove('row8')}try{const p=$('#tPz');if(p)delete p.dataset.pz}catch(_){}}
+  return Object.keys(it).length?it:null}
+function sync65(){try{const it=live53();if(!it)return;const S=save.ctl53&&save.ctl53.w===innerWidth&&save.ctl53.h===innerHeight?save.ctl53:null;
+  let base={};if(S)base=S.it;else{const d=CTL53.def,sx=innerWidth/d.w,sy=innerHeight/d.h;for(const id in d.it){const v=d.it[id];base[id]=[Math.round(v[0]*sx),Math.round(v[1]*sy),v[2],v[3],v[4]]}}
+  save.ctl53={w:innerWidth,h:innerHeight,it:Object.assign({},base,it)};try{persist()}catch(_){}}catch(_){}}
+{const _rh=renderHowto;renderHowto=function(){if(htTab===0)sync65();return _rh.apply(this,arguments)}}
 
 frame();
 })();
