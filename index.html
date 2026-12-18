@@ -15439,7 +15439,7 @@ const KN59={msg:T53('The knife is a tool, not a weapon – it cannot hurt machin
 body:not(.touch) #tKnife{display:none}`;document.head.appendChild(st);
   // inactive: a touch on it does nothing (and does not turn the view)
   addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.closest('#tKnife')&&!document.body.classList.contains('layEdit')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
-  const lay=()=>{try{const a=$('#tAds');if(!a)return;const r=a.getBoundingClientRect();if(r.width<5)return;b.style.left=Math.round(r.left-64)+'px';b.style.top=Math.round(r.top-(window.__KTO!=null?window.__KTO:22))+'px';
+  const lay=()=>{try{const a=$('#tAds');if(!a)return;const r=a.getBoundingClientRect();if(r.width<5)return;const S8=(window.TS8&&TS8.s)||1,cx=r.left+r.width/2,cy=r.top+r.height/2;b.style.left=Math.round((cx-99*S8)/S8)+'px';b.style.top=Math.round((cy-65*S8)/S8)+'px';
     const l=$('#tKnifeL');if(l)l.textContent=L(QK.lb)}catch(_){}};window.__knLay=lay;setInterval(lay,700);lay()}}
 HT53.ctl.tKnife=[T53('KNIFE','MESSER','ΜΑΧΑΙΡΙ','COUTEAU','CUCHILLO','匕首'),T53('A tool, not a weapon: the knife will be used for special jobs such as cutting ropes and cables. Not active yet.',
  'Ein Werkzeug, keine Waffe: Das Messer wird für besondere Aufgaben gebraucht, etwa um Seile und Kabel zu durchtrennen. Noch nicht aktiv.',
@@ -15488,8 +15488,8 @@ if(save.load2===QK.ki)save.load2=null;
    are used, any button missing from it gets its standard place (so new buttons appear at once, also for a player who has
    not fought since); the battle picture is now taken whenever the controls are on screen. Abilities show the two you
    chose and DEPLOY. ================= */
-pzPlace=function(){const b=$('#tPz');if(!b||b.hidden){pzPlace.k='';return}const ref=$('#tReload');if(!ref||!ref.offsetParent)return;
-  const r=ref.getBoundingClientRect(),S8=(window.TS8&&TS8.s)||1,sz=46,x=r.left+r.width/2-sz/2,y=r.top-31-sz;
+pzPlace=function(){const b=$('#tPz');if(!b||b.hidden){pzPlace.k='';return}const ref=[$('#tSwap'),$('#tReload')].find(x=>x&&!x.hidden&&x.offsetParent);if(!ref)return;
+  const r=ref.getBoundingClientRect(),S8=(window.TS8&&TS8.s)||1,sz=46,x=r.left+r.width/2-sz/2,y=r.top-20*S8-sz;
   const key=Math.round(x)+','+Math.round(y)+','+S8;if(b.dataset.pz===key)return;b.dataset.pz=key;
   for(const [k,v] of [['left',x/S8+'px'],['top',y/S8+'px'],['right','auto'],['bottom','auto'],['width',sz/S8+'px'],['height',sz/S8+'px']])b.style.setProperty(k,v,'important')};
 if(!CTL53.ord.includes('tPz'))CTL53.ord.splice(CTL53.ord.indexOf('tLockO')+1,0,'tPz');
@@ -15543,6 +15543,20 @@ function sync65(){try{const it=live53();if(!it)return;const S=save.ctl53&&save.c
   let base={};if(S)base=S.it;else{const d=CTL53.def,sx=innerWidth/d.w,sy=innerHeight/d.h;for(const id in d.it){const v=d.it[id];base[id]=[Math.round(v[0]*sx),Math.round(v[1]*sy),v[2],v[3],v[4]]}}
   save.ctl53={w:innerWidth,h:innerHeight,it:Object.assign({},base,it)};try{persist()}catch(_){}}catch(_){}}
 {const _rh=renderHowto;renderHowto=function(){if(htTab===0)sync65();return _rh.apply(this,arguments)}}
+
+/* ================= v366: KNIFE sits further right, just up-left of SCOPE; PUZZLE always appears right above the WEAPON
+   button (both follow the real buttons, at every screen size and button scale). The WEAPON button is always on screen:
+   with a single weapon it opens the palette with your weapon and the locked ones (greyed, with a lock). ================= */
+syncSwapBtn=function(){const b=$('#tSwap');if(b&&b.hidden)b.hidden=false};try{syncSwapBtn()}catch(_){}setInterval(()=>{try{syncSwapBtn()}catch(_){}},1000);
+const LK66=T53('LOCKED – WIN SECTORS TO UNLOCK','GESPERRT – GEWINNE SEKTOREN ZUM FREISCHALTEN','ΚΛΕΙΔΩΜΕΝΟ – ΚΕΡΔΙΣΕ ΤΟΜΕΙΣ ΓΙΑ ΝΑ ΞΕΚΛΕΙΔΩΣΕΙ','VERROUILLÉE – GAGNE DES SECTEURS POUR LA DÉBLOQUER','BLOQUEADA – GANA SECTORES PARA DESBLOQUEARLA','未解锁 – 赢得区域即可解锁');
+{const st=document.createElement('style');st.textContent=`#wSwap button.lk66{opacity:.5;filter:grayscale(1)}#wSwap button.lk66::after{content:'🔒';position:absolute;top:3px;right:5px;font-size:11px;filter:none}#wSwap button{position:relative}`;document.head.appendChild(st)}
+{const _os=openSwap;openSwap=function(){const own=swapList();if(own.length>=2)return _os.apply(this,arguments);const el=$('#wSwap');if(!el)return;if(!el.hidden){closeSwap();return}
+  const lk=W_ORDER.filter(i=>i!==QK.ki&&!own.includes(i));const ws=[...own,...lk];
+  el.querySelector('.ws-row').innerHTML=ws.map((i,n)=>`<button data-w="${i}" class="${save.weapon===i?'cur':''}${lk.includes(i)?' lk66':''}" style="--wc:${WEAPONS[i].accent}"><i class="wk">${n+1}</i>${wThumbs[i]?`<img src="${wThumbs[i]}" alt="">`:''}<span class="wn">${WEAPONS[i].name}</span></button>`).join('');
+  el.hidden=false;try{SFX.ui()}catch(_){}$('#tSwap').classList.remove('hint');clearTimeout(G.swapT);G.swapT=setTimeout(closeSwap,6000);
+  let cn=el.querySelector('.ws-n');if(!cn){cn=document.createElement('i');cn.className='ws-n';el.querySelector('b').after(cn)}cn.textContent=own.length+' / '+ws.length}}
+{const _st=swapTo;swapTo=function(i){if(WEAPONS[i]&&!wUnlocked(i)){closeSwap();try{SFX.dry()}catch(_){}callout(L(LK66),'warn');return}return _st.apply(this,arguments)}}
+Object.assign(CTL53.def.it,{tKnife:[584,253,60,60,1],tPz:[585,117,46,46,1]});
 
 frame();
 })();
