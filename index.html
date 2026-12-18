@@ -15483,6 +15483,47 @@ if(save.load2===QK.ki)save.load2=null;
   if(seen.length){save.keepW=[...new Set([...(save.keepW||[]),...seen])];persist()}}catch(_){}
  try{syncSwapBtn()}catch(_){}}
 
+/* ================= v364: PUZZLE button on the right side (above RELOAD), out of the line of sight.
+   HOW TO PLAY › CONTROLS always shows every current button: where a battle picture of the controls exists its places
+   are used, any button missing from it gets its standard place (so new buttons appear at once, also for a player who has
+   not fought since); the battle picture is now taken whenever the controls are on screen. Abilities show the two you
+   chose and DEPLOY. ================= */
+pzPlace=function(){const b=$('#tPz');if(!b||b.hidden){pzPlace.k='';return}const ref=$('#tReload');if(!ref||!ref.offsetParent)return;
+  const r=ref.getBoundingClientRect(),S8=(window.TS8&&TS8.s)||1,sz=46,x=r.left+r.width/2-sz/2,y=r.top-31-sz;
+  const key=Math.round(x)+','+Math.round(y)+','+S8;if(b.dataset.pz===key)return;b.dataset.pz=key;
+  for(const [k,v] of [['left',x/S8+'px'],['top',y/S8+'px'],['right','auto'],['bottom','auto'],['width',sz/S8+'px'],['height',sz/S8+'px']])b.style.setProperty(k,v,'important')};
+if(!CTL53.ord.includes('tPz'))CTL53.ord.splice(CTL53.ord.indexOf('tLockO')+1,0,'tPz');
+HT53.ctl.tPz=[T53('PUZZLE','RÄTSEL','ΓΡΙΦΟΣ','ÉNIGME','ACERTIJO','谜题'),T53('Appears only while a puzzle is open in the sector. Tap it and your view swings onto the next console (or the hidden core) and fires at it.',
+ 'Erscheint nur, solange im Sektor ein Rätsel offen ist. Tippen – die Sicht schwenkt auf die nächste Konsole (oder den versteckten Kern) und schießt darauf.',
+ 'Εμφανίζεται μόνο όσο υπάρχει ανοιχτός γρίφος στον τομέα. Πάτα το και η ματιά σου στρέφεται στην επόμενη κονσόλα (ή στον κρυμμένο πυρήνα) και πυροβολεί.',
+ 'N’apparaît que lorsqu’une énigme est ouverte dans le secteur. Touche-le : ta vue pivote vers la console suivante (ou le noyau caché) et tire dessus.',
+ 'Solo aparece mientras hay un acertijo abierto en el sector. Tócalo y tu vista gira hacia la siguiente consola (o el núcleo oculto) y le dispara.',
+ '只有区域中有谜题开启时才会出现。点按后视角会转向下一个控制台（或隐藏的核心）并向它射击。')];
+// the guide always shows every current button: places measured in battle where they exist, the standard place otherwise
+Object.assign(CTL53.def.it,{tKnife:[584,261,60,60,1],tLockO:[520,20,50,50,1],tPz:[756,108,46,46,1]});
+{const _sn=snap53;snap53=function(){const S=_sn.apply(this,arguments);if(S===CTL53.def)return S;const it=Object.assign({},S.it),sx=S.w/CTL53.def.w,sy=S.h/CTL53.def.h;
+  for(const id in CTL53.def.it)if(!it[id]&&el53(id)){const v=CTL53.def.it[id];it[id]=[Math.round(v[0]*sx),Math.round(v[1]*sy),v[2],v[3],v[4]]}return {w:S.w,h:S.h,it}}}
+// the battle picture is taken whenever the battle controls are on screen (fewer conditions, so it is never skipped)
+cap53=(function(_c){return function(){try{const gt=G.tut,gp=G.paused;if(G.state==='play'&&!document.body.classList.contains('cine2')&&!document.body.classList.contains('layEdit')&&!$('#touch').hidden){G.tut=null;G.paused=false;const B=document.body.classList,pk=B.contains('pksheet');if(pk)B.remove('pksheet');try{_c()}finally{G.tut=gt;G.paused=gp;if(pk)B.add('pksheet')}}}catch(_){}}})(cap53);setInterval(()=>cap53(),1500);
+// abilities in the picture: the two you chose and DEPLOY (not every ability)
+{const _m=map53;map53=function(){const ab=$('#abil');const hid=[];try{if(ab)for(const c of ab.children){const k=c.dataset&&c.dataset.ab;if(k&&save.abSel&&!save.abSel.includes(k)&&c.classList.contains('ab')){c.classList.remove('ab');hid.push(c)}}}catch(_){}
+  try{return _m.apply(this,arguments)}finally{hid.forEach(c=>c.classList.add('ab'))}}}
+/* ================= v364b: WEAPON button – modern 3D button with a clear icon: a modern rifle between two swap arrows ================= */
+{const b=$('#tSwap');if(b){const sv=b.querySelector('svg');const nv=document.createElement('span');nv.innerHTML=`<svg class="ws64" viewBox="0 0 48 48" aria-hidden="true"><defs>
+ <linearGradient id="ws64g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dfe7ef"/><stop offset="1" stop-color="#9fb0c0"/></linearGradient></defs>
+ <path d="M8.5 14.5a17 17 0 0 1 29.2-2.6" fill="none" stroke="#ffb547" stroke-width="2.6" stroke-linecap="round"/><path d="M39.6 7.6l-1 6.1-6-1.3" fill="none" stroke="#ffb547" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M39.5 33.5a17 17 0 0 1-29.2 2.6" fill="none" stroke="#ffb547" stroke-width="2.6" stroke-linecap="round"/><path d="M8.4 40.4l1-6.1 6 1.3" fill="none" stroke="#ffb547" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M6.5 21.2h5.2l1.4-1.4h12.4v-1.6h5.8v1.6h3.2v1.4h7.3v2.2h-7.3v1.3h-4.4l-1.1 1.2h-3.1l1 4.8h-3.6l-1.2-4.8h-3.7l-1.9 2.3H11l-.6 2.6H7.1l.9-4.4-1.5-.9z" fill="url(#ws64g)" stroke="#0e141b" stroke-width=".9" stroke-linejoin="round"/>
+ <path d="M14 22.6h10.6" stroke="#0e141b" stroke-width=".9" opacity=".55"/></svg>`;const n=nv.firstElementChild;if(sv)sv.replaceWith(n);else b.prepend(n)}
+ const st=document.createElement('style');st.textContent=`#tSwap{border:none!important;overflow:visible;
+ background:radial-gradient(ellipse 60% 38% at 50% 17%,rgba(255,255,255,.6) 0%,rgba(255,255,255,.1) 70%,rgba(255,255,255,0) 100%),
+  radial-gradient(circle at 50% 72%,#5b4a2a 0%,#3a2f1c 40%,#1d1710 74%,#0b0906 100%)!important;
+ box-shadow:0 5px 0 #2a1f0c,0 9px 13px rgba(0,0,0,.6),inset 0 3px 3px rgba(255,235,200,.45),inset 0 -6px 10px rgba(20,10,0,.6),0 0 0 2.5px #ffb547,0 0 14px rgba(255,170,60,.35)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#tSwap::before{content:'';position:absolute;inset:4px;border-radius:50%;border:1px solid rgba(255,225,170,.35);pointer-events:none}
+#tSwap svg.ws64{width:88%;height:88%;fill:none;stroke:none;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.85)) drop-shadow(0 0 2px rgba(255,190,90,.35))}
+#tSwap:active{transform:translateY(3px) scale(.97);box-shadow:0 2px 0 #2a1f0c,0 4px 8px rgba(0,0,0,.6),inset 0 3px 3px rgba(255,235,200,.4),0 0 0 2.5px #ffb547!important}`;document.head.appendChild(st)}
+
 frame();
 })();
 
