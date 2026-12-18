@@ -15448,6 +15448,32 @@ HT53.ctl.tKnife=[T53('KNIFE','MESSER','ΜΑΧΑΙΡΙ','COUTEAU','CUCHILLO','匕
  'Una herramienta, no un arma: el cuchillo servirá para tareas especiales, como cortar cuerdas y cables. Todavía no está activo.',
  '是工具，不是武器：匕首将用于特殊任务，例如割断绳索和电缆。暂未启用。')];
 if(!CTL53.ord.includes('tKnife'))CTL53.ord.splice(CTL53.ord.indexOf('tRoll'),0,'tKnife');
+/* ================= v361: the knife never appears in any weapon list and is never in the hands.
+   It stays in the ARSENAL (its card shows TOOL · SPECIAL TASKS; tapping it shows its card, it is never equipped) and keeps
+   its place in the sector rewards; it is not in the battle WEAPON list, the loadout or the second-weapon choice. ================= */
+const KT61={tag:T53('TOOL','WERKZEUG','ΕΡΓΑΛΕΙΟ','OUTIL','HERRAMIENTA','工具'),st:T53('TOOL · SPECIAL TASKS','WERKZEUG · SONDERAUFGABEN','ΕΡΓΑΛΕΙΟ · ΕΙΔΙΚΕΣ ΑΠΟΣΤΟΛΕΣ','OUTIL · TÂCHES SPÉCIALES','HERRAMIENTA · TAREAS ESPECIALES','工具 · 特殊任务')};
+{const _sw=swapList;swapList=function(){return _sw.apply(this,arguments).filter(i=>i!==QK.ki)}}
+{const _eq=equipWeapon;equipWeapon=function(i){if(i===QK.ki){if(W&&W.id==='knife'){const o=W_ORDER.find(j=>j!==QK.ki&&wUnlocked(j));return _eq.call(this,o??W_ORDER[0])}return}return _eq.apply(this,arguments)}}
+// an old save that had the knife selected gets a real weapon back
+if(save.weapon===QK.ki){save.weapon=W_ORDER.find(j=>j!==QK.ki&&wUnlocked(j))??W_ORDER[0]}
+if(save.load2===QK.ki)save.load2=null;
+{const _ab=autoSecondary;autoSecondary=function(){const r=_ab.apply(this,arguments);if(save.load2===QK.ki)save.load2=null;return r}}
+// the loadout / briefing never offers it
+{const _bl=briefLoad;briefLoad=function(){const o=W_ORDER.indexOf(QK.ki);if(o<0)return _bl.apply(this,arguments);W_ORDER.splice(o,1);try{return _bl.apply(this,arguments)}finally{W_ORDER.splice(o,0,QK.ki)}}}
+{const _sb=syncSwapBtn;syncSwapBtn=function(){const r=_sb.apply(this,arguments);try{const b=$('#tSwap');if(b)b.hidden=swapList().length<2}catch(_){}return r}}
+// ARSENAL: the knife's card says what it is and is never equipped from there
+{const _ra=renderArsenal;renderArsenal=function(){const r=_ra.apply(this,arguments);try{const w=$('#wgrid');if(w){const cards=[...w.querySelectorAll('.wt2')];const ix=(G.arsF&&G.arsF!=='all')?null:W_ORDER.indexOf(QK.ki);
+   cards.forEach(c=>{const n=c.querySelector('.wt2-name');if(n&&n.textContent===WEAPONS[QK.ki].name){c.classList.add('kt61');const s=c.querySelector('.wt2-st');if(s&&!c.classList.contains('locked'))s.textContent=L(KT61.st);const ch=c.querySelector('.wt2-c');if(ch)ch.textContent=L(KT61.tag);const br=c.querySelector('.wt2-bars');if(br)br.style.display='none'}})}}catch(_){}return r}}
+{const st=document.createElement('style');st.textContent=`.wt2.kt61 .wt2-st{color:#5fd9ff}`;document.head.appendChild(st)}
+/* ================= v362: the knife is never a sector reward and never in a weapon list – it stays in the ARSENAL as a tool.
+   It is taken out of the reward order (the weapons after it each come one sector earlier) and out of every weapon list;
+   the ARSENAL shows it at the end as an owned TOOL · SPECIAL TASKS card (no damage, never equipped). ================= */
+{const ki=QK.ki;if(ki>=0){const rm=a=>{let j;while((j=a.indexOf(ki))>=0)a.splice(j,1)};rm(PROG);rm(W_ORDER);
+  if(save.weapon===ki)save.weapon=W_ORDER.find(wUnlocked)??W_ORDER[0];if(save.load2===ki)save.load2=null;
+  const _ra=renderArsenal;renderArsenal=function(){W_ORDER.push(ki);let r;try{r=_ra.apply(this,arguments)}finally{rm(W_ORDER)}
+   try{const c=[...document.querySelectorAll('#wgrid .wt2')].find(c=>{const n=c.querySelector('.wt2-name');return n&&n.textContent===WEAPONS[ki].name});
+    if(c){c.classList.remove('locked');c.classList.add('kt61');const s=c.querySelector('.wt2-st');if(s)s.textContent=L(KT61.st);const ch=c.querySelector('.wt2-c');if(ch)ch.textContent=L(KT61.tag);const br=c.querySelector('.wt2-bars');if(br)br.style.display='none';
+     c.querySelectorAll('.wt2-lock,.lk,.wt2-nw,.wt2-lk,.wt2-new').forEach(x=>x.remove());const sn=c.querySelector('.wt2-n');if(sn)sn.remove()}}catch(_){}return r}}}
 
 frame();
 })();
