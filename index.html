@@ -15409,13 +15409,15 @@ const PK58={slide:0};
 
 /* ================= v359: KNIFE – a tool, not a weapon. The knife never hits drones, robots or any other machine: it is
    kept for special jobs (cutting ropes, cables and similar) that will come later. For now its button is in place but
-   inactive. The M1897 is no longer in the weapon list or the weapon rewards. ================= */
+   inactive. The M1897 stays in the ARSENAL and the rewards, but it never strikes a machine. ================= */
 const QK={ki:WEAPONS.findIndex(w=>w.id==='knife'),lb:T53('KNIFE','MESSER','ΜΑΧΑΙΡΙ','COUTEAU','CUCHILLO','匕首')};
-// out of the weapons: not selectable, not a sector reward (the next weapons move up by one sector)
-{const ki=QK.ki;if(ki>=0){[W_ORDER,PROG].forEach(a=>{let j;while((j=a.indexOf(ki))>=0)a.splice(j,1)});if(save.weapon===ki)save.weapon=W_ORDER[0]}}
-// and if it is ever in the hands (an old save), it cannot strike anything
-{const _fi=fire;fire=function(){if(W&&W.id==='knife')return;return _fi.apply(this,arguments)}}
-{const _eq=equipWeapon;equipWeapon=function(i){if(WEAPONS[i]&&WEAPONS[i].id==='knife')i=W_ORDER.find(wUnlocked)??W_ORDER[0];return _eq.call(this,i)}}
+// it stays in the ARSENAL and as a sector reward, but it never strikes: FIRE with the knife in hand does nothing to machines
+const KN59={msg:T53('The knife is a tool, not a weapon – it cannot hurt machines.','Das Messer ist ein Werkzeug, keine Waffe – es kann Maschinen nichts anhaben.','Το μαχαίρι είναι εργαλείο, όχι όπλο – δεν μπορεί να χτυπήσει μηχανές.','Le couteau est un outil, pas une arme – il ne peut pas blesser les machines.','El cuchillo es una herramienta, no un arma: no puede dañar a las máquinas.','匕首是工具，不是武器——无法伤害机器。'),t:0};
+{const k=WEAPONS[QK.ki];if(k){k.dmg=0;k.crit=0}}   // the ARSENAL shows no damage for it
+{const _fi=fire;fire=function(){if(W&&W.id==='knife'){P.knT=0;const n=performance.now();if(n-KN59.t>4000){KN59.t=n;try{callout(L(KN59.msg))}catch(_){}}return}return _fi.apply(this,arguments)}}
+// no strike can start or land while the knife is held (every path, not only FIRE)
+{const _ug=updateGun;updateGun=function(){if(W&&W.id==='knife')P.knT=0;return _ug.apply(this,arguments)}}
+{const _de=damageEnemy;damageEnemy=function(e){if(W&&W.id==='knife'&&P.knT>0)return;return _de.apply(this,arguments)}}
 // the button: modern 3D steel button with a tactical tanto blade (cyan edge, like the HUD), a little larger than the round buttons, next to SCOPE, one step below the WEAPON label – inactive for now
 {const tc=$('#touch');if(tc&&!$('#tKnife')){const b=document.createElement('button');b.className='tb';b.id='tKnife';b.type='button';b.setAttribute('aria-label','KNIFE');b.setAttribute('aria-disabled','true');
   b.innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="kb59" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".52" stop-color="#eef4fa"/><stop offset=".53" stop-color="#b8c6d4"/><stop offset="1" stop-color="#dfe8f1"/></linearGradient></defs>
